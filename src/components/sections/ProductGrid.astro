@@ -1,0 +1,92 @@
+---
+/**
+ * Home page product grid. Groups with a real photo get a photo tile, the rest
+ * a plain tile, so no photo is ever borrowed for the wrong product.
+ * Layout (lg): uPVC large on the left, clamps wide top right, the three
+ * remaining groups in a row beneath it.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { ArrowUpRight } from "@lucide/astro";
+import PillBadge from "../ui/PillBadge.astro";
+import { getProducts } from "../../lib/content";
+import upvcPhoto from "../../assets/Product page/UPVC window Doors .png";
+import clampPhoto from "../../assets/Product page/Clamp for whole sale only.png";
+
+const photos: Record<string, ImageMetadata> = { upvc: upvcPhoto, clamps: clampPhoto };
+const products = await getProducts();
+
+// Grid placement per product id on large screens.
+// Explicit cells, because auto-placement follows the products.json order and
+// would push clamps (wide) below the small tiles.
+const placement: Record<string, string> = {
+  upvc: "lg:col-span-3 lg:col-start-1 lg:row-span-2 lg:row-start-1 min-h-[22rem] lg:min-h-[34rem]",
+  clamps: "lg:col-span-3 lg:col-start-4 lg:row-start-1 min-h-[16rem]",
+  steel: "lg:col-start-4 lg:row-start-2",
+  cutting: "lg:col-start-5 lg:row-start-2",
+  printing: "lg:col-start-6 lg:row-start-2",
+};
+---
+
+<section class="px-4 md:px-11 lg:px-20 py-16 lg:py-20">
+  <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <PillBadge label="What we make" />
+      <h2 class="mt-5 text-3xl font-bold text-ink sm:text-4xl">Products and services</h2>
+    </div>
+    <a href="/products" class="inline-flex items-center gap-1 text-sm font-semibold text-sun-text underline-offset-4 hover:underline">
+      See all specs <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:grid-rows-[auto_auto]">
+    {
+      products.map((p) => {
+        const photo = photos[p.id];
+        return (
+          <li class:list={["sm:col-span-1", p.id === "upvc" && "sm:col-span-2", placement[p.id]]}>
+            <a
+              href={`/products#${p.id}`}
+              class:list={[
+                "group relative flex h-full flex-col justify-end overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgb(14_46_51/0.45)] motion-reduce:hover:translate-y-0",
+                photo ? "min-h-[16rem] bg-ink p-6 text-surface sm:p-8" : "min-h-44 border border-haze bg-surface p-6 text-ink hover:border-ink",
+              ]}
+            >
+              {photo && (
+                <>
+                  <Image
+                    src={photo}
+                    alt=""
+                    widths={[480, 800, 1200]}
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    class="absolute inset-0 -z-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+                  />
+                  <span class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" aria-hidden="true" />
+                </>
+              )}
+              <span class="relative flex items-end justify-between gap-4">
+                <span>
+                  {p.audience && (
+                    <span class:list={["block text-xs font-semibold uppercase tracking-wide", photo ? "text-sun" : "text-sun-text"]}>
+                      {p.audience}
+                    </span>
+                  )}
+                  <span class:list={["mt-1 block font-bold", p.id === "upvc" ? "text-2xl sm:text-3xl" : "text-xl"]}>{p.shortName}</span>
+                </span>
+                <span
+                  class:list={[
+                    "flex size-10 shrink-0 items-center justify-center transition-colors",
+                    photo ? "bg-surface text-ink group-hover:bg-sun" : "bg-haze text-ink group-hover:bg-sun",
+                  ]}
+                  aria-hidden="true"
+                >
+                  <ArrowUpRight class="size-5" />
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

@@ -14,6 +14,8 @@ interface Props {
   photoLabel?: string;
   photoSrc?: ImageMetadata;
   photoAlt?: string;
+  /** full variant: short proof items shown above the subtitle (rating, years, offices). */
+  trust?: string[];
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   photoLabel = "Hero photo",
   photoSrc,
   photoAlt = "",
+  trust = [],
 } = Astro.props as Props;
 
 // "full" variant only: split the title into two lines at the first comma,
@@ -51,12 +54,24 @@ const titleLine2 = titleCommaIndex !== -1 ? title.slice(titleCommaIndex + 1).tri
         </h1>
       </div>
       <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        {subtitle && (
-          <p class="max-w-md font-body text-base text-surface [text-shadow:0_1px_4px_rgba(0,0,0,0.7)] sm:text-lg sm:[text-shadow:none]">
-            {subtitle}
-          </p>
-        )}
-        <Button href={ctaHref} class="shrink-0 font-body font-semibold">{ctaLabel}</Button>
+        <div class="max-w-md">
+          {trust.length > 0 && (
+            <ul class="mb-4 flex flex-wrap gap-2">
+              {trust.map((item) => (
+                <li class="border border-surface/30 bg-ink/40 px-3 py-1 font-display text-xs font-semibold uppercase tracking-wide text-surface backdrop-blur-sm">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
+          {subtitle && (
+            <p class="font-body text-base text-surface [text-shadow:0_1px_3px_rgba(0,0,0,0.45)] sm:text-lg">{subtitle}</p>
+          )}
+        </div>
+        <div class="flex shrink-0 flex-col gap-3 sm:flex-row">
+          <Button href={ctaHref} class="font-body font-semibold">{ctaLabel}</Button>
+          <slot name="secondary" />
+        </div>
       </div>
     </section>
   ) : (

@@ -5,7 +5,6 @@ import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/sections/Hero.astro";
 import RateStrip from "../components/ui/RateStrip.astro";
-import DoorCard from "../components/ui/DoorCard.astro";
 import AboutSection from "../components/sections/AboutSection.astro";
 import StatCard from "../components/ui/StatCard.astro";
 import WorkStrip from "../components/sections/WorkStrip.astro";
@@ -16,6 +15,9 @@ import Button from "../components/ui/Button.astro";
 import ReviewBadge from "../components/ui/ReviewBadge.astro";
 import TestimonialCard from "../components/ui/TestimonialCard.astro";
 import OwnerSlot from "../components/ui/OwnerSlot.astro";
+import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
+import ProductGrid from "../components/sections/ProductGrid.astro";
+import ProcessSteps from "../components/sections/ProcessSteps.astro";
 import { getOffices, getReviews, joinCities } from "../lib/content";
 
 
@@ -76,14 +78,25 @@ const workStripImages = [
       class="absolute inset-0 -z-20 h-full w-full origin-center object-cover will-change-transform"
       widths={[640, 1024, 1600, 2000]}
       sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
     />
+    <!-- Bottom fade: keeps the white subtitle and trust row readable on the light grass -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent" aria-hidden="true"></div>
     <Hero
       variant="full"
       title="Windows and doors for Nagercoil, with 20 years behind them"
       subtitle="See exactly what's inside your frame: the steel, the gasket, and a 20-year warranty on the frame, not just a price."
       ctaLabel="Book a free site measurement"
       ctaHref="/contact?product=upvc#enquiry"
-    />
+      trust={[
+        `${googleRating.toFixed(1)} ★ on Google`,
+        `Since ${foundedYear}`,
+        `${offices.length} offices`,
+      ]}
+    >
+      <WhatsAppButton slot="secondary" phone={business!.data.phone} message="Hi, I'd like to know more about Sun Industries." />
+    </Hero>
 
     <!-- SECTION: Rate strip -->
     <div class="pt-8">
@@ -133,29 +146,8 @@ const workStripImages = [
     }
   </script>
 
-  <!-- SECTION: Three doors -->
-  <section class="px-4 md:px-11 lg:px-20 py-8">
-    <div class="grid gap-4 sm:grid-cols-3">
-      <DoorCard
-        title="Windows & Doors"
-        description="For your home"
-        href="/products#upvc"
-        ctaLabel="Book a free site measurement"
-      />
-      <DoorCard
-        title="Clamps & Wholesale"
-        description="For contractors & builders"
-        href="/products#clamps"
-        ctaLabel="Ask for a rate list"
-      />
-      <DoorCard
-        title="Laser Cutting"
-        description="For workshops"
-        href="/products#cutting"
-        ctaLabel="Send a drawing"
-      />
-    </div>
-  </section>
+  <!-- SECTION: Products (photo-led grid, one tile per product group) -->
+  <ProductGrid />
 
   <!-- SECTION: About -->
   <AboutSection
@@ -185,6 +177,9 @@ const workStripImages = [
     hardwareWarrantyYears={hardwareWarrantyYears}
     productTypeCount={productTypes.length}
   />
+
+  <!-- SECTION: Process, call to fitting -->
+  <ProcessSteps />
 
   <!-- SECTION: Recent work -->
   <section class="px-4 md:px-11 lg:px-20 py-12">

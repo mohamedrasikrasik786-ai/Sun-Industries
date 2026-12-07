@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-07 (Plan 1 restructure, branch `plan1-structure`)
 
+## Home design pass from the 2026 inspiration research (2026-12-07)
+
+- Hero: trust row (Google rating, since year, office count, all computed from content), a bottom ink fade so the white subtitle reads on the light grass (fixes the old contrast issue), WhatsApp as a second action, hero photo now loads eagerly with high priority.
+- `ProductGrid.astro` replaces the three text "door" cards: one tile per product group, photo tiles only where a real photo exists (uPVC, clamps), explicit grid cells on desktop.
+- `ProcessSteps.astro`: dark 4-step "From your first call to a fitted window" band (call, free site measurement, made in our workshop with the spec, fitted in about 1 week). The old reasons section is relabelled "Why Sun Industries".
+- `GalleryGrid.astro`: tap any photo for a full-size lightbox (native dialog, arrow keys, swipe, Escape, focus returns).
+- Skipped on purpose: the mobile sticky Call/WhatsApp bar (removed earlier at Rasik's request) and per-page closing CTAs (the footer covers that).
+
 ## Plan 1 restructure: 8 pages to 6 (2026-12-07)
 
 The client chose **Plan 1 (₹15,000)** from the 2026-11-30 quotation: 6 pages, 20 photos, 5 reviews, Call/WhatsApp/enquiry form, basic Google and AI setup, Rasik updates on request, 1 design round, 8 to 12 working days after payment and content. Full plan: https://claude.ai/artifact/SqbryzuoHZeHtTzVZ8gPZe. Round 1 client questions: https://claude.ai/artifact/RAXLcieNwRa5tsoyqbkK1N.
