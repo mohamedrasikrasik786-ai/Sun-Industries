@@ -1,0 +1,245 @@
+---
+import { getEntry } from "astro:content";
+import {
+  IndianRupee,
+  Ruler,
+  ShieldCheck,
+  BadgeCheck,
+  Clock,
+  Layers,
+  Check,
+  Truck,
+  Maximize,
+  Cpu,
+  Crosshair,
+  FileType,
+  Boxes,
+  MessageCircleQuestionMark,
+} from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PillBadge from "../components/ui/PillBadge.astro";
+import Button from "../components/ui/Button.astro";
+import RevealImage from "../components/ui/RevealImage.astro";
+import OwnerSlot from "../components/ui/OwnerSlot.astro";
+import Placeholder from "../components/ui/Placeholder.astro";
+import SpecTable from "../components/ui/SpecTable.astro";
+import { getProducts } from "../lib/content";
+import upvcPhoto from "../assets/Product page/UPVC window Doors .png";
+import clampPhoto from "../assets/Product page/Clamp for whole sale only.png";
+
+const products = await getProducts();
+const byId = Object.fromEntries(products.map((p) => [p.id, p]));
+
+const upvc = (await getEntry("specsUpvc", "upvc"))!.data;
+const steel = (await getEntry("specsSteel", "steel"))!.data;
+const clamps = (await getEntry("specsClamps", "clamps"))!.data;
+const cutting = (await getEntry("specsLaserCutting", "laser-cutting"))!.data;
+const whyChooseUs = (await getEntry("whyChooseUs", "why-choose-us"))!.data;
+
+const enquire = (id: string) => `/contact?product=${id}#enquiry`;
+const section = "scroll-mt-32 px-4 md:px-11 lg:px-20 py-16 lg:py-20";
+const check =
+  "flex items-center gap-2.5 border border-haze bg-surface px-4 py-3 text-sm font-medium text-ink";
+---
+
+<BaseLayout
+  title="Products & Services"
+  description={`uPVC windows and doors from ₹${upvc.ratePerSqFt}/sq ft, steel windows and doors, glass, laser and steel cutting, wholesale pipe clamps and printing from Sun Industries.`}
+>
+  <section class="px-4 md:px-11 lg:px-20 pt-12 pb-8 lg:pt-16">
+    <PillBadge label="Products & Services" />
+    <h1 class="mt-5 max-w-3xl text-4xl font-bold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
+      uPVC and steel windows and doors, cutting, pipe clamps and printing
+    </h1>
+    <p class="mt-5 max-w-2xl font-body text-lg text-muted">
+      Every spec we can publish is on this page, so you know what you are buying before you call.
+    </p>
+  </section>
+
+  <!-- Jump links: sticky under the header so the five groups stay one tap away -->
+  <nav
+    aria-label="Product groups"
+    class="sticky top-[61px] z-30 border-y border-haze bg-page/95 backdrop-blur"
+  >
+    <ul class="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-3 md:px-11 lg:px-20" data-lenis-prevent-horizontal>
+      {
+        products.map((p) => (
+          <li class="shrink-0">
+            <a
+              href={`#${p.id}`}
+              class="inline-flex min-h-11 items-center border border-haze bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-ink"
+            >
+              {p.shortName}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <!-- uPVC -->
+  <section id="upvc" class={section}>
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <PillBadge label={byId.upvc.audience ?? "uPVC"} />
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">{byId.upvc.name}</h2>
+        <p class="mt-4 max-w-prose font-body text-lg text-muted">{byId.upvc.summary}</p>
+        <p class="mt-6 font-display text-4xl font-semibold text-ink">
+          ₹{upvc.ratePerSqFt}<span class="text-lg font-medium text-muted"> per sq ft</span>
+        </p>
+        <Button href={enquire("upvc")} class="mt-8">{byId.upvc.enquiryLabel}</Button>
+      </div>
+      <RevealImage
+        src={upvcPhoto}
+        alt="uPVC door with decorative glass panel"
+        class="aspect-[4/5] max-h-[40rem] w-full"
+        sizes="(min-width: 1024px) 50vw, 100vw"
+      />
+    </div>
+
+    <h3 class="mt-16 text-xl font-bold text-ink">Types we make</h3>
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        upvc.productTypes.map((type) => (
+          <li class={check}>
+            <Check class="size-4 shrink-0 text-sun-text" aria-hidden="true" />
+            {type}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h3 class="mt-12 text-xl font-bold text-ink">Glass options</h3>
+    <ul class="mt-5 flex flex-wrap gap-2">
+      {upvc.glassOptions.map((g) => <li class="border border-haze bg-surface px-3 py-1.5 text-sm text-ink">{g}</li>)}
+    </ul>
+
+    <h3 class="mt-12 text-xl font-bold text-ink">What's inside the frame</h3>
+    <div class="mt-5 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <SpecTable
+        rows={[
+          { label: "Rate", value: `₹${upvc.ratePerSqFt} / sq ft`, status: "verified", icon: IndianRupee },
+          { label: "Reinforcement thickness", value: `${upvc.reinforcementThicknessMm} mm`, status: "verified", icon: Ruler },
+          { label: "Gasket material", value: upvc.gasketMaterial, status: "verified", icon: Layers },
+          { label: "Profile brand", value: upvc.profileBrand, status: "confirm", icon: BadgeCheck },
+          { label: "Frame warranty", value: `${upvc.frameWarrantyYears} years`, status: "verified", icon: ShieldCheck },
+          { label: "Hardware warranty", value: `${upvc.hardwareWarrantyYears} year`, status: "verified", icon: ShieldCheck },
+          { label: "Order to fitting", value: `${upvc.turnaroundDays} days`, status: "verified", icon: Clock },
+        ]}
+      />
+      <div class="flex gap-4 self-start bg-ink px-6 py-8 text-surface">
+        <span class="flex size-9 shrink-0 items-center justify-center bg-surface/10 text-sun">
+          <MessageCircleQuestionMark class="size-4" aria-hidden="true" />
+        </span>
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wide text-surface/60">The question we hear most</p>
+          <p class="mt-2 text-lg font-medium">{whyChooseUs.topPhoneQuestion}</p>
+          <p class="mt-2 text-sm text-surface/70">That is why the profile, gasket, warranty and fitting time are published here.</p>
+        </div>
+      </div>
+    </div>
+    <p class="mt-3 text-xs text-muted">
+      <Placeholder value={null} label="Written warranty terms" />
+    </p>
+  </section>
+
+  <!-- Steel -->
+  <section id="steel" class:list={[section, "bg-haze/30"]}>
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <PillBadge label={byId.steel.audience ?? "Steel"} />
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">{byId.steel.name}</h2>
+        {
+          steel.productRange ? (
+            <p class="mt-4 max-w-prose font-body text-lg text-muted">{steel.productRange}</p>
+          ) : (
+            <OwnerSlot label="Steel product range" class="mt-6" />
+          )
+        }
+        <Button href={enquire("steel")} class="mt-8">{byId.steel.enquiryLabel}</Button>
+      </div>
+      <OwnerSlot label="Steel doors and windows photo" class="min-h-80 w-full" />
+    </div>
+  </section>
+
+  <!-- Cutting -->
+  <section id="cutting" class={section}>
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <PillBadge label={byId.cutting.audience ?? "Cutting"} />
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">{byId.cutting.name}</h2>
+        {byId.cutting.summary ? (
+          <p class="mt-4 max-w-prose font-body text-lg text-muted">{byId.cutting.summary}</p>
+        ) : (
+          <OwnerSlot label="Cutting services description" class="mt-6" />
+        )}
+        <Button href={enquire("cutting")} class="mt-8">{byId.cutting.enquiryLabel}</Button>
+      </div>
+      <SpecTable
+        rows={[
+          { label: "Materials cut", value: cutting.materialsCut?.join(", ") ?? null, status: "owner", icon: Layers },
+          { label: "Thickness range", value: cutting.thicknessRange, status: "owner", icon: Ruler },
+          { label: "Max sheet size", value: cutting.maxSheetSize, status: "owner", icon: Maximize },
+          { label: "Machine & wattage", value: cutting.machineAndWattage, status: "owner", icon: Cpu },
+          { label: "Tolerance", value: cutting.tolerance, status: "owner", icon: Crosshair },
+          { label: "Drawing formats", value: cutting.drawingFormats.join(", "), status: "confirm", icon: FileType },
+          { label: "Turnaround", value: cutting.turnaround, status: "owner", icon: Clock },
+          { label: "Minimum order", value: cutting.minimumOrder, status: "owner", icon: Boxes },
+        ]}
+      />
+    </div>
+  </section>
+
+  <!-- Clamps -->
+  <section id="clamps" class:list={[section, "bg-haze/30"]}>
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <RevealImage
+        src={clampPhoto}
+        alt="Pipe clamps in graduated sizes"
+        class="order-2 aspect-[4/3] w-full lg:order-1"
+        sizes="(min-width: 1024px) 50vw, 100vw"
+      />
+      <div class="order-1 lg:order-2">
+        <PillBadge label="Wholesale only" />
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">{byId.clamps.name}</h2>
+        <p class="mt-4 max-w-prose font-body text-lg text-muted">{byId.clamps.summary}</p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {
+            clamps.types.map((type) => (
+              <li class={check}>
+                <Check class="size-4 shrink-0 text-sun-text" aria-hidden="true" />
+                {type}
+              </li>
+            ))
+          }
+        </ul>
+        {
+          clamps.shipsOutsideDistrict && (
+            <p class="mt-6 flex items-center gap-2.5 text-sm font-medium text-ink">
+              <Truck class="size-4 text-sun-text" aria-hidden="true" />
+              Already supplying wholesale orders to {clamps.knownDestinations.join(", ")}.
+            </p>
+          )
+        }
+        <Button href={enquire("clamps")} class="mt-8">{byId.clamps.enquiryLabel}</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Printing -->
+  <section id="printing" class={section}>
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        {byId.printing.audience && <PillBadge label={byId.printing.audience} />}
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">{byId.printing.name}</h2>
+        {byId.printing.summary ? (
+          <p class="mt-4 max-w-prose font-body text-lg text-muted">{byId.printing.summary}</p>
+        ) : (
+          <OwnerSlot label="What we print and for whom" class="mt-6" />
+        )}
+        <Button href={enquire("printing")} class="mt-8">{byId.printing.enquiryLabel}</Button>
+      </div>
+      <OwnerSlot label="Printing photo" class="min-h-80 w-full" />
+    </div>
+  </section>
+</BaseLayout>

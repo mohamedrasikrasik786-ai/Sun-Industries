@@ -46,15 +46,26 @@ const {
      wrapper scrolls into view. One-shot: once revealed, it stays. */
   .reveal-image {
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .reveal-wrap.reveal-active .reveal-image {
     clip-path: inset(0 0 0% 0);
+  }
+  /* Photos zoom slightly inside their frame on hover (mouse only). */
+  @media (hover: hover) {
+    .reveal-wrap:hover .reveal-image {
+      transform: scale(1.03);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .reveal-image {
       clip-path: none;
       transition: none;
+    }
+    .reveal-wrap:hover .reveal-image {
+      transform: none;
     }
   }
 </style>
@@ -114,7 +125,10 @@ const {
       // oversized element only holds true for a single scroll pixel,
       // easy to scroll straight past without the observer ever catching
       // it (especially on a fast scroll, or a coarse intersection check).
-      const threshold = Math.min(1, (window.innerHeight / elementHeight) * 0.9);
+      // Capped at 35% visible: a near-full threshold left tall images blank
+      // whenever the page landed with them only partly on screen (anchor
+      // links like /products#upvc, short laptop screens).
+      const threshold = Math.min(0.35, (window.innerHeight / elementHeight) * 0.9);
 
       const revealObserver = new IntersectionObserver(
         (entries) => {

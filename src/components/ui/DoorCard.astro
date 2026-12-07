@@ -11,7 +11,7 @@ const { title, description, href, ctaLabel = "Explore" } = Astro.props as Props;
 
 <a
   href={href}
-  class="group flex flex-col gap-3 rounded-lg border border-haze bg-surface p-6 transition-colors hover:border-sun-text"
+  class="group flex flex-col gap-3 rounded-lg border border-haze bg-surface p-6 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-sun-text hover:shadow-[0_10px_24px_-14px_rgb(14_46_51/0.35)] motion-reduce:hover:translate-y-0"
 >
   <h3 class="text-lg font-semibold text-ink">{title}</h3>
   <p class="font-body text-sm text-muted">{description}</p>

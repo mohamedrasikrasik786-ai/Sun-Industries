@@ -1,0 +1,47 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PillBadge from "../components/ui/PillBadge.astro";
+import ReviewBadge from "../components/ui/ReviewBadge.astro";
+import TestimonialCard from "../components/ui/TestimonialCard.astro";
+import OwnerSlot from "../components/ui/OwnerSlot.astro";
+import FaqAccordion from "../components/sections/FaqAccordion.astro";
+import Button from "../components/ui/Button.astro";
+import { getBusiness, getReviews } from "../lib/content";
+
+const business = await getBusiness();
+const reviews = await getReviews();
+---
+
+<BaseLayout
+  title="Customer Reviews & Questions"
+  description={`What customers say about Sun Industries (${business.googleRating.toFixed(1)} stars on Google), and answers to the questions we are asked most about uPVC windows, doors and clamps.`}
+>
+  <section class="px-4 md:px-11 lg:px-20 pt-12 pb-16 lg:pt-16">
+    <PillBadge label="Reviews" />
+    <h1 class="mt-5 max-w-3xl text-4xl font-bold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
+      What our customers say
+    </h1>
+    <ReviewBadge rating={business.googleRating} reviewCount={business.googleReviewCount} class="mt-6 text-lg" />
+
+    {
+      reviews.length > 0 ? (
+        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {reviews.map((r) => (
+            <li>
+              <TestimonialCard quote={r.quote} name={r.name} location={r.town} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <OwnerSlot label="5 customer reviews" class="mt-10 min-h-56" />
+      )
+    }
+  </section>
+
+  <FaqAccordion title="Questions customers ask" withSchema class="bg-haze/30 py-16 lg:py-20" />
+
+  <section class="px-4 md:px-11 lg:px-20 py-16">
+    <h2 class="text-2xl font-bold text-ink sm:text-3xl">Have a question we have not answered?</h2>
+    <Button href="/contact#enquiry" class="mt-6">Send an enquiry</Button>
+  </section>
+</BaseLayout>

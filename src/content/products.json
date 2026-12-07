@@ -1,0 +1,47 @@
+[
+  {
+    "id": "upvc",
+    "order": 1,
+    "name": "uPVC windows and doors",
+    "shortName": "uPVC Windows & Doors",
+    "audience": "For your home",
+    "summary": "Sliding, casement and fixed windows, doors and mosquito mesh, made to measure with the steel and gasket spec published up front.",
+    "enquiryLabel": "Book a free site measurement"
+  },
+  {
+    "id": "steel",
+    "order": 2,
+    "name": "Steel windows and doors",
+    "shortName": "Steel Doors & Windows",
+    "audience": "For homes and buildings",
+    "summary": null,
+    "enquiryLabel": "Ask about steel doors"
+  },
+  {
+    "id": "cutting",
+    "order": 3,
+    "name": "Cutting (glass, laser, steel)",
+    "shortName": "Cutting",
+    "audience": "For workshops",
+    "summary": null,
+    "enquiryLabel": "Send a drawing"
+  },
+  {
+    "id": "clamps",
+    "order": 4,
+    "name": "Pipe clamps",
+    "shortName": "Pipe Clamps",
+    "audience": "For contractors and builders",
+    "summary": "PVC, uPVC and SWR pipe clamps, wholesale supply for plumbers, apartment builders and contractors.",
+    "enquiryLabel": "Ask for a rate list"
+  },
+  {
+    "id": "printing",
+    "order": 5,
+    "name": "Printing",
+    "shortName": "Printing",
+    "audience": null,
+    "summary": null,
+    "enquiryLabel": "Ask about printing"
+  }
+]

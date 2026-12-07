@@ -120,6 +120,14 @@ html {
   letter-spacing: -0.03125em;
 }
 
+/* Mobile/tablet only: 20% larger than the desktop scale above (which is
+   untouched here since it only takes effect below the lg breakpoint). */
+@media (max-width: 1023px) {
+  .about-body {
+    font-size: clamp(1.5rem, 0.78rem + 3.12vw, 3.6rem);
+  }
+}
+
 /* Dark workshop-stats card value: distinct from .stat-number (which is
    Space Grotesk, used only by the About-section stat cards per spec).
    This one is Archivo SemiBold, 40px on mobile scaling to 48px desktop. */

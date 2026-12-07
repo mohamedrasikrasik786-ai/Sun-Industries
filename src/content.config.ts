@@ -86,6 +86,61 @@ const whyChooseUs = defineCollection({
   }),
 });
 
+// One entry per office. Nulls are details the client has not sent yet
+// (rendered as OwnerSlots, never invented).
+const offices = defineCollection({
+  loader: file("src/content/offices.json"),
+  schema: z.object({
+    id: z.string(),
+    city: z.string(),
+    district: z.string(),
+    order: z.number(),
+    role: z.string().nullable(),
+    address: z.string().nullable(),
+    mapUrl: z.string().url().nullable(),
+    phone: z.string().nullable(),
+    hours: z.string().nullable(),
+  }),
+});
+
+// The five product groups shown on /products. `id` doubles as the page
+// anchor (/products#upvc) and the enquiry form's product value.
+const products = defineCollection({
+  loader: file("src/content/products.json"),
+  schema: z.object({
+    id: z.string(),
+    order: z.number(),
+    name: z.string(),
+    shortName: z.string(),
+    audience: z.string().nullable(),
+    summary: z.string().nullable(),
+    enquiryLabel: z.string(),
+  }),
+});
+
+const faqs = defineCollection({
+  loader: file("src/content/faqs.json"),
+  schema: z.object({
+    id: z.string(),
+    order: z.number(),
+    question: z.string(),
+    answer: z.string(),
+  }),
+});
+
+// `demo: true` marks the invented pitch testimonials. They only render while
+// SHOW_PLACEHOLDERS is on; real reviews (demo: false) always render.
+const reviews = defineCollection({
+  loader: file("src/content/reviews.json"),
+  schema: z.object({
+    id: z.string(),
+    demo: z.boolean().default(false),
+    name: z.string(),
+    town: z.string(),
+    quote: z.string(),
+  }),
+});
+
 const gallery = defineCollection({
   loader: glob({ pattern: "**/*.json", base: "src/content/gallery" }),
   schema: z.object({
@@ -104,5 +159,9 @@ export const collections = {
   specsLaserCutting,
   serviceArea,
   whyChooseUs,
+  offices,
+  products,
+  faqs,
+  reviews,
   gallery,
 };

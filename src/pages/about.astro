@@ -1,0 +1,90 @@
+---
+import { getEntry } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PillBadge from "../components/ui/PillBadge.astro";
+import StatCard from "../components/ui/StatCard.astro";
+import OwnerSlot from "../components/ui/OwnerSlot.astro";
+import OfficeCard from "../components/ui/OfficeCard.astro";
+import Button from "../components/ui/Button.astro";
+import RevealImage from "../components/ui/RevealImage.astro";
+import { getBusiness, getOffices, joinCities } from "../lib/content";
+import mainDoor from "../assets/gallery/main door.jpeg";
+
+const business = await getBusiness();
+const offices = await getOffices();
+const upvc = (await getEntry("specsUpvc", "upvc"))!.data;
+const why = (await getEntry("whyChooseUs", "why-choose-us"))!.data;
+const cities = joinCities(offices.map((o) => o.city));
+const turnaroundWeeks = Math.round(upvc.turnaroundDays / 7);
+---
+
+<BaseLayout
+  title="About Us"
+  description={`Sun Industries has made uPVC windows, steel doors and pipe clamps since ${business.foundedYear}, founded by ${business.founder}, with offices in ${cities}.`}
+>
+  <section class="px-4 md:px-11 lg:px-20 pt-12 pb-16 lg:pt-16">
+    <div class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
+      <div>
+        <PillBadge label="About us" />
+        <h1 class="mt-5 text-4xl font-bold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
+          Making windows, doors and clamps since {business.foundedYear}
+        </h1>
+        <p class="mt-6 max-w-prose font-body text-lg text-muted">
+          {business.name} was founded in {business.foundedYear} by {business.founder}. Today we work from {offices.length} offices, in {cities}, and we still tell every customer the exact spec, reinforcement thickness and gasket type, not just a price.
+        </p>
+      </div>
+      <RevealImage
+        src={mainDoor}
+        alt="A door made and fitted by Sun Industries"
+        class="aspect-[4/5] w-full"
+        sizes="(min-width: 1024px) 45vw, 100vw"
+      />
+    </div>
+  </section>
+
+  <section class="px-4 md:px-11 lg:px-20 pb-16">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <StatCard number={`${business.yearsServing}+`} label="Years in business" />
+      <StatCard number={`${upvc.frameWarrantyYears}-yr`} label="Warranty on every uPVC frame" />
+      <StatCard number={`${offices.length}`} label="Offices in Tamil Nadu" />
+    </div>
+  </section>
+
+  <section class="bg-haze/30 px-4 md:px-11 lg:px-20 py-16 lg:py-20">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <PillBadge label="Our workshop" />
+        <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">How we build</h2>
+        <ul class="mt-6 flex flex-col gap-4 font-body text-ink">
+          <li class="border-l-2 border-sun pl-4">
+            <span class="font-semibold">{upvc.reinforcementThicknessMm}mm steel inside every uPVC frame,</span>
+            <span class="text-muted"> with an {upvc.gasketMaterial} gasket to seal it.</span>
+          </li>
+          <li class="border-l-2 border-sun pl-4">
+            <span class="font-semibold">About {turnaroundWeeks} week from order to fitting,</span>
+            <span class="text-muted"> measured, made and fitted by our own team.</span>
+          </li>
+          <li class="border-l-2 border-sun pl-4">
+            <span class="font-semibold">Specs published up front,</span>
+            <span class="text-muted"> because "{why.topPhoneQuestion.toLowerCase()}" is the question customers ask most.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <OwnerSlot label="Workshop photo 1" class="min-h-56" />
+        <OwnerSlot label="Workshop photo 2" class="min-h-56" />
+        <OwnerSlot label="Team photo" class="min-h-56" />
+        <OwnerSlot label="Shop front photo" class="min-h-56" />
+      </div>
+    </div>
+  </section>
+
+  <section class="px-4 md:px-11 lg:px-20 py-16 lg:py-20">
+    <PillBadge label="Our offices" />
+    <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">Find us in {cities}</h2>
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
+      {offices.map((o) => <OfficeCard {...o} fallbackPhone={business.phone} />)}
+    </div>
+    <Button href="/contact#enquiry" class="mt-10">Send an enquiry</Button>
+  </section>
+</BaseLayout>

@@ -15,51 +15,14 @@ import PillBadge from "../components/ui/PillBadge.astro";
 import Button from "../components/ui/Button.astro";
 import ReviewBadge from "../components/ui/ReviewBadge.astro";
 import TestimonialCard from "../components/ui/TestimonialCard.astro";
+import OwnerSlot from "../components/ui/OwnerSlot.astro";
+import { getOffices, getReviews, joinCities } from "../lib/content";
 
-// DEMO PLACEHOLDER testimonials for today's client demo. Not real customer
-// quotes, swap for actual reviews before this site goes live.
-const demoTestimonials = [
-  {
-    quote:
-      "They explained exactly what steel and gasket they were using before we paid anything. No surprises, the frame arrived exactly as quoted.",
-    name: "Ravi K.",
-    location: "Nagercoil",
-  },
-  {
-    quote: "Fast installation and the windows have held up well through two monsoons.",
-    name: "Meena S.",
-    location: "Kanyakumari",
-  },
-  {
-    quote: "Ordered clamps in bulk for our workshop, good quality and fair pricing.",
-    name: "Suresh P.",
-    location: "Nagercoil",
-  },
-  {
-    quote: "Needed grills for our balcony on short notice, they fit perfectly the first time.",
-    name: "Lakshmi N.",
-    location: "Nagercoil",
-  },
-  {
-    quote: "Sent a drawing for a laser-cut bracket and got it back cut to spec within the week.",
-    name: "Anand V.",
-    location: "Kanyakumari",
-  },
-  {
-    quote: "Straightforward pricing, no pressure to upgrade to something we didn't need.",
-    name: "Devi R.",
-    location: "Nagercoil",
-  },
-  {
-    quote: "Replaced every window in the house over two weekends, minimal mess left behind.",
-    name: "Joseph M.",
-    location: "Nagercoil",
-  },
-];
 
 const business = await getEntry("business", "business");
+const reviews = await getReviews();
+const offices = await getOffices();
 const upvc = await getEntry("specsUpvc", "upvc");
-const serviceArea = await getEntry("serviceArea", "service-area");
 
 const { googleRating, googleReviewCount, foundedYear } = business!.data;
 const {
@@ -119,7 +82,7 @@ const workStripImages = [
       title="Windows and doors for Nagercoil, with 20 years behind them"
       subtitle="See exactly what's inside your frame: the steel, the gasket, and a 20-year warranty on the frame, not just a price."
       ctaLabel="Book a free site measurement"
-      ctaHref="/get-a-quote"
+      ctaHref="/contact?product=upvc#enquiry"
     />
 
     <!-- SECTION: Rate strip -->
@@ -176,19 +139,19 @@ const workStripImages = [
       <DoorCard
         title="Windows & Doors"
         description="For your home"
-        href="/upvc-windows"
+        href="/products#upvc"
         ctaLabel="Book a free site measurement"
       />
       <DoorCard
         title="Clamps & Wholesale"
         description="For contractors & builders"
-        href="/clamps"
+        href="/products#clamps"
         ctaLabel="Ask for a rate list"
       />
       <DoorCard
         title="Laser Cutting"
         description="For workshops"
-        href="/laser-cutting"
+        href="/products#cutting"
         ctaLabel="Send a drawing"
       />
     </div>
@@ -246,22 +209,24 @@ const workStripImages = [
     <div class="mt-10 flex justify-center">
       <ReviewBadge rating={googleRating} reviewCount={googleReviewCount} showGoogleLink={false} />
     </div>
-    <div
-      data-testimonial-scroll
-      class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[calc(50vw-9rem)] pb-4 text-left [scrollbar-width:none] md:-mx-11 lg:-mx-20 [&::-webkit-scrollbar]:hidden"
-    >
-      {
-        demoTestimonials.map((testimonial) => (
-          <div class="w-72 shrink-0 snap-center transition-[filter] duration-200 ease-out" data-testimonial-item>
-            <TestimonialCard
-              quote={testimonial.quote}
-              name={testimonial.name}
-              location={testimonial.location}
-            />
-          </div>
-        ))
-      }
-    </div>
+    {
+      reviews.length > 0 ? (
+        <div
+          data-testimonial-scroll
+          data-lenis-prevent-horizontal
+          class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-[calc(50vw-9rem)] pb-4 text-left [scrollbar-width:none] md:-mx-11 lg:-mx-20 [&::-webkit-scrollbar]:hidden"
+        >
+          {reviews.map((testimonial) => (
+            <div class="w-72 shrink-0 snap-center transition-[filter] duration-200 ease-out" data-testimonial-item>
+              <TestimonialCard quote={testimonial.quote} name={testimonial.name} location={testimonial.town} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <OwnerSlot label="Customer reviews" class="mx-auto mt-10 min-h-48 max-w-3xl" />
+      )
+    }
+    <Button href="/reviews" variant="outline" class="mt-8">Read reviews and questions</Button>
   </section>
 
   <script>
@@ -288,7 +253,7 @@ const workStripImages = [
       function updateBlur() {
         const containerCenter = container!.getBoundingClientRect().left + container!.clientWidth / 2;
         const halfWidth = container!.clientWidth / 2;
-        let closestItem: HTMLElement | null = null;
+        let closestItem = null as HTMLElement | null;
         let closestDistance = Infinity;
         items.forEach((item) => {
           const rect = item.getBoundingClientRect();
@@ -331,10 +296,23 @@ const workStripImages = [
     }
   </script>
 
-  <!-- SECTION: Service area -->
-  <section class="px-4 md:px-11 lg:px-20 py-8">
-    <p class="text-ink">Currently serving {serviceArea!.data.confirmedTowns.join(", ")}</p>
-    <p class="text-sm text-muted">Ask us if we cover your area</p>
+  <!-- SECTION: Offices -->
+  <section class="px-4 md:px-11 lg:px-20 py-16">
+    <div class="grid gap-8 border-t border-haze pt-12 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div>
+        <PillBadge label="Our offices" />
+        <h2 class="mt-5 text-3xl font-bold text-ink sm:text-4xl">
+          {offices.length} offices: {joinCities(offices.map((o) => o.city))}
+        </h2>
+        <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-muted">
+          {offices.map((o) => <li><span class="font-semibold text-ink">{o.city}</span>, {o.district}</li>)}
+        </ul>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <Button href="/contact" variant="outline">See office details</Button>
+        <Button href="/contact#enquiry">Send an enquiry</Button>
+      </div>
+    </div>
   </section>
 
 </BaseLayout>

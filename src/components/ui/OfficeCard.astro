@@ -1,0 +1,58 @@
+---
+import { MapPin, Phone, Clock } from "@lucide/astro";
+import OwnerSlot from "./OwnerSlot.astro";
+import TelLink from "./TelLink.astro";
+
+interface Props {
+  city: string;
+  district: string;
+  role: string | null;
+  address: string | null;
+  mapUrl: string | null;
+  phone: string | null;
+  hours: string | null;
+  /** Shown when the office has no phone of its own yet. */
+  fallbackPhone: string;
+  class?: string;
+}
+
+const { city, district, role, address, mapUrl, phone, hours, fallbackPhone, class: className = "" } = Astro.props as Props;
+---
+
+<article class:list={["flex flex-col gap-4 border border-haze bg-surface p-6", className]}>
+  <div>
+    <h3 class="text-xl font-bold text-ink">{city}</h3>
+    <p class="mt-1 text-sm text-muted">{district}</p>
+    {role && <p class="mt-2 text-sm font-medium text-sun-text">{role}</p>}
+  </div>
+
+  <ul class="flex flex-col gap-3 text-sm text-ink">
+    <li class="flex items-start gap-2.5">
+      <MapPin class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+      {address ? <span>{address}</span> : <OwnerSlot label={`${city} address`} variant="inline" />}
+    </li>
+    <li class="flex items-start gap-2.5">
+      <Phone class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+      <TelLink phone={phone ?? fallbackPhone} class="font-medium hover:text-sun-text" />
+    </li>
+    <li class="flex items-start gap-2.5">
+      <Clock class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+      {hours ? <span>{hours}</span> : <OwnerSlot label={`${city} hours`} variant="inline" />}
+    </li>
+  </ul>
+
+  {
+    mapUrl ? (
+      <a
+        href={mapUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-sun-text underline-offset-4 hover:underline"
+      >
+        Get directions <span aria-hidden="true">→</span>
+      </a>
+    ) : (
+      <OwnerSlot label={`${city} Google Maps link`} class="mt-auto min-h-0 px-3 py-2 text-xs" />
+    )
+  }
+</article>

@@ -302,7 +302,7 @@
           if (exitAt !== null) return api._done;
           var elapsed = (performance.now() - t0) / 1000;
           var wait = Math.max(0, MIN_VISIBLE - elapsed, INTRO + 0.6 - elapsed);
-          api._done = new Promise(function (res: () => void) {
+          api._done = new Promise<void>(function (res) {
             setTimeout(function () {
               exitAt = (performance.now() - t0) / 1000;
               setTimeout(res, (EXIT + 0.2) * 1000);
@@ -337,13 +337,13 @@
          a half-loaded page. A generous safety timeout guarantees the
          loader can never get stuck forever if something never resolves
          (e.g. the network drops entirely). */
-      var pageReady = new Promise(function (res: () => void) {
+      var pageReady = new Promise<void>(function (res) {
         if (document.readyState === "complete") res();
         else global.addEventListener("load", function () { res(); });
       });
       var fontsReady =
         document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      var safetyTimeout = new Promise(function (res: () => void) {
+      var safetyTimeout = new Promise<void>(function (res) {
         setTimeout(res, 20000);
       });
 

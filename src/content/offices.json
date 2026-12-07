@@ -1,0 +1,35 @@
+[
+  {
+    "id": "nagercoil",
+    "city": "Nagercoil",
+    "district": "Kanyakumari District",
+    "order": 1,
+    "role": null,
+    "address": null,
+    "mapUrl": null,
+    "phone": null,
+    "hours": null
+  },
+  {
+    "id": "salem",
+    "city": "Salem",
+    "district": "Salem District",
+    "order": 2,
+    "role": null,
+    "address": null,
+    "mapUrl": null,
+    "phone": null,
+    "hours": null
+  },
+  {
+    "id": "hosur",
+    "city": "Hosur",
+    "district": "Krishnagiri District",
+    "order": 3,
+    "role": null,
+    "address": null,
+    "mapUrl": null,
+    "phone": null,
+    "hours": null
+  }
+]

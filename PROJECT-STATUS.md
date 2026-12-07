@@ -1,6 +1,28 @@
 # Sun Industries, Project Status
 
-Last updated: 2026-09-11 (Homepage testimonials, demo placeholder)
+Last updated: 2026-12-07 (Plan 1 restructure, branch `plan1-structure`)
+
+## Plan 1 restructure: 8 pages to 6 (2026-12-07)
+
+The client chose **Plan 1 (₹15,000)** from the 2026-11-30 quotation: 6 pages, 20 photos, 5 reviews, Call/WhatsApp/enquiry form, basic Google and AI setup, Rasik updates on request, 1 design round, 8 to 12 working days after payment and content. Full plan: https://claude.ai/artifact/SqbryzuoHZeHtTzVZ8gPZe. Round 1 client questions: https://claude.ai/artifact/RAXLcieNwRa5tsoyqbkK1N.
+
+New facts from the quotation (supersede older notes below): the business has **3 offices, Nagercoil, Salem and Hosur**, and **Printing** is a fifth service. `service-area.json` now lists the 3 office towns; still publish no other town.
+
+Done (Batch 0, no client input needed):
+- Pages are now Home, About Us (`/about`), Products & Services (`/products`, one section per group: `#upvc`, `#steel`, `#cutting`, `#clamps`, `#printing`), Our Work, Reviews & Questions (`/reviews`), Contact (`/contact`, enquiry form at `#enquiry`). The 4 product pages and Get a Quote were deleted; `astro.config.mjs` redirects their old URLs.
+- New content collections: `offices.json` (3 offices, address/map/phone/hours null until sent), `products.json` (5 groups, drives the nav, footer, products page and form), `faqs.json` (FAQ single source, FAQPage schema on /reviews), `reviews.json` (the 5 pitch testimonials, marked `demo: true`). Helpers in `src/lib/content.ts`.
+- Enquiry form (`EnquiryForm.astro`): free, no server. With `PUBLIC_WEB3FORMS_KEY` in `.env` it emails through Web3Forms; without a key, or if sending fails, it opens WhatsApp with the enquiry written out. Inline validation (name, Indian mobile), honeypot, product preselected from `?product=`.
+- `SHOW_PLACEHOLDERS = false` now hides OwnerSlots and demo reviews too (before, OwnerSlots ignored the flag).
+- Header: Home, Products & Services (dropdown to the 5 sections), Our Work, About, Reviews, Contact, "Send an Enquiry". Footer lists products, pages and the 3 offices.
+- Image reveal now triggers at 35% visible (tall photos stayed blank when a page loaded on an anchor). Photos zoom 1.03 on hover; entry cards lift 2px.
+- Fixed the 4 `astro check` errors; check is clean and all 6 pages build.
+
+Still open:
+- All client content (Round 1 and Round 2 answers): office addresses, maps, hours, email, photos, real reviews, steel/cutting/printing details, logo, brand colours.
+- Home hero headline still says "for Nagercoil"; with 3 offices it may need new wording (copy decision for Rasik).
+- Office cards fall back to the main phone number until each office's number is sent.
+- `public/images/{gallery,All}` are unused copies that ship in `dist`; remove before upload since the client's hosting is nearly full.
+- Batch 5: page titles review, LocalBusiness data per office, sitemap, robots.txt, Search Console and Analytics (needs the domain).
 
 ## Homepage testimonials, DEMO PLACEHOLDER, must replace before launch
 

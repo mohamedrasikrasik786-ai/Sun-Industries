@@ -1,0 +1,37 @@
+[
+  {
+    "id": "demo-1",
+    "demo": true,
+    "name": "Ravi K.",
+    "town": "Nagercoil",
+    "quote": "They explained exactly what steel and gasket they were using before we paid anything. No surprises, the frame arrived exactly as quoted."
+  },
+  {
+    "id": "demo-2",
+    "demo": true,
+    "name": "Meena S.",
+    "town": "Kanyakumari",
+    "quote": "Fast installation and the windows have held up well through two monsoons."
+  },
+  {
+    "id": "demo-3",
+    "demo": true,
+    "name": "Suresh P.",
+    "town": "Nagercoil",
+    "quote": "Ordered clamps in bulk for our workshop, good quality and fair pricing."
+  },
+  {
+    "id": "demo-4",
+    "demo": true,
+    "name": "Lakshmi N.",
+    "town": "Nagercoil",
+    "quote": "Needed grills for our balcony on short notice, they fit perfectly the first time."
+  },
+  {
+    "id": "demo-5",
+    "demo": true,
+    "name": "Anand V.",
+    "town": "Kanyakumari",
+    "quote": "Sent a drawing for a laser-cut bracket and got it back cut to spec within the week."
+  }
+]

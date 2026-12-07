@@ -1,0 +1,38 @@
+[
+  {
+    "id": "fitting",
+    "order": 1,
+    "question": "Do you fit it yourselves, or just supply the material?",
+    "answer": "Both, it depends what you'd like. We can measure, supply, and fit, or just supply if you're fitting it yourself."
+  },
+  {
+    "id": "time",
+    "order": 2,
+    "question": "How long does it take?",
+    "answer": "About a week from order to fitting."
+  },
+  {
+    "id": "warranty",
+    "order": 3,
+    "question": "What's the warranty?",
+    "answer": "20 years on the frame, 1 year on the hardware."
+  },
+  {
+    "id": "area",
+    "order": 4,
+    "question": "Do you cover my area?",
+    "answer": "We have offices in Nagercoil, Salem and Hosur. Ask us if you're nearby, we may still be able to help."
+  },
+  {
+    "id": "inside-frame",
+    "order": 5,
+    "question": "What's actually inside the frame?",
+    "answer": "1.2mm steel reinforcement and an EPDM gasket, ask us for the full spec if you'd like more detail."
+  },
+  {
+    "id": "wholesale",
+    "order": 6,
+    "question": "Can I order in bulk or wholesale?",
+    "answer": "Yes, for clamps: wholesale only, and we already ship outside the district."
+  }
+]

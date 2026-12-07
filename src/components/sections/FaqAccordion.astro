@@ -1,49 +1,43 @@
 ---
-interface FaqItem {
-  question: string;
-  answer: string;
+// Questions and answers come from src/content/faqs.json (single source of
+// truth for every page that shows them).
+import { getFaqs } from "../../lib/content";
+
+interface Props {
+  title?: string;
+  /** Adds FAQPage structured data so Google and AI tools can quote the answers. */
+  withSchema?: boolean;
+  class?: string;
 }
 
-const faqs: FaqItem[] = [
-  {
-    question: "Do you fit it yourselves, or just supply the material?",
-    answer:
-      "Both, it depends what you'd like. We can measure, supply, and fit, or just supply if you're fitting it yourself.",
-  },
-  {
-    question: "How long does it take?",
-    answer: "About a week from order to fitting.",
-  },
-  {
-    question: "What's the warranty?",
-    answer: "20 years on the frame, 1 year on the hardware.",
-  },
-  {
-    question: "Do you cover my area?",
-    answer: "Currently Nagercoil. Ask us if you're nearby, we may still be able to help.",
-  },
-  {
-    question: "What's actually inside the frame?",
-    answer:
-      "1.2mm steel reinforcement and an EPDM gasket, ask us for the full spec if you'd like more detail.",
-  },
-  {
-    question: "Can I order in bulk or wholesale?",
-    answer: "Yes, for clamps: wholesale only, and we already ship outside the district.",
-  },
-];
+const { title = "Frequently asked questions", withSchema = false, class: className = "" } = Astro.props as Props;
+const faqs = await getFaqs();
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.question,
+    acceptedAnswer: { "@type": "Answer", text: f.answer },
+  })),
+};
 ---
 
-<section class="px-4 md:px-11 lg:px-20 py-12">
-  <h2 class="mb-6 text-2xl font-bold text-ink">Frequently asked questions</h2>
+<section class:list={["px-4 md:px-11 lg:px-20 py-12", className]}>
+  <h2 class="mb-6 text-2xl font-bold text-ink sm:text-3xl">{title}</h2>
   <div class="divide-y divide-haze border-y border-haze">
     {
       faqs.map((faq) => (
-        <details class="py-4">
-          <summary class="cursor-pointer font-medium text-ink marker:text-muted">{faq.question}</summary>
-          <p class="mt-3 text-muted">{faq.answer}</p>
+        <details class="group py-4">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
+            {faq.question}
+            <span aria-hidden="true" class="text-xl leading-none text-muted transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 max-w-prose text-muted">{faq.answer}</p>
         </details>
       ))
     }
   </div>
+  {withSchema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </section>
