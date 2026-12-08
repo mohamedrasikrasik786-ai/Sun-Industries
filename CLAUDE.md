@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Marketing site for **Sun Industries** (Tamil Nadu, offices in Nagercoil, Salem and Hosur): uPVC windows and doors, steel windows and doors, cutting (glass, laser, steel), wholesale pipe clamps and printing. The contracted scope is **Plan 1: 6 pages** (Home, About, Products & Services, Our Work, Reviews & Questions, Contact), no client editing, no backend. Astro 7 + Tailwind CSS 4, static output. It began as a client pitch (deployed at https://sun-industries.vercel.app) and the client has since approved it. GitHub: `rasiksworks/Sun---Industries` (`main`).
+Marketing site for **Sun Industries** (Tamil Nadu, offices in Nagercoil, Salem and Hosur): **uPVC windows, uPVC doors and mosquito mesh only**. Rasik confirmed on 2026-12-08 that they do not do steel windows/doors, cutting, pipe clamps or printing, even though the quotation and the pitch site mentioned them; never add those back. The contracted scope is **Plan 1: 6 pages** (Home, About, Products & Services, Our Work, Reviews & Questions, Contact), no client editing, no backend. Astro 7 + Tailwind CSS 4, static output. It began as a client pitch (deployed at https://sun-industries.vercel.app) and the client has since approved it. GitHub: `rasiksworks/Sun---Industries` (`main`).
 
 **Read `PROJECT-STATUS.md` before starting work.** It is the running change log, with what's done, open client questions and confirmed data. Add an entry to it whenever you ship a meaningful change. It is partly stale in places (for example, it says the gallery reads `public/images/gallery/`, but the code reads `src/assets/gallery/`), so trust the code over it.
 
@@ -27,7 +27,7 @@ npx cross-env NAPI_RS_FORCE_WASI=true astro check   # type-check (the only autom
 **Content is data, not markup.** Business facts live in Astro content collections (`src/content.config.ts`, which loads JSON files with `file()` loaders), and pages read them with `getEntry()`:
 - `business/business.json`: name, founder, phone, Google rating, address, email, hours (`null` = not yet provided)
 - `specs/{upvc,steel,clamps,laser-cutting}.json`: product specs and lists
-- `offices.json` (3 offices), `products.json` (5 groups; `id` = `/products#id` anchor and form value; drives nav, footer, products page, form), `faqs.json`, `reviews.json` (`demo: true` = invented pitch testimonials, shown only while `SHOW_PLACEHOLDERS`)
+- `offices.json` (3 offices), `products.json` (3 uPVC groups: windows, doors, mesh, each with its confirmed `types`; `id` = `/products#id` anchor and form value; drives nav, footer, home grid, products page, form), `faqs.json`, `reviews.json` (`demo: true` = invented pitch testimonials, shown only while `SHOW_PLACEHOLDERS`)
 - `service-area.json`, `why-choose-us.json`
 - Read collections through `src/lib/content.ts` (sorted getters, `getBusiness()` with `yearsServing`, `joinCities()`).
 

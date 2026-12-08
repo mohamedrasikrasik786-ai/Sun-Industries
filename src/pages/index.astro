@@ -18,12 +18,13 @@ import OwnerSlot from "../components/ui/OwnerSlot.astro";
 import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
 import ProductGrid from "../components/sections/ProductGrid.astro";
 import ProcessSteps from "../components/sections/ProcessSteps.astro";
-import { getOffices, getReviews, joinCities } from "../lib/content";
+import { getOffices, getProducts, getReviews, joinCities } from "../lib/content";
 
 
 const business = await getEntry("business", "business");
 const reviews = await getReviews();
 const offices = await getOffices();
+const productTypeCount = (await getProducts()).reduce((n, p) => n + p.types.length, 0);
 const upvc = await getEntry("specsUpvc", "upvc");
 
 const { googleRating, googleReviewCount, foundedYear } = business!.data;
@@ -34,7 +35,6 @@ const {
   frameWarrantyYears,
   hardwareWarrantyYears,
   turnaroundDays,
-  productTypes,
 } = upvc!.data;
 
 const yearsServing = new Date().getFullYear() - foundedYear;
@@ -53,13 +53,13 @@ function getGalleryImage(filename: string): ImageMetadata {
 
 const workStripImages = [
   "frames.jpeg",
-  "closeupshoot.jpeg",
   "door.jpeg",
-  "walking path.jpeg",
   "dooor.jpeg",
-  "multiple clamp.jpeg",
+  "WhatsApp Image 2026-09-04 at 1.48.33 PM.jpeg",
   "down widnow.jpeg",
-  "clampef.jpeg",
+  "d.jpeg",
+  "DOrr.jpeg",
+  "WhatsApp Image 2026-09-04 at 1.48.34 PM.jpeg",
 ].map((name) => ({
   src: getGalleryImage(name),
   alt: "Sun Industries completed work photo",
@@ -68,7 +68,7 @@ const workStripImages = [
 
 <BaseLayout
   title="Home"
-  description="Sun Industries: uPVC windows and doors, steel fabrication, pipe clamps, and laser cutting in Nagercoil."
+  description="Sun Industries makes uPVC windows, doors and mosquito mesh, with offices in Nagercoil, Salem and Hosur. 1.2mm steel inside every frame, 20-year frame warranty."
 >
   <!-- SECTION: Landing fold (Hero + rate strip only, everything else starts below it) -->
   <div class="relative isolate flex min-h-[calc(100vh-61px)] flex-col overflow-hidden" data-hero-zoom>
@@ -153,7 +153,7 @@ const workStripImages = [
   <AboutSection
     imageSrc={getGalleryImage("main door.jpeg")}
     imageAlt="Sun Industries workshop, completed work photo"
-    body={`We've been making uPVC windows, steel doors, and clamps from our Nagercoil workshop for over twenty years. We tell you the exact spec, reinforcement thickness and gasket type, not just a price.`}
+    body={`We've been making uPVC windows and doors from our Nagercoil workshop for over twenty years. We tell you the exact spec, reinforcement thickness and gasket type, not just a price.`}
   />
 
   <!-- SECTION: Quick stats -->
@@ -175,7 +175,7 @@ const workStripImages = [
     turnaroundWeeks={turnaroundWeeks}
     frameWarrantyYears={frameWarrantyYears}
     hardwareWarrantyYears={hardwareWarrantyYears}
-    productTypeCount={productTypes.length}
+    productTypeCount={productTypeCount}
   />
 
   <!-- SECTION: Process, call to fitting -->

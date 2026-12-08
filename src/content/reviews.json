@@ -16,22 +16,15 @@
   {
     "id": "demo-3",
     "demo": true,
-    "name": "Suresh P.",
+    "name": "Devi R.",
     "town": "Nagercoil",
-    "quote": "Ordered clamps in bulk for our workshop, good quality and fair pricing."
+    "quote": "Straightforward pricing, no pressure to upgrade to something we didn't need."
   },
   {
     "id": "demo-4",
     "demo": true,
-    "name": "Lakshmi N.",
+    "name": "Joseph M.",
     "town": "Nagercoil",
-    "quote": "Needed grills for our balcony on short notice, they fit perfectly the first time."
-  },
-  {
-    "id": "demo-5",
-    "demo": true,
-    "name": "Anand V.",
-    "town": "Kanyakumari",
-    "quote": "Sent a drawing for a laser-cut bracket and got it back cut to spec within the week."
+    "quote": "Replaced every window in the house over two weekends, minimal mess left behind."
   }
 ]

@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-07 (Plan 1 restructure, branch `plan1-structure`)
 
+## uPVC only (2026-12-08)
+
+Rasik confirmed Sun Industries makes **uPVC windows, doors and mosquito mesh only**: no steel windows/doors, cutting, pipe clamps or printing (the quotation and Round 1 doc still list those). Removed everywhere: products.json now holds 3 uPVC groups (windows, doors, mesh) with their types; the steel, clamps and laser-cutting spec files and collections are gone; /products is a uPVC page (hero, windows, doors, mesh, glass, specs, FAQ); the home grid shows the 3 groups; the wholesale FAQ and the 3 demo reviews about clamps, grills and laser cutting are gone; old URLs redirect to /products.
+
+Gallery reduced from 24 to 12 photos: removed 6 clamp photos, 2 bracket photos (closeupshoot, e), 3 laser-cut panel photos (fff, w, walking path) and 1 framed printed-glass picture (WhatsApp 1.49.04), plus the clamp product photo. Plan 1 shows 20 photos, so the client needs to send more window and door photos.
+
 ## Home design pass from the 2026 inspiration research (2026-12-07)
 
 - Hero: trust row (Google rating, since year, office count, all computed from content), a bottom ink fade so the white subtitle reads on the light grass (fixes the old contrast issue), WhatsApp as a second action, hero photo now loads eagerly with high priority.

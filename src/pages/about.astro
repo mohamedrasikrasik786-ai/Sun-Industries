@@ -20,14 +20,14 @@ const turnaroundWeeks = Math.round(upvc.turnaroundDays / 7);
 
 <BaseLayout
   title="About Us"
-  description={`Sun Industries has made uPVC windows, steel doors and pipe clamps since ${business.foundedYear}, founded by ${business.founder}, with offices in ${cities}.`}
+  description={`Sun Industries has made uPVC windows and doors since ${business.foundedYear}, founded by ${business.founder}, with offices in ${cities}.`}
 >
   <section class="px-4 md:px-11 lg:px-20 pt-12 pb-16 lg:pt-16">
     <div class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
       <div>
         <PillBadge label="About us" />
         <h1 class="mt-5 text-4xl font-bold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
-          Making windows, doors and clamps since {business.foundedYear}
+          Making uPVC windows and doors since {business.foundedYear}
         </h1>
         <p class="mt-6 max-w-prose font-body text-lg text-muted">
           {business.name} was founded in {business.foundedYear} by {business.founder}. Today we work from {offices.length} offices, in {cities}, and we still tell every customer the exact spec, reinforcement thickness and gasket type, not just a price.

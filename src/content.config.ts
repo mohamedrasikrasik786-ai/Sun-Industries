@@ -29,42 +29,7 @@ const specsUpvc = defineCollection({
     frameWarrantyYears: z.number(),
     hardwareWarrantyYears: z.number(),
     turnaroundDays: z.number(),
-    productTypes: z.array(z.string()),
     glassOptions: z.array(z.string()),
-  }),
-});
-
-const specsSteel = defineCollection({
-  loader: file("src/content/specs/steel.json"),
-  schema: z.object({
-    id: z.string(),
-    productRange: z.string().nullable(),
-  }),
-});
-
-const specsClamps = defineCollection({
-  loader: file("src/content/specs/clamps.json"),
-  schema: z.object({
-    id: z.string(),
-    types: z.array(z.string()),
-    buyerType: z.string(),
-    shipsOutsideDistrict: z.boolean(),
-    knownDestinations: z.array(z.string()),
-  }),
-});
-
-const specsLaserCutting = defineCollection({
-  loader: file("src/content/specs/laser-cutting.json"),
-  schema: z.object({
-    id: z.string(),
-    materialsCut: z.array(z.string()).nullable(),
-    thicknessRange: z.string().nullable(),
-    maxSheetSize: z.string().nullable(),
-    machineAndWattage: z.string().nullable(),
-    tolerance: z.string().nullable(),
-    drawingFormats: z.array(z.string()),
-    turnaround: z.string().nullable(),
-    minimumOrder: z.string().nullable(),
   }),
 });
 
@@ -103,8 +68,9 @@ const offices = defineCollection({
   }),
 });
 
-// The five product groups shown on /products. `id` doubles as the page
-// anchor (/products#upvc) and the enquiry form's product value.
+// uPVC product groups shown on /products (windows, doors, mosquito mesh).
+// `id` doubles as the page anchor (/products#windows) and the enquiry
+// form's product value. `types` are the confirmed product types in that group.
 const products = defineCollection({
   loader: file("src/content/products.json"),
   schema: z.object({
@@ -112,8 +78,8 @@ const products = defineCollection({
     order: z.number(),
     name: z.string(),
     shortName: z.string(),
-    audience: z.string().nullable(),
     summary: z.string().nullable(),
+    types: z.array(z.string()),
     enquiryLabel: z.string(),
   }),
 });
@@ -154,9 +120,6 @@ const gallery = defineCollection({
 export const collections = {
   business,
   specsUpvc,
-  specsSteel,
-  specsClamps,
-  specsLaserCutting,
   serviceArea,
   whyChooseUs,
   offices,
