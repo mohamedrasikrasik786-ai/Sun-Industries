@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PillBadge from "../components/ui/PillBadge.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
 import ReviewBadge from "../components/ui/ReviewBadge.astro";
 import TestimonialCard from "../components/ui/TestimonialCard.astro";
 import OwnerSlot from "../components/ui/OwnerSlot.astro";
@@ -13,14 +13,12 @@ const reviews = await getReviews();
 ---
 
 <BaseLayout
-  title="Customer Reviews & Questions"
+  title="Customer Reviews & uPVC Questions Answered"
   description={`What customers say about Sun Industries (${business.googleRating.toFixed(1)} stars on Google), and answers to the questions we are asked most about uPVC windows and doors.`}
+  breadcrumb="Reviews & Questions"
 >
-  <section class="px-4 md:px-11 lg:px-20 pt-12 pb-16 lg:pt-16">
-    <PillBadge label="Reviews" />
-    <h1 class="mt-5 max-w-3xl text-4xl font-bold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
-      What our customers say
-    </h1>
+  <section class="px-page pt-8 pb-16 lg:pt-10">
+    <SectionHeading pill="Reviews" as="h1" title="What our customers say" titleClass="max-w-3xl" />
     <ReviewBadge rating={business.googleRating} reviewCount={business.googleReviewCount} class="mt-6 text-lg" />
 
     {
@@ -40,7 +38,7 @@ const reviews = await getReviews();
 
   <FaqAccordion title="Questions customers ask" withSchema class="bg-haze/30 py-16 lg:py-20" />
 
-  <section class="px-4 md:px-11 lg:px-20 py-16">
+  <section class="px-page py-16">
     <h2 class="text-2xl font-bold text-ink sm:text-3xl">Have a question we have not answered?</h2>
     <Button href="/contact#enquiry" class="mt-6">Send an enquiry</Button>
   </section>

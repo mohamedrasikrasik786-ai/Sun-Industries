@@ -1,15 +1,13 @@
 ---
-import { getEntry } from "astro:content";
 import { Image } from "astro:assets";
 import { Menu, X } from "@lucide/astro";
 import TelLink from "../ui/TelLink.astro";
 import Button from "../ui/Button.astro";
 import logoIcon from "../../assets/Logos/logo-icon.svg";
 
-import { getProducts } from "../../lib/content";
+import { getBusiness, getProducts } from "../../lib/content";
 
-const business = await getEntry("business", "business");
-const phone = business!.data.phone;
+const { phone } = await getBusiness();
 
 // Products & Services dropdown: one link per product group section.
 const productsDropdown = (await getProducts()).map((p) => ({
@@ -30,7 +28,7 @@ const isCurrent = (href: string) => (href === "/" ? current === "/" : current.st
 ---
 
 <header class="sticky top-0 z-40 border-b border-haze bg-page/95 backdrop-blur">
-  <div class="flex items-center justify-between gap-4 px-4 md:px-11 lg:px-20 py-3">
+  <div class="flex items-center justify-between gap-4 px-page py-3">
     <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
       <Image src={logoIcon} alt="" class="h-8 w-auto" />
       Sun Industries

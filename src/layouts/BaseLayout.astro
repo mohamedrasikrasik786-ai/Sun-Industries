@@ -1,45 +1,97 @@
 ---
+import { getImage } from "astro:assets";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
+import Breadcrumbs from "../components/layout/Breadcrumbs.astro";
 import SmoothScroll from "../components/layout/SmoothScroll.astro";
 import SunLoader from "../components/layout/SunLoader.astro";
 import RadialButtons from "../components/layout/RadialButtons.astro";
 import ScrollTextHighlight from "../components/layout/ScrollTextHighlight.astro";
+import JsonLd from "../components/seo/JsonLd.astro";
+import { SHOW_LOADER } from "../lib/flags";
+import { absoluteUrl, crumbsFor } from "../lib/seo";
+import { breadcrumbSchema, siteSchema } from "../lib/schema";
+import sharePhoto from "../assets/site/hero-upvc-window-on-hill.jpg";
 import "../styles/global.css";
 
 interface Props {
+  /** Page part of the title; " | Sun Industries" is added. Keep the whole title under ~65 characters. */
   title: string;
   description: string;
+  /** Inner pages: the label for the visible breadcrumb and its schema. Omit on the home page. */
+  breadcrumb?: string;
+  /** Extra JSON-LD blocks for this page. */
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props as Props;
+const { title, description, breadcrumb, schema = [], noindex = false } = Astro.props as Props;
+const site = Astro.site!;
+
+const fullTitle = `${title} | Sun Industries`;
+const canonical = absoluteUrl(Astro.url.pathname, site);
+const crumbs = breadcrumb ? crumbsFor(breadcrumb, Astro.url.pathname) : null;
+
+// 1200x630 share card for WhatsApp, Facebook, LinkedIn and X previews.
+const shareImage = await getImage({ src: sharePhoto, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 80 });
+const shareImageUrl = new URL(shareImage.src, site).href;
+
+const jsonLd = [
+  await siteSchema(site, shareImageUrl),
+  ...(crumbs ? [breadcrumbSchema(site, crumbs)] : []),
+  ...schema,
+];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
-    <title>{title} · Sun Industries</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sun Industries" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A white uPVC window standing on a green hill at sunset" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Space+Grotesk:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=Inter:ital,wght@0,400;0,700;1,800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=Space+Grotesk:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    {jsonLd.map((data) => <JsonLd data={data} />)}
   </head>
   <body class="flex min-h-screen flex-col">
-    <SunLoader />
+    <a
+      href="#main"
+      class="sr-only z-[10000] bg-ink px-4 py-3 font-semibold text-surface focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
+      Skip to content
+    </a>
+    {SHOW_LOADER && <SunLoader />}
     <div class="flex flex-1 flex-col">
       <Header />
-      <main class="flex-1">
+      <main id="main" class="flex-1">
+        {crumbs && <Breadcrumbs crumbs={crumbs} />}
         <slot />
       </main>
     </div>

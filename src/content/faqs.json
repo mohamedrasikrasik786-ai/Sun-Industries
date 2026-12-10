@@ -1,32 +1,68 @@
 [
   {
-    "id": "fitting",
+    "id": "price",
     "order": 1,
+    "question": "How much do uPVC windows cost?",
+    "answer": "Our uPVC rate is {rate}. Book a free site measurement and we will work out the price for your openings."
+  },
+  {
+    "id": "types",
+    "order": 2,
+    "question": "What types of uPVC windows and doors do you make?",
+    "answer": "Windows: {windowTypes}. Doors: {doorTypes}. We also make mosquito mesh."
+  },
+  {
+    "id": "fitting",
+    "order": 3,
     "question": "Do you fit it yourselves, or just supply the material?",
     "answer": "Both, it depends what you'd like. We can measure, supply, and fit, or just supply if you're fitting it yourself."
   },
   {
     "id": "time",
-    "order": 2,
+    "order": 4,
     "question": "How long does it take?",
-    "answer": "About a week from order to fitting."
+    "answer": "About {turnaround} from order to fitting."
   },
   {
     "id": "warranty",
-    "order": 3,
+    "order": 5,
     "question": "What's the warranty?",
-    "answer": "20 years on the frame, 1 year on the hardware."
-  },
-  {
-    "id": "area",
-    "order": 4,
-    "question": "Do you cover my area?",
-    "answer": "We have offices in Nagercoil, Salem and Hosur. Ask us if you're nearby, we may still be able to help."
+    "answer": "{frameWarranty} on the frame and {hardwareWarranty} on the hardware."
   },
   {
     "id": "inside-frame",
-    "order": 5,
+    "order": 6,
     "question": "What's actually inside the frame?",
-    "answer": "1.2mm steel reinforcement and an EPDM gasket, ask us for the full spec if you'd like more detail."
+    "answer": "{reinforcement} steel reinforcement, sealed with {gasket} gaskets. Ask us for the full spec if you'd like more detail."
+  },
+  {
+    "id": "glass",
+    "order": 7,
+    "question": "What glass can I choose?",
+    "answer": "{glassOptions} glass."
+  },
+  {
+    "id": "measurement",
+    "order": 8,
+    "question": "Is the site measurement free?",
+    "answer": "Yes. We come to your home or site and measure every opening."
+  },
+  {
+    "id": "mesh",
+    "order": 9,
+    "question": "Do you make mosquito mesh?",
+    "answer": "Yes. Mosquito mesh is one of our three product groups, alongside uPVC windows and uPVC doors."
+  },
+  {
+    "id": "area",
+    "order": 10,
+    "question": "Do you cover my area?",
+    "answer": "We have offices in {offices}. Ask us if you're nearby, we may still be able to help."
+  },
+  {
+    "id": "since",
+    "order": 11,
+    "question": "How long have you been in business?",
+    "answer": "Since {foundedYear}. Sun Industries was founded by {founder}."
   }
 ]

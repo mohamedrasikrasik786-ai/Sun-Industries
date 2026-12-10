@@ -1,0 +1,32 @@
+---
+/** Visible trail for inner pages; BaseLayout emits the matching BreadcrumbList schema. */
+import { ChevronRight } from "@lucide/astro";
+import type { Crumb } from "../../lib/seo";
+
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props as Props;
+---
+
+<nav aria-label="Breadcrumb" class="px-page pt-6">
+  <ol class="flex flex-wrap items-center gap-1 text-sm text-muted">
+    {
+      crumbs.map((c, i) => {
+        const last = i === crumbs.length - 1;
+        return (
+          <li class="flex items-center gap-1">
+            {last ? (
+              <span aria-current="page" class="font-medium text-ink">{c.name}</span>
+            ) : (
+              <>
+                <a href={c.path} class="underline-offset-4 hover:text-ink hover:underline">{c.name}</a>
+                <ChevronRight class="size-3.5" aria-hidden="true" />
+              </>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

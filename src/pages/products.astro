@@ -1,5 +1,4 @@
 ---
-import { getEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
 import {
   IndianRupee,
@@ -12,21 +11,22 @@ import {
   MessageCircleQuestionMark,
 } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PillBadge from "../components/ui/PillBadge.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
 import Button from "../components/ui/Button.astro";
 import RevealImage from "../components/ui/RevealImage.astro";
 import OwnerSlot from "../components/ui/OwnerSlot.astro";
 import Placeholder from "../components/ui/Placeholder.astro";
 import SpecTable from "../components/ui/SpecTable.astro";
 import FaqAccordion from "../components/sections/FaqAccordion.astro";
-import { getProducts } from "../lib/content";
-import heroPhoto from "../assets/Product page/UPVC window Doors .png";
-import windowsPhoto from "../assets/gallery/frames.jpeg";
-import doorsPhoto from "../assets/gallery/WhatsApp Image 2026-09-04 at 1.48.33 PM.jpeg";
+import { upvcServiceSchema } from "../lib/schema";
+import { getProductTypeCount, getProducts, getUpvcSpec, getWhyChooseUs } from "../lib/content";
+import heroPhoto from "../assets/gallery/upvc-door-floral-glass-display.jpg";
+import windowsPhoto from "../assets/gallery/upvc-windows-white-house.jpg";
+import doorsPhoto from "../assets/gallery/upvc-french-doors-white.jpg";
 
 const products = await getProducts();
-const upvc = (await getEntry("specsUpvc", "upvc"))!.data;
-const whyChooseUs = (await getEntry("whyChooseUs", "why-choose-us"))!.data;
+const upvc = await getUpvcSpec();
+const whyChooseUs = await getWhyChooseUs();
 
 // Photo per group: only real photos of that product. Mosquito mesh has none yet.
 const photos: Record<string, { src: ImageMetadata; alt: string }> = {
@@ -35,20 +35,19 @@ const photos: Record<string, { src: ImageMetadata; alt: string }> = {
 };
 
 const enquire = (id: string) => `/contact?product=${id}#enquiry`;
-const typeCount = products.reduce((n, p) => n + p.types.length, 0);
+const typeCount = await getProductTypeCount();
 ---
 
 <BaseLayout
-  title="uPVC Windows & Doors"
-  description={`uPVC windows, doors and mosquito mesh from Sun Industries: ₹${upvc.ratePerSqFt}/sq ft, ${upvc.reinforcementThicknessMm}mm steel reinforcement, ${upvc.gasketMaterial} gasket, ${upvc.frameWarrantyYears}-year frame warranty.`}
+  title={`uPVC Windows, Doors & Mosquito Mesh, ₹${upvc.ratePerSqFt}/sq ft`}
+  description={`${typeCount} types of uPVC window, door and mosquito mesh, made to measure: ₹${upvc.ratePerSqFt}/sq ft, ${upvc.reinforcementThicknessMm}mm steel reinforcement, ${upvc.gasketMaterial} gasket, ${upvc.frameWarrantyYears}-year frame warranty.`}
+  breadcrumb="Products & Services"
+  schema={[await upvcServiceSchema(Astro.site!)]}
 >
-  <section class="px-4 md:px-11 lg:px-20 pt-12 pb-16 lg:pt-16">
+  <section class="px-page pt-8 pb-16 lg:pt-10">
     <div class="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
       <div>
-        <PillBadge label="Products & Services" />
-        <h1 class="mt-5 text-4xl font-bold leading-[1.08] text-ink sm:text-5xl lg:text-6xl">
-          uPVC windows and doors, made to measure
-        </h1>
+        <SectionHeading pill="Products & Services" as="h1" title="uPVC windows and doors, made to measure" />
         <p class="mt-5 max-w-prose font-body text-lg text-muted">
           {typeCount} types of window, door and mosquito mesh. We measure, make and fit, and every spec we can publish is on this page.
         </p>
@@ -59,7 +58,7 @@ const typeCount = products.reduce((n, p) => n + p.types.length, 0);
       </div>
       <RevealImage
         src={heroPhoto}
-        alt="uPVC door with decorative glass panel"
+        alt="White uPVC door with blue floral glass, on a display stand"
         class="aspect-[4/5] max-h-[40rem] w-full"
         sizes="(min-width: 1024px) 50vw, 100vw"
         loading="eager"
@@ -69,7 +68,7 @@ const typeCount = products.reduce((n, p) => n + p.types.length, 0);
 
   <!-- Jump links: sticky under the header -->
   <nav aria-label="Product groups" class="sticky top-[61px] z-30 border-y border-haze bg-page/95 backdrop-blur">
-    <ul class="scrollbar-hide flex gap-2 overflow-x-auto px-4 py-3 md:px-11 lg:px-20" data-lenis-prevent-horizontal>
+    <ul class="scrollbar-hide flex gap-2 overflow-x-auto px-page py-3" data-lenis-prevent-horizontal>
       {
         [...products.map((p) => ({ href: `#${p.id}`, label: p.shortName })), { href: "#glass", label: "Glass" }, { href: "#specs", label: "Specifications" }].map(
           (link) => (
@@ -91,7 +90,7 @@ const typeCount = products.reduce((n, p) => n + p.types.length, 0);
     products.map((p, i) => {
       const photo = photos[p.id];
       return (
-        <section id={p.id} class:list={["scroll-mt-32 px-4 md:px-11 lg:px-20 py-16 lg:py-20", i % 2 === 1 && "bg-haze/30"]}>
+        <section id={p.id} class:list={["scroll-mt-32 px-page py-16 lg:py-20", i % 2 === 1 && "bg-haze/30"]}>
           <div class="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div class:list={[i % 2 === 1 && "lg:order-2"]}>
               <h2 class="text-3xl font-bold text-ink sm:text-4xl">{p.name}</h2>
@@ -122,14 +121,14 @@ const typeCount = products.reduce((n, p) => n + p.types.length, 0);
     })
   }
 
-  <section id="glass" class="scroll-mt-32 px-4 md:px-11 lg:px-20 py-16">
+  <section id="glass" class="scroll-mt-32 px-page py-16">
     <h2 class="text-3xl font-bold text-ink sm:text-4xl">Glass options</h2>
     <ul class="mt-6 flex flex-wrap gap-2">
       {upvc.glassOptions.map((g) => <li class="border border-haze bg-surface px-4 py-2 text-sm text-ink">{g}</li>)}
     </ul>
   </section>
 
-  <section id="specs" class="scroll-mt-32 bg-haze/30 px-4 md:px-11 lg:px-20 py-16 lg:py-20">
+  <section id="specs" class="scroll-mt-32 bg-haze/30 px-page py-16 lg:py-20">
     <h2 class="text-3xl font-bold text-ink sm:text-4xl">What's inside the frame</h2>
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <SpecTable

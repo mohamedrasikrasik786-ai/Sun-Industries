@@ -1,192 +1,73 @@
 ---
-import type { ImageMetadata } from "astro";
-import { getEntry } from "astro:content";
-import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/sections/Hero.astro";
-import RateStrip from "../components/ui/RateStrip.astro";
+import HomeLanding from "../components/sections/HomeLanding.astro";
+import ProductGrid from "../components/sections/ProductGrid.astro";
 import AboutSection from "../components/sections/AboutSection.astro";
-import StatCard from "../components/ui/StatCard.astro";
 import WorkStrip from "../components/sections/WorkStrip.astro";
 import HowItWorksSteps from "../components/sections/HowItWorksSteps.astro";
-import GalleryGrid from "../components/sections/GalleryGrid.astro";
-import PillBadge from "../components/ui/PillBadge.astro";
-import Button from "../components/ui/Button.astro";
-import ReviewBadge from "../components/ui/ReviewBadge.astro";
-import TestimonialCard from "../components/ui/TestimonialCard.astro";
-import OwnerSlot from "../components/ui/OwnerSlot.astro";
-import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
-import ProductGrid from "../components/sections/ProductGrid.astro";
 import ProcessSteps from "../components/sections/ProcessSteps.astro";
-import { getOffices, getProducts, getReviews, joinCities } from "../lib/content";
+import GalleryGrid from "../components/sections/GalleryGrid.astro";
+import ReviewsCarousel from "../components/sections/ReviewsCarousel.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
+import StatCard from "../components/ui/StatCard.astro";
+import Button from "../components/ui/Button.astro";
+import { getBusiness, getOffices, getUpvcSpec, joinCities, pluralWeeks } from "../lib/content";
+import { getGalleryPhoto } from "../lib/gallery";
 
-
-const business = await getEntry("business", "business");
-const reviews = await getReviews();
+const business = await getBusiness();
 const offices = await getOffices();
-const productTypeCount = (await getProducts()).reduce((n, p) => n + p.types.length, 0);
-const upvc = await getEntry("specsUpvc", "upvc");
+const upvc = await getUpvcSpec();
+const cities = joinCities(offices.map((o) => o.city)).replace(" and ", " & ");
 
-const { googleRating, googleReviewCount, foundedYear } = business!.data;
-const {
-  ratePerSqFt,
-  reinforcementThicknessMm,
-  gasketMaterial,
-  frameWarrantyYears,
-  hardwareWarrantyYears,
-  turnaroundDays,
-} = upvc!.data;
-
-const yearsServing = new Date().getFullYear() - foundedYear;
-const turnaroundWeeks = Math.round(turnaroundDays / 7);
-
-const galleryImages = import.meta.glob<{ default: ImageMetadata }>(
-  "../assets/gallery/*.{jpg,jpeg,png,webp,avif}",
-  { eager: true },
-);
-
-function getGalleryImage(filename: string): ImageMetadata {
-  const entry = Object.entries(galleryImages).find(([path]) => path.endsWith(`/${filename}`));
-  if (!entry) throw new Error(`Gallery image not found: ${filename}`);
-  return entry[1].default;
-}
+const aboutPhoto = getGalleryPhoto("double-door-floral-glass.jpg");
 
 const workStripImages = [
-  "frames.jpeg",
-  "door.jpeg",
-  "dooor.jpeg",
-  "WhatsApp Image 2026-09-04 at 1.48.33 PM.jpeg",
-  "down widnow.jpeg",
-  "d.jpeg",
-  "DOrr.jpeg",
-  "WhatsApp Image 2026-09-04 at 1.48.34 PM.jpeg",
-].map((name) => ({
-  src: getGalleryImage(name),
-  alt: "Sun Industries completed work photo",
-}));
+  "upvc-windows-white-house.jpg",
+  "upvc-door-floral-glass.jpg",
+  "upvc-door-and-louvre-window.jpg",
+  "upvc-french-doors-white.jpg",
+  "casement-windows-floral-glass.jpg",
+  "upvc-door-stained-glass-fitted.jpg",
+  "door-lotus-frosted-glass.jpg",
+  "upvc-door-frosted-glass.jpg",
+].map((name) => {
+  const { image, alt } = getGalleryPhoto(name);
+  return { src: image, alt };
+});
 ---
 
 <BaseLayout
-  title="Home"
-  description="Sun Industries makes uPVC windows, doors and mosquito mesh, with offices in Nagercoil, Salem and Hosur. 1.2mm steel inside every frame, 20-year frame warranty."
+  title={`uPVC Windows & Doors in ${cities}`}
+  description={`uPVC windows, doors and mosquito mesh since ${business.foundedYear}. ₹${upvc.ratePerSqFt}/sq ft, ${upvc.reinforcementThicknessMm}mm steel in every frame, ${upvc.frameWarrantyYears}-year frame warranty. Offices in ${cities}.`}
 >
-  <!-- SECTION: Landing fold (Hero + rate strip only, everything else starts below it) -->
-  <div class="relative isolate flex min-h-[calc(100vh-61px)] flex-col overflow-hidden" data-hero-zoom>
-    <Image
-      src={getGalleryImage("Hero Image.png")}
-      alt=""
-      class="absolute inset-0 -z-20 h-full w-full origin-center object-cover will-change-transform"
-      widths={[640, 1024, 1600, 2000]}
-      sizes="100vw"
-      loading="eager"
-      fetchpriority="high"
-    />
-    <!-- Bottom fade: keeps the white subtitle and trust row readable on the light grass -->
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-ink/80 via-ink/35 to-transparent" aria-hidden="true"></div>
-    <Hero
-      variant="full"
-      title="Windows and doors for Nagercoil, with 20 years behind them"
-      subtitle="See exactly what's inside your frame: the steel, the gasket, and a 20-year warranty on the frame, not just a price."
-      ctaLabel="Book a free site measurement"
-      ctaHref="/contact?product=upvc#enquiry"
-      trust={[
-        `${googleRating.toFixed(1)} ★ on Google`,
-        `Since ${foundedYear}`,
-        `${offices.length} offices`,
-      ]}
-    >
-      <WhatsAppButton slot="secondary" phone={business!.data.phone} message="Hi, I'd like to know more about Sun Industries." />
-    </Hero>
+  <HomeLanding />
 
-    <!-- SECTION: Rate strip -->
-    <div class="pt-8">
-      <RateStrip
-        ratePerSqFt={ratePerSqFt}
-        reinforcementThicknessMm={reinforcementThicknessMm}
-        gasketMaterial={gasketMaterial}
-        frameWarrantyYears={frameWarrantyYears}
-        hardwareWarrantyYears={hardwareWarrantyYears}
-        turnaroundDays={turnaroundDays}
-      />
-    </div>
-  </div>
-
-  <script>
-    function initHeroZoom() {
-      const container = document.querySelector<HTMLElement>("[data-hero-zoom]");
-      const img = container?.querySelector<HTMLElement>("img");
-      if (!container || !img) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      const maxScale = 1.15;
-      let ticking = false;
-
-      function update() {
-        const rect = container!.getBoundingClientRect();
-        const progress = Math.min(1, Math.max(0, -rect.top / rect.height));
-        img!.style.transform = `scale(${1 + progress * (maxScale - 1)})`;
-        ticking = false;
-      }
-
-      function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-
-      update();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initHeroZoom);
-    } else {
-      initHeroZoom();
-    }
-  </script>
-
-  <!-- SECTION: Products (photo-led grid, one tile per product group) -->
   <ProductGrid />
 
-  <!-- SECTION: About -->
   <AboutSection
-    imageSrc={getGalleryImage("main door.jpeg")}
-    imageAlt="Sun Industries workshop, completed work photo"
-    body={`We've been making uPVC windows and doors from our Nagercoil workshop for over twenty years. We tell you the exact spec, reinforcement thickness and gasket type, not just a price.`}
+    imageSrc={aboutPhoto.image}
+    imageAlt={aboutPhoto.alt}
+    body="We've been making uPVC windows and doors from our Nagercoil workshop for over twenty years. We tell you the exact spec, reinforcement thickness and gasket type, not just a price."
   />
 
-  <!-- SECTION: Quick stats -->
-  <section class="px-4 md:px-11 lg:px-20 py-8">
+  <section class="px-page py-8">
     <div class="grid gap-4 sm:grid-cols-3">
-      <StatCard number={`${yearsServing}+`} label="Years serving Nagercoil" />
-      <StatCard number={`${frameWarrantyYears}-yr`} label="Warranty on every frame" />
-      <StatCard number={`${turnaroundWeeks} week${turnaroundWeeks === 1 ? "" : "s"}`} label="Order to fitting" />
+      <StatCard number={`${business.yearsServing}+`} label="Years serving Nagercoil" />
+      <StatCard number={`${upvc.frameWarrantyYears}-yr`} label="Warranty on every frame" />
+      <StatCard number={pluralWeeks(upvc.turnaroundWeeks)} label="Order to fitting" />
     </div>
   </section>
 
-  <!-- SECTION: Work strip -->
-  <section class="px-4 md:px-11 lg:px-20 py-8">
+  <section class="px-page py-8">
     <WorkStrip images={workStripImages} />
   </section>
 
-  <!-- SECTION: How it works -->
-  <HowItWorksSteps
-    turnaroundWeeks={turnaroundWeeks}
-    frameWarrantyYears={frameWarrantyYears}
-    hardwareWarrantyYears={hardwareWarrantyYears}
-    productTypeCount={productTypeCount}
-  />
+  <HowItWorksSteps />
 
-  <!-- SECTION: Process, call to fitting -->
   <ProcessSteps />
 
-  <!-- SECTION: Recent work -->
-  <section class="px-4 md:px-11 lg:px-20 py-12">
-    <div class="mx-auto max-w-2xl text-center">
-      <PillBadge label="Our work" />
-      <h2 class="mt-5 text-3xl font-bold text-ink sm:text-4xl">Recent work</h2>
-    </div>
+  <section class="px-page py-12">
+    <SectionHeading pill="Our work" title="Recent work" align="center" />
     <div class="mt-10">
       <GalleryGrid limit={9} />
     </div>
@@ -195,110 +76,14 @@ const workStripImages = [
     </div>
   </section>
 
-  <!-- SECTION: Reviews -->
-  <section class="px-4 md:px-11 lg:px-20 py-16 text-center">
-    <PillBadge label="Review" />
-    <h2 class="mx-auto mt-5 max-w-xl text-3xl font-bold text-ink sm:text-4xl">
-      What our clients are saying about us
-    </h2>
-    <div class="mt-10 flex justify-center">
-      <ReviewBadge rating={googleRating} reviewCount={googleReviewCount} showGoogleLink={false} />
-    </div>
-    {
-      reviews.length > 0 ? (
-        <div
-          data-testimonial-scroll
-          data-lenis-prevent-horizontal
-          class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-[calc(50vw-9rem)] pb-4 text-left [scrollbar-width:none] md:-mx-11 lg:-mx-20 [&::-webkit-scrollbar]:hidden"
-        >
-          {reviews.map((testimonial) => (
-            <div class="w-72 shrink-0 snap-center transition-[filter] duration-200 ease-out" data-testimonial-item>
-              <TestimonialCard quote={testimonial.quote} name={testimonial.name} location={testimonial.town} />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <OwnerSlot label="Customer reviews" class="mx-auto mt-10 min-h-48 max-w-3xl" />
-      )
-    }
-    <Button href="/reviews" variant="outline" class="mt-8">Read reviews and questions</Button>
-  </section>
+  <ReviewsCarousel />
 
-  <script>
-    function initTestimonialScroll() {
-      const container = document.querySelector<HTMLElement>("[data-testimonial-scroll]");
-      if (!container) return;
-      const items = Array.from(container.querySelectorAll<HTMLElement>("[data-testimonial-item]"));
-
-      const target = items[3];
-      if (target) {
-        container.scrollLeft = target.offsetLeft - container.clientWidth / 2 + target.clientWidth / 2;
-      }
-
-      const maxBlurPx = 2.5;
-      let ticking = false;
-
-      // On touch devices (no real :hover), the card nearest the carousel's
-      // center auto-activates the same dark-fill/light-text state a tap
-      // would, so scrolling alone brings each card to life, no tap needed.
-      // Devices with a real mouse keep using :hover instead.
-      const autoActivateOnCenter = !window.matchMedia("(hover: hover)").matches;
-      let activeCard: HTMLElement | null = null;
-
-      function updateBlur() {
-        const containerCenter = container!.getBoundingClientRect().left + container!.clientWidth / 2;
-        const halfWidth = container!.clientWidth / 2;
-        let closestItem = null as HTMLElement | null;
-        let closestDistance = Infinity;
-        items.forEach((item) => {
-          const rect = item.getBoundingClientRect();
-          const itemCenter = rect.left + rect.width / 2;
-          const distance = Math.min(1, Math.abs(itemCenter - containerCenter) / halfWidth);
-          item.style.filter = distance > 0.05 ? `blur(${(distance * maxBlurPx).toFixed(2)}px)` : "none";
-          if (distance < closestDistance) {
-            closestDistance = distance;
-            closestItem = item;
-          }
-        });
-
-        if (autoActivateOnCenter) {
-          const card = closestItem?.querySelector<HTMLElement>(".tilt-card") ?? null;
-          if (card !== activeCard) {
-            activeCard?.classList.remove("is-touched");
-            card?.classList.add("is-touched");
-            activeCard = card;
-          }
-        }
-
-        ticking = false;
-      }
-
-      function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(updateBlur);
-      }
-
-      updateBlur();
-      container.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initTestimonialScroll);
-    } else {
-      initTestimonialScroll();
-    }
-  </script>
-
-  <!-- SECTION: Offices -->
-  <section class="px-4 md:px-11 lg:px-20 py-16">
+  <section class="px-page py-16">
     <div class="grid gap-8 border-t border-haze pt-12 lg:grid-cols-[1fr_auto] lg:items-end">
       <div>
-        <PillBadge label="Our offices" />
-        <h2 class="mt-5 text-3xl font-bold text-ink sm:text-4xl">
+        <SectionHeading pill="Our offices">
           {offices.length} offices: {joinCities(offices.map((o) => o.city))}
-        </h2>
+        </SectionHeading>
         <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-muted">
           {offices.map((o) => <li><span class="font-semibold text-ink">{o.city}</span>, {o.district}</li>)}
         </ul>
@@ -309,5 +94,4 @@ const workStripImages = [
       </div>
     </div>
   </section>
-
 </BaseLayout>

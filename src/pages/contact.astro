@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PillBadge from "../components/ui/PillBadge.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
 import TelLink from "../components/ui/TelLink.astro";
 import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
 import ReviewBadge from "../components/ui/ReviewBadge.astro";
@@ -15,16 +15,14 @@ const cities = joinCities(offices.map((o) => o.city));
 ---
 
 <BaseLayout
-  title="Contact & Enquiry"
-  description={`Call, WhatsApp or send an enquiry to Sun Industries. Offices in ${cities}.`}
+  title="Contact Us & Book a Free Site Measurement"
+  description={`Call, WhatsApp or send an enquiry for uPVC windows, doors or mosquito mesh, and book a free site measurement. Offices in ${cities}.`}
+  breadcrumb="Contact"
 >
-  <section class="px-4 md:px-11 lg:px-20 pt-12 pb-16 lg:pt-16">
+  <section class="px-page pt-8 pb-16 lg:pt-10">
     <div class="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
       <div>
-        <PillBadge label="Contact" />
-        <h1 class="mt-5 text-4xl font-bold leading-[1.08] text-ink sm:text-5xl">
-          Call, WhatsApp or send an enquiry
-        </h1>
+        <SectionHeading pill="Contact" as="h1" title="Call, WhatsApp or send an enquiry" />
         <p class="mt-5 max-w-prose font-body text-lg text-muted">
           Tell us what you need and your nearest office. We will call you back with a price or a time for a free site measurement.
         </p>
@@ -57,7 +55,7 @@ const cities = joinCities(offices.map((o) => o.city));
     </div>
   </section>
 
-  <section class="bg-haze/30 px-4 md:px-11 lg:px-20 py-16 lg:py-20">
+  <section class="bg-haze/30 px-page py-16 lg:py-20">
     <h2 class="text-3xl font-bold text-ink sm:text-4xl">Our offices</h2>
     <div class="mt-8 grid gap-4 md:grid-cols-3">
       {offices.map((o) => <OfficeCard {...o} fallbackPhone={business.phone} />)}

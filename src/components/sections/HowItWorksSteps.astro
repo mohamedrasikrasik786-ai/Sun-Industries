@@ -2,26 +2,20 @@
 import { Gauge, ShieldCheck, Layers, Shapes } from "@lucide/astro";
 import PillBadge from "../ui/PillBadge.astro";
 import TiltCard from "../ui/TiltCard.astro";
+import { getProductTypeCount, getUpvcSpec, pluralWeeks } from "../../lib/content";
 
-interface Props {
-  turnaroundWeeks: number;
-  frameWarrantyYears: number;
-  hardwareWarrantyYears: number;
-  productTypeCount: number;
-}
-
-const { turnaroundWeeks, frameWarrantyYears, hardwareWarrantyYears, productTypeCount } =
-  Astro.props as Props;
+const upvc = await getUpvcSpec();
+const productTypeCount = await getProductTypeCount();
 
 const cards = [
   {
     title: "Speed",
-    body: `${turnaroundWeeks} week${turnaroundWeeks === 1 ? "" : "s"} from order to fitting.`,
+    body: `${pluralWeeks(upvc.turnaroundWeeks)} from order to fitting.`,
     icon: Gauge,
   },
   {
     title: "Warranty",
-    body: `${frameWarrantyYears} years on the frame, plus ${hardwareWarrantyYears} year on the hardware.`,
+    body: `${upvc.frameWarrantyYears} years on the frame, plus ${upvc.hardwareWarrantyYears} year on the hardware.`,
     icon: ShieldCheck,
   },
   {
@@ -37,7 +31,7 @@ const cards = [
 ];
 ---
 
-<section class="bg-page px-4 md:px-11 lg:px-20 py-16">
+<section class="bg-page px-page py-16">
   <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
     <div class="lg:sticky lg:top-32 lg:self-start">
       <PillBadge label="Why Sun Industries" />

@@ -4,12 +4,11 @@
  * already publish elsewhere (free site measurement, own workshop, the spec,
  * the turnaround), nothing new is claimed here.
  */
-import { getEntry } from "astro:content";
+import { getUpvcSpec, pluralWeeks } from "../../lib/content";
 import PillBadge from "../ui/PillBadge.astro";
 import Button from "../ui/Button.astro";
 
-const upvc = (await getEntry("specsUpvc", "upvc"))!.data;
-const weeks = Math.round(upvc.turnaroundDays / 7);
+const upvc = await getUpvcSpec();
 
 const steps = [
   { title: "Call or WhatsApp", body: "Tell us what you need: windows, doors or mosquito mesh." },
@@ -18,11 +17,11 @@ const steps = [
     title: "Made in our workshop",
     body: `Each uPVC frame gets ${upvc.reinforcementThicknessMm}mm steel inside and an ${upvc.gasketMaterial} gasket.`,
   },
-  { title: "Fitted and checked", body: `About ${weeks} week${weeks === 1 ? "" : "s"} from order to fitting, by our own team.` },
+  { title: "Fitted and checked", body: `About ${pluralWeeks(upvc.turnaroundWeeks)} from order to fitting, by our own team.` },
 ];
 ---
 
-<section class="bg-ink px-4 md:px-11 lg:px-20 py-16 text-surface lg:py-24">
+<section class="bg-ink px-page py-16 text-surface lg:py-24">
   <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
     <div>
       <PillBadge label="How it works" />
@@ -30,7 +29,7 @@ const steps = [
         From your first call to a fitted window
       </h2>
     </div>
-    <Button href="/contact?product=upvc#enquiry" class="w-fit">Book a free site measurement</Button>
+    <Button href="/contact#enquiry" class="w-fit">Book a free site measurement</Button>
   </div>
 
   <ol class="mt-12 grid gap-px bg-surface/15 sm:grid-cols-2 lg:grid-cols-4">

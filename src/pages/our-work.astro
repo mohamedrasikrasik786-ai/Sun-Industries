@@ -1,14 +1,17 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import GalleryGrid from "../components/sections/GalleryGrid.astro";
+import SectionHeading from "../components/ui/SectionHeading.astro";
 ---
 
-<BaseLayout title="Our Work" description="Photos of work completed by Sun Industries.">
-  <section class="px-4 md:px-11 lg:px-20 py-12">
-    <h1 class="mb-2 text-3xl font-bold text-ink">Our work</h1>
-    <p class="mb-8 max-w-prose text-muted">
-      uPVC windows and doors we have made and fitted.
-    </p>
+<BaseLayout
+  title="Our Work: uPVC Windows & Doors We Have Fitted"
+  description="Photos of uPVC windows and doors made and fitted by Sun Industries: casement windows, French doors, decorative glass doors and more."
+  breadcrumb="Our Work"
+>
+  <section class="px-page pt-8 pb-16 lg:pt-10">
+    <SectionHeading pill="Our work" as="h1" title="uPVC windows and doors we have made and fitted" titleClass="max-w-3xl" />
+    <p class="mt-5 mb-10 max-w-prose font-body text-lg text-muted">Tap any photo to see it full size.</p>
     <GalleryGrid />
   </section>
 

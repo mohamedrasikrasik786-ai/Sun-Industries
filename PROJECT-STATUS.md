@@ -1,6 +1,24 @@
 # Sun Industries, Project Status
 
-Last updated: 2026-12-07 (Plan 1 restructure, branch `plan1-structure`)
+Last updated: 2026-12-10 (code clean-up, branch `plan1-structure`)
+
+## Pre-launch SEO, AEO and performance batches (2026-12-10)
+
+Full plan, results, client questions and open decisions: **PRE-LAUNCH-PLAN.md**. Summary: keyword titles and descriptions, canonical/Open Graph/share image, sitemap.xml, robots.txt, llms.txt, 404 page, .htaccess for Apache hosts, LocalBusiness/Service/Breadcrumb/FAQ schema built from the content files, FAQ grown to 11 answers driven by data tokens, visible breadcrumbs, photos renamed with real alt text, phone screenshots cropped, PNGs converted, unused public/images deleted (build 17 MB to 5.9 MB), `SHOW_LOADER` flag. `site` still points at the Vercel preview until the client domain arrives.
+
+## Code clean-up and design fixes (2026-12-10)
+
+Code (no visual change unless listed):
+- Shared modules: `lib/phone.ts` (phone formatting was copied in 3 files), `lib/gallery.ts` (gallery lookup and order were in 2 files), `lib/content.ts` now covers every collection (10 raw `getEntry` calls removed) and owns `turnaroundWeeks` (was computed in 4 places).
+- Home page 313 to 91 lines: the hero fold is `HomeLanding.astro` and the reviews strip is `ReviewsCarousel.astro`, each with its own script. `RateStrip` and `HowItWorksSteps` read the spec themselves instead of taking 4 to 6 props.
+- `px-page` utility replaces `px-4 md:px-11 lg:px-20` (25 copies). `SectionHeading` is now the pill + heading used on every page.
+- `WhatsAppButton` reuses `Button`. Unused `DoorCard` and `MapEmbed` deleted. Unused Inter font and DM Sans weights no longer downloaded.
+
+Fixes:
+- Hero and How-it-works buttons linked `/contact?product=upvc`, which matched no product, so nothing was preselected. They now go to `/contact#enquiry`.
+- About page said "About {n} week" without plural handling.
+- Gallery: square tiles next to 3:4 tiles left a 137px gap under two of every three photos. Now one featured photo (2x2) and even 4:5 rows, no gaps at any photo count.
+- Mosquito mesh home tile (no photo yet) was a blank white box; it is now a yellow tile with a mesh-line texture.
 
 ## uPVC only (2026-12-08)
 

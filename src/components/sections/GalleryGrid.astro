@@ -1,8 +1,8 @@
 ---
-import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import OwnerSlot from "../ui/OwnerSlot.astro";
 import RevealImage from "../ui/RevealImage.astro";
+import { orderedGalleryPhotos } from "../../lib/gallery";
 
 interface Props {
   limit?: number;
@@ -10,46 +10,13 @@ interface Props {
 
 const { limit } = Astro.props as Props;
 
-const galleryImages = import.meta.glob<{ default: ImageMetadata }>(
-  "../../assets/gallery/*.{jpg,jpeg,png,webp,avif}",
-  { eager: true },
-);
-
-const sorted = Object.entries(galleryImages)
-  .map(([path, mod]) => ({ path, image: mod.default }))
-  .sort((a, b) => a.path.localeCompare(b.path));
-
-// "Recent work 1" and "Recent work 2" are pinned to the first two column-1
-// slots (grid positions 0 and 3, the 3:4 aspect column), everything else
-// keeps its existing alphabetical order in the remaining slots.
-const pinnedNames = ["Recent work 1", "Recent work 2"];
-const pinnedTargetIndices = [0, 3];
-
-const pinned: (typeof sorted)[number][] = [];
-const rest: (typeof sorted)[number][] = [];
-sorted.forEach((entry) => {
-  const filename = entry.path.split("/").pop() ?? "";
-  const pinnedIndex = pinnedNames.findIndex((name) => filename.startsWith(name));
-  if (pinnedIndex !== -1) pinned[pinnedIndex] = entry;
-  else rest.push(entry);
-});
-
-const entries: (typeof sorted)[number][] = new Array(sorted.length);
-pinnedTargetIndices.forEach((targetIndex, i) => {
-  if (pinned[i]) entries[targetIndex] = pinned[i];
-});
-let restCursor = 0;
-for (let i = 0; i < entries.length; i++) {
-  if (!entries[i]) entries[i] = rest[restCursor++];
-}
-
-const files = (limit ? entries.slice(0, limit) : entries).filter(Boolean);
+const photos = orderedGalleryPhotos();
+const files = limit ? photos.slice(0, limit) : photos;
 
 // Full-size version for the lightbox, generated at build time.
 const fullSizes = await Promise.all(
   files.map((entry) => getImage({ src: entry.image, width: Math.min(1800, entry.image.width), format: "webp" })),
 );
-const alt = "Sun Industries completed work photo";
 ---
 
 {
@@ -57,21 +24,24 @@ const alt = "Sun Industries completed work photo";
     <OwnerSlot label="Gallery photos" class="min-h-56 w-full" />
   ) : (
     <div data-gallery>
+      {/* First photo is featured (2x2 on sm+); the rest fill even rows of three, so no count leaves a gap. */}
       <ul class="grid gap-4 sm:grid-cols-3">
         {files.map((entry, i) => (
-          <li>
+          <li class:list={["relative", i === 0 && "sm:col-span-2 sm:row-span-2"]}>
             <button
               type="button"
-              class="block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              class:list={[i === 0 && "sm:absolute sm:inset-0", "block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"]}
               data-full={fullSizes[i].src}
+              data-alt={entry.alt}
               data-index={i}
-              aria-label={`Open photo ${i + 1} of ${files.length}`}
+              aria-label={`Open photo ${i + 1} of ${files.length}: ${entry.alt}`}
             >
               <RevealImage
                 src={entry.image}
-                alt={alt}
-                class:list={["w-full rounded-lg border border-haze", i % 3 === 0 ? "aspect-[3/4]" : "aspect-square"]}
-                sizes="(min-width: 640px) 33vw, 100vw"
+                alt={entry.alt}
+                class:list={["aspect-[4/5] w-full rounded-lg border border-haze", i === 0 && "sm:aspect-auto sm:h-full"]}
+                widths={i === 0 ? [640, 960, 1280, 1600] : undefined}
+                sizes={i === 0 ? "(min-width: 640px) 66vw, 100vw" : "(min-width: 640px) 33vw, 100vw"}
               />
             </button>
           </li>
@@ -92,7 +62,7 @@ const alt = "Sun Industries completed work photo";
             </button>
           </div>
           <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6 md:px-20">
-            <img src="" alt={alt} class="max-h-full max-w-full object-contain" data-lightbox-img />
+            <img src="" alt="" class="max-h-full max-w-full object-contain" data-lightbox-img />
             <button
               type="button"
               class="absolute left-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center bg-surface/10 text-2xl hover:bg-surface/25 md:left-6"
@@ -126,6 +96,7 @@ const alt = "Sun Industries completed work photo";
     function show(index: number) {
       current = (index + triggers.length) % triggers.length;
       img!.src = triggers[current].dataset.full ?? "";
+      img!.alt = triggers[current].dataset.alt ?? "";
       counter!.textContent = `${current + 1} / ${triggers.length}`;
     }
 

@@ -1,33 +1,21 @@
 ---
+/** One-line spec summary under the home hero, read straight from the uPVC spec sheet. */
+import { getUpvcSpec } from "../../lib/content";
+
 interface Props {
-  ratePerSqFt: number;
-  reinforcementThicknessMm: number;
-  gasketMaterial: string;
-  frameWarrantyYears: number;
-  hardwareWarrantyYears: number;
-  turnaroundDays: number;
   class?: string;
 }
 
-const {
-  ratePerSqFt,
-  reinforcementThicknessMm,
-  gasketMaterial,
-  frameWarrantyYears,
-  hardwareWarrantyYears,
-  turnaroundDays,
-  class: className = "",
-} = Astro.props as Props;
-
-const turnaroundWeeks = Math.round(turnaroundDays / 7);
+const { class: className = "" } = Astro.props as Props;
+const upvc = await getUpvcSpec();
 
 const items = [
-  `₹${ratePerSqFt}/sq ft`,
-  `${reinforcementThicknessMm}mm steel reinforcement`,
-  `${gasketMaterial} gasket`,
-  `${frameWarrantyYears}-year frame warranty`,
-  `${hardwareWarrantyYears}-year hardware warranty`,
-  `${turnaroundWeeks} week order-to-fitting`,
+  `₹${upvc.ratePerSqFt}/sq ft`,
+  `${upvc.reinforcementThicknessMm}mm steel reinforcement`,
+  `${upvc.gasketMaterial} gasket`,
+  `${upvc.frameWarrantyYears}-year frame warranty`,
+  `${upvc.hardwareWarrantyYears}-year hardware warranty`,
+  `${upvc.turnaroundWeeks} week order-to-fitting`,
 ];
 ---
 

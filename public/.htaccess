@@ -1,0 +1,33 @@
+# Used only if the client's hosting runs Apache or LiteSpeed (most cPanel
+# hosts do); other servers ignore this file. Every block is guarded so a
+# missing module never breaks the site.
+
+ErrorDocument 404 /404.html
+
+# Old pitch-site pages: permanent redirects (better for Google than the
+# meta-refresh pages Astro also builds as a fallback).
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^/upvc-windows/?$ /products/
+  RedirectMatch 301 ^/steel-doors/?$ /products/
+  RedirectMatch 301 ^/laser-cutting/?$ /products/
+  RedirectMatch 301 ^/clamps/?$ /products/
+  RedirectMatch 301 ^/get-a-quote/?$ /contact/
+</IfModule>
+
+# Compress text files.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+# Files in /_astro/ have a content hash in their name, so they can be cached
+# for a year. HTML is always re-checked so updates show at once.
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

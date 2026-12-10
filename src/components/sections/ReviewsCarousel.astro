@@ -1,0 +1,98 @@
+---
+/**
+ * Home reviews: a centred, snap-scrolling strip. Cards blur with distance
+ * from the centre; on touch devices the centred card also takes the active
+ * (dark) state that a hover gives on desktop.
+ */
+import SectionHeading from "../ui/SectionHeading.astro";
+import ReviewBadge from "../ui/ReviewBadge.astro";
+import TestimonialCard from "../ui/TestimonialCard.astro";
+import OwnerSlot from "../ui/OwnerSlot.astro";
+import Button from "../ui/Button.astro";
+import { getBusiness, getReviews } from "../../lib/content";
+
+const { googleRating, googleReviewCount } = await getBusiness();
+const reviews = await getReviews();
+---
+
+<section class="px-page py-16 text-center">
+  <SectionHeading pill="Reviews" title="What our customers say about us" align="center" />
+  <div class="mt-10 flex justify-center">
+    <ReviewBadge rating={googleRating} reviewCount={googleReviewCount} showGoogleLink={false} />
+  </div>
+  {
+    reviews.length > 0 ? (
+      <div
+        data-testimonial-scroll
+        data-lenis-prevent-horizontal
+        class="-mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-[calc(50vw-9rem)] pb-4 text-left [scrollbar-width:none] md:-mx-11 lg:-mx-20 [&::-webkit-scrollbar]:hidden"
+      >
+        {reviews.map((review) => (
+          <div class="w-72 shrink-0 snap-center transition-[filter] duration-200 ease-out" data-testimonial-item>
+            <TestimonialCard quote={review.quote} name={review.name} location={review.town} />
+          </div>
+        ))}
+      </div>
+    ) : (
+      <OwnerSlot label="Customer reviews" class="mx-auto mt-10 min-h-48 max-w-3xl" />
+    )
+  }
+  <Button href="/reviews" variant="outline" class="mt-8">Read reviews and questions</Button>
+</section>
+
+<script>
+  const MAX_BLUR_PX = 2.5;
+  const START_INDEX = 3;
+
+  const container = document.querySelector<HTMLElement>("[data-testimonial-scroll]");
+
+  if (container) {
+    const items = Array.from(container.querySelectorAll<HTMLElement>("[data-testimonial-item]"));
+    const autoActivateOnCenter = !window.matchMedia("(hover: hover)").matches;
+    let activeCard: HTMLElement | null = null;
+    let ticking = false;
+
+    const start = items[START_INDEX];
+    if (start) container.scrollLeft = start.offsetLeft - container.clientWidth / 2 + start.clientWidth / 2;
+
+    /** 0 at the centre of the strip, 1 at (or past) its edge. */
+    const distanceFromCenter = (item: HTMLElement) => {
+      const center = container.getBoundingClientRect().left + container.clientWidth / 2;
+      const rect = item.getBoundingClientRect();
+      return Math.min(1, Math.abs(rect.left + rect.width / 2 - center) / (container.clientWidth / 2));
+    };
+
+    const setActiveCard = (item: HTMLElement | undefined) => {
+      const card = item?.querySelector<HTMLElement>(".tilt-card") ?? null;
+      if (card === activeCard) return;
+      activeCard?.classList.remove("is-touched");
+      card?.classList.add("is-touched");
+      activeCard = card;
+    };
+
+    const update = () => {
+      let closest: HTMLElement | undefined;
+      let closestDistance = Infinity;
+      for (const item of items) {
+        const distance = distanceFromCenter(item);
+        item.style.filter = distance > 0.05 ? `blur(${(distance * MAX_BLUR_PX).toFixed(2)}px)` : "none";
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closest = item;
+        }
+      }
+      if (autoActivateOnCenter) setActiveCard(closest);
+      ticking = false;
+    };
+
+    const requestUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    container.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+  }
+</script>
