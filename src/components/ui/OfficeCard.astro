@@ -1,7 +1,7 @@
 ---
-import { MapPin, Phone, Clock } from "@lucide/astro";
+/** One office as a plain block under a rule: town, district, address, phone, hours, directions. */
 import OwnerSlot from "./OwnerSlot.astro";
-import TelLink from "./TelLink.astro";
+import { telHref } from "../../lib/phone";
 
 interface Props {
   city: string;
@@ -17,42 +17,34 @@ interface Props {
 }
 
 const { city, district, role, address, mapUrl, phone, hours, fallbackPhone, class: className = "" } = Astro.props as Props;
+const tel = phone ?? fallbackPhone;
 ---
 
-<article class:list={["flex flex-col gap-4 border border-haze bg-surface p-6", className]}>
-  <div>
-    <h3 class="text-xl font-bold text-ink">{city}</h3>
-    <p class="mt-1 text-sm text-muted">{district}</p>
-    {role && <p class="mt-2 text-sm font-medium text-sun-text">{role}</p>}
-  </div>
-
-  <ul class="flex flex-col gap-3 text-sm text-ink">
-    <li class="flex items-start gap-2.5">
-      <MapPin class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-      {address ? <span>{address}</span> : <OwnerSlot label={`${city} address`} variant="inline" />}
-    </li>
-    <li class="flex items-start gap-2.5">
-      <Phone class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-      <TelLink phone={phone ?? fallbackPhone} class="font-medium hover:text-sun-text" />
-    </li>
-    <li class="flex items-start gap-2.5">
-      <Clock class="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-      {hours ? <span>{hours}</span> : <OwnerSlot label={`${city} hours`} variant="inline" />}
-    </li>
-  </ul>
-
+<article class:list={["flex flex-col border-t-2 border-ink pt-5", className]}>
+  <h3 class="text-[1.625rem]">{city}</h3>
+  <p class="text-muted">{district}</p>
+  {role && <p class="mt-1 text-sm font-bold text-film">{role}</p>}
+  <dl class="mt-5 grid gap-3 text-[0.9375rem]">
+    <div>
+      <dt class="film-print text-xs text-muted">Address</dt>
+      <dd class="mt-0.5 text-ink">{address ?? <OwnerSlot label={`${city} address`} variant="inline" />}</dd>
+    </div>
+    <div>
+      <dt class="film-print text-xs text-muted">Phone</dt>
+      <dd class="mt-0.5"><a href={telHref(tel)} class="font-bold text-ink hover:text-film">{tel}</a></dd>
+    </div>
+    <div>
+      <dt class="film-print text-xs text-muted">Hours</dt>
+      <dd class="mt-0.5 text-ink">{hours ?? <OwnerSlot label={`${city} hours`} variant="inline" />}</dd>
+    </div>
+  </dl>
   {
     mapUrl ? (
-      <a
-        href={mapUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-sun-text underline-offset-4 hover:underline"
-      >
-        Get directions <span aria-hidden="true">→</span>
+      <a href={mapUrl} target="_blank" rel="noopener noreferrer" class="mt-5 font-bold text-film underline decoration-film/30 hover:decoration-film">
+        Get directions
       </a>
     ) : (
-      <OwnerSlot label={`${city} Google Maps link`} class="mt-auto min-h-0 px-3 py-2 text-xs" />
+      <p class="mt-5 text-sm"><OwnerSlot label="Google Maps link" variant="inline" /></p>
     )
   }
 </article>

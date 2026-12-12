@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
 import GalleryGrid from "../components/sections/GalleryGrid.astro";
-import SectionHeading from "../components/ui/SectionHeading.astro";
 ---
 
 <BaseLayout
@@ -9,10 +9,11 @@ import SectionHeading from "../components/ui/SectionHeading.astro";
   description="Photos of uPVC windows and doors made and fitted by Sun Industries: casement windows, French doors, decorative glass doors and more."
   breadcrumb="Our Work"
 >
-  <section class="px-page pt-8 pb-16 lg:pt-10">
-    <SectionHeading pill="Our work" as="h1" title="uPVC windows and doors we have made and fitted" titleClass="max-w-3xl" />
-    <p class="mt-5 mb-10 max-w-prose font-body text-lg text-muted">Tap any photo to see it full size.</p>
+  <PageHeader
+    title="uPVC windows and doors we have made and fitted"
+    lead="Fitted windows and doors, and doors on our display. Tap a photo to see it full size."
+  />
+  <section class="px-page py-16 lg:py-20">
     <GalleryGrid />
   </section>
-
 </BaseLayout>

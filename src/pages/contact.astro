@@ -1,13 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
-import TelLink from "../components/ui/TelLink.astro";
-import WhatsAppButton from "../components/ui/WhatsAppButton.astro";
-import ReviewBadge from "../components/ui/ReviewBadge.astro";
+import Button from "../components/ui/Button.astro";
 import OwnerSlot from "../components/ui/OwnerSlot.astro";
 import OfficeCard from "../components/ui/OfficeCard.astro";
 import EnquiryForm from "../components/sections/EnquiryForm.astro";
 import { getBusiness, getOffices, joinCities } from "../lib/content";
+import { telHref, whatsappHref } from "../lib/phone";
 
 const business = await getBusiness();
 const offices = await getOffices();
@@ -19,45 +19,49 @@ const cities = joinCities(offices.map((o) => o.city));
   description={`Call, WhatsApp or send an enquiry for uPVC windows, doors or mosquito mesh, and book a free site measurement. Offices in ${cities}.`}
   breadcrumb="Contact"
 >
-  <section class="px-page pt-8 pb-16 lg:pt-10">
-    <div class="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-      <div>
-        <SectionHeading pill="Contact" as="h1" title="Call, WhatsApp or send an enquiry" />
-        <p class="mt-5 max-w-prose font-body text-lg text-muted">
-          Tell us what you need and your nearest office. We will call you back with a price or a time for a free site measurement.
-        </p>
+  <PageHeader
+    title="Call, WhatsApp or book a free site measurement"
+    lead="Tell us what you need and your nearest office. We call you back with a price or a time for the measurement."
+  >
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <Button href={telHref(business.phone)} variant="outline">Call {business.phone}</Button>
+      <Button href={whatsappHref(business.phone, "Hi, I'd like to get in touch with Sun Industries.")} variant="whatsapp" external>Chat on WhatsApp</Button>
+    </div>
+  </PageHeader>
 
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <TelLink
-            phone={business.phone}
-            label={`Call ${business.phone}`}
-            class="justify-center rounded-md border border-ink px-5 py-3 font-semibold text-ink transition-colors hover:bg-ink hover:text-surface"
-          />
-          <WhatsAppButton phone={business.phone} message="Hi, I'd like to get in touch with Sun Industries." />
-        </div>
-
-        <div class="mt-8 flex flex-col gap-2 text-sm text-muted">
-          {business.email ? (
-            <a href={`mailto:${business.email}`} class="font-medium text-ink hover:text-sun-text">{business.email}</a>
-          ) : (
-            <OwnerSlot label="Email" variant="inline" />
-          )}
-          <span>Open until {business.closingTime}</span>
-        </div>
-
-        <ReviewBadge rating={business.googleRating} reviewCount={business.googleReviewCount} class="mt-8" />
-      </div>
-
-      <div id="enquiry" class="scroll-mt-28 border border-haze bg-surface p-6 sm:p-8">
-        <h2 class="mb-6 text-2xl font-bold text-ink">Send an enquiry</h2>
+  <section class="px-page py-16 lg:py-24">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div id="enquiry" class="scroll-mt-24 rounded-surface border border-haze bg-surface p-6 sm:p-10 lg:col-span-8">
+        <h2 class="mb-8 text-[1.75rem] sm:text-[2rem]">Send an enquiry</h2>
         <EnquiryForm />
       </div>
+      <dl class="grid content-start gap-6 border-t border-ink pt-6 lg:col-span-4">
+        <div>
+          <dt class="film-print text-xs text-muted">Phone and WhatsApp</dt>
+          <dd class="mt-1"><a href={telHref(business.phone)} class="text-[1.5rem] font-extrabold text-ink hover:text-film">{business.phone}</a></dd>
+        </div>
+        <div>
+          <dt class="film-print text-xs text-muted">Hours</dt>
+          <dd class="mt-1 font-bold text-ink">Closes at {business.closingTime}</dd>
+          <dd class="mt-1 text-sm">{business.workingHours ?? <OwnerSlot label="Working days" variant="inline" />}</dd>
+        </div>
+        <div>
+          <dt class="film-print text-xs text-muted">Email</dt>
+          <dd class="mt-1 font-bold text-ink">
+            {business.email ? <a href={`mailto:${business.email}`} class="hover:text-film">{business.email}</a> : <OwnerSlot label="Email" variant="inline" />}
+          </dd>
+        </div>
+        <div>
+          <dt class="film-print text-xs text-muted">On Google</dt>
+          <dd class="mt-1 font-bold text-ink">{business.googleRating.toFixed(1)} out of 5, from {business.googleReviewCount} reviews</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
-  <section class="bg-haze/30 px-page py-16 lg:py-20">
-    <h2 class="text-3xl font-bold text-ink sm:text-4xl">Our offices</h2>
-    <div class="mt-8 grid gap-4 md:grid-cols-3">
+  <section class="border-t border-haze bg-surface px-page py-20 lg:py-28">
+    <SectionHeading title="Our offices" />
+    <div class="mt-12 grid gap-10 md:grid-cols-3">
       {offices.map((o) => <OfficeCard {...o} fallbackPhone={business.phone} />)}
     </div>
   </section>

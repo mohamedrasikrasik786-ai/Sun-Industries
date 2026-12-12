@@ -1,0 +1,41 @@
+---
+/**
+ * The cut end of a uPVC sash profile, as it looks on the workshop bench:
+ * the uPVC walls and chambers, the steel reinforcement in the main chamber,
+ * and the EPDM gasket on the glazing side. Drawn, not photographed; used as
+ * a plate over the hero photo.
+ */
+import { getUpvcSpec } from "../../lib/content";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props as Props;
+const upvc = await getUpvcSpec();
+---
+
+<figure class:list={["rounded-surface bg-surface px-4 py-3 shadow-[0_18px_40px_-18px_rgb(21_24_26/0.45)]", className]}>
+  <svg viewBox="0 0 290 140" class="h-auto w-full" role="img" aria-labelledby="profile-end-title">
+    <title id="profile-end-title">Cut end of a uPVC profile with {upvc.reinforcementThicknessMm}mm steel inside and an {upvc.gasketMaterial} gasket against the glass</title>
+    <rect x="86" y="2" width="12" height="36" fill="#d3e0f1" stroke="#15181a" stroke-width="1.6" />
+    <path d="M26 40 H112 V22 Q112 18 116 18 H166 Q170 18 170 22 V128 Q170 132 166 132 H26 Q22 132 22 128 V44 Q22 40 26 40 Z" fill="#fff" stroke="#15181a" stroke-width="2.4" stroke-linejoin="round" />
+    <g fill="none" stroke="#15181a" stroke-width="1.4">
+      <rect x="30" y="48" width="30" height="76" rx="2" />
+      <rect x="68" y="48" width="72" height="76" rx="2" />
+      <rect x="148" y="26" width="14" height="98" rx="2" />
+    </g>
+    <path d="M76 56 H132 V116 H76 Z M84 56 V108 H124 V56 Z" fill="#f6b400" stroke="#8a6300" stroke-width="1.2" fill-rule="evenodd" />
+    <rect x="99" y="22" width="12" height="15" rx="4" fill="#15181a" />
+    <g stroke="#15181a" stroke-width="1.2">
+      <path d="M132 86 H194" />
+      <circle cx="132" cy="86" r="3" fill="#15181a" />
+      <path d="M111 29 H194" />
+      <circle cx="111" cy="29" r="3" fill="#15181a" />
+    </g>
+    <g font-family="Sofia Sans Condensed, sans-serif" font-weight="700" font-size="13" fill="#15181a" letter-spacing="0.06em">
+      <text x="199" y="90">{upvc.reinforcementThicknessMm}MM STEEL</text>
+      <text x="199" y="33">{upvc.gasketMaterial} GASKET</text>
+    </g>
+  </svg>
+</figure>

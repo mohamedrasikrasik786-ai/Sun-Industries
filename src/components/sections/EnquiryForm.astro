@@ -6,15 +6,21 @@
  *  2. No key, or Web3Forms fails: opens WhatsApp with the enquiry written out,
  *     so a lead is never lost.
  * Without JavaScript the form still posts to Web3Forms when a key exists.
+ *
+ * variant "full": name, phone, product, office, message (Contact page).
+ * variant "quick": name, phone, office in one row (home hero).
  */
 import { getBusiness, getOffices, getProducts } from "../../lib/content";
 import { internationalDigits } from "../../lib/phone";
-import TelLink from "../ui/TelLink.astro";
 
 interface Props {
+  variant?: "full" | "quick";
+  /** Unique per page when the form appears more than once. */
+  id?: string;
   class?: string;
 }
-const { class: className = "" } = Astro.props as Props;
+
+const { variant = "full", id = "enquiry-form", class: className = "" } = Astro.props as Props;
 
 const business = await getBusiness();
 const products = await getProducts();
@@ -22,96 +28,112 @@ const offices = await getOffices();
 
 const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
 const waDigits = internationalDigits(business.phone);
+const quick = variant === "quick";
 
 const field =
-  "w-full border border-haze bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 transition-colors focus:border-ink focus:outline-none aria-[invalid=true]:border-red-700";
-const label = "mb-1.5 block text-sm font-semibold text-ink";
-const error = "mt-1.5 hidden text-sm text-red-700";
+  "h-12 w-full rounded-control border border-steel bg-surface px-4 text-base text-ink placeholder:text-muted/80 transition-colors hover:border-ink focus:border-film focus:outline-2 focus:outline-offset-0 focus:outline-film/25 aria-[invalid=true]:border-red-700";
+const label = "mb-1 block text-sm font-bold text-ink sm:mb-1.5";
+const error = "mt-1.5 hidden text-sm font-medium text-red-700";
+const f = (name: string) => `${id}-${name}`;
 ---
 
 <form
-  id="enquiry-form"
-  class:list={["flex max-w-xl flex-col gap-5", className]}
+  id={id}
+  action="https://api.web3forms.com/submit"
   method="POST"
-  action={accessKey ? "https://api.web3forms.com/submit" : undefined}
+  class:list={["flex flex-col", quick ? "gap-4" : "gap-5", className]}
   novalidate
+  data-enquiry
   data-key={accessKey}
   data-wa={waDigits}
 >
   {accessKey && <input type="hidden" name="access_key" value={accessKey} />}
-  <input type="hidden" name="subject" value="New website enquiry, Sun Industries" />
+  <input type="hidden" name="subject" value={quick ? "Site measurement request, Sun Industries" : "New website enquiry, Sun Industries"} />
   <input type="hidden" name="from_name" value="Sun Industries website" />
-  <!-- Honeypot: real people never see or fill this. -->
   <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-  <div>
-    <label for="enq-name" class={label}>Your name</label>
-    <input id="enq-name" name="name" type="text" autocomplete="name" required class={field} aria-describedby="enq-name-error" />
-    <p id="enq-name-error" class={error}>Please enter your name.</p>
-  </div>
-
-  <div>
-    <label for="enq-phone" class={label}>Phone or WhatsApp number</label>
-    <input id="enq-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required class={field} aria-describedby="enq-phone-error" />
-    <p id="enq-phone-error" class={error}>Please enter a 10-digit mobile number.</p>
-  </div>
-
-  <div class="grid gap-5 sm:grid-cols-2">
+  <div class:list={["grid", quick ? "gap-3 min-[360px]:grid-cols-2 sm:grid-cols-[1fr_1fr_0.9fr] sm:gap-4" : "gap-4 sm:grid-cols-2"]}>
     <div>
-      <label for="enq-product" class={label}>What do you need?</label>
-      <select id="enq-product" name="product" class={field}>
-        <option value="">Choose a product</option>
-        {products.map((p) => <option value={p.id}>{p.shortName}</option>)}
-        <option value="other">Something else</option>
-      </select>
+      <label for={f("name")} class={label}>Your name</label>
+      <input id={f("name")} name="name" type="text" autocomplete="name" required class={field} aria-describedby={f("name-error")} data-name />
+      <p id={f("name-error")} class={error}>Write your name.</p>
     </div>
     <div>
-      <label for="enq-office" class={label}>Nearest office</label>
-      <select id="enq-office" name="office" class={field}>
-        <option value="">Choose an office</option>
+      <label for={f("phone")} class={label}>Phone or WhatsApp</label>
+      <input
+        id={f("phone")}
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        required
+        class={field}
+        aria-describedby={f("phone-error")}
+        data-phone
+      />
+      <p id={f("phone-error")} class={error}>Write a 10-digit mobile number.</p>
+    </div>
+    {
+      !quick && (
+        <div>
+          <label for={f("product")} class={label}>What do you need?</label>
+          <select id={f("product")} name="product" class={field} data-product>
+            <option value="">Choose a product</option>
+            {products.map((p) => <option value={p.id}>{p.shortName}</option>)}
+          </select>
+        </div>
+      )
+    }
+    <div class:list={[quick && "min-[360px]:col-span-2 sm:col-span-1"]}>
+      <label for={f("office")} class={label}>Nearest office</label>
+      <select id={f("office")} name="office" class={field}>
+        <option value="">{quick ? "Choose a town" : "Choose an office"}</option>
         {offices.map((o) => <option value={o.city}>{o.city}</option>)}
       </select>
     </div>
   </div>
 
-  <div>
-    <label for="enq-message" class={label}>Message <span class="font-normal text-muted">(optional)</span></label>
-    <textarea id="enq-message" name="message" rows="4" class={field} placeholder="Sizes, quantity, or anything we should know"></textarea>
-  </div>
+  {
+    !quick && (
+      <div>
+        <label for={f("message")} class={label}>
+          Message <span class="font-normal text-muted">(optional)</span>
+        </label>
+        <textarea id={f("message")} name="message" rows="4" class:list={[field, "h-auto py-3"]} placeholder="Sizes, number of windows, or anything we should know"></textarea>
+      </div>
+    )
+  }
 
-  <div class="flex flex-col gap-3">
+  <div class:list={["flex flex-col gap-3", quick && "sm:flex-row sm:items-center sm:gap-5"]}>
     <button
       type="submit"
-      class="btn-radial inline-flex w-full items-center justify-center gap-2 rounded-md bg-sun px-6 py-3 font-semibold text-ink transition-transform active:scale-[0.98] disabled:opacity-60 sm:w-fit"
-      style="--btn-radial-color: var(--color-sun-deep)"
+      class="inline-flex min-h-12 w-full items-center justify-center rounded-control bg-sun px-6 font-bold text-ink transition-[background-color,transform] duration-150 hover:bg-sun-deep active:translate-y-px disabled:opacity-60 sm:w-fit"
+      data-label={quick ? "Book a free site measurement" : accessKey ? "Send enquiry" : "Send enquiry on WhatsApp"}
     >
-      <span class="btn-radial-fill"></span>
-      <span class="btn-radial-label" data-submit-label>{accessKey ? "Send enquiry" : "Send enquiry on WhatsApp"}</span>
+      <span data-submit-label>{quick ? "Book a free site measurement" : accessKey ? "Send enquiry" : "Send enquiry on WhatsApp"}</span>
     </button>
-    <p class="text-sm text-muted">
-      Prefer to talk? <TelLink phone={business.phone} label={`Call ${business.phone}`} class="font-semibold text-ink underline-offset-4 hover:underline" />
-    </p>
+    <p class="text-sm text-muted">{quick ? "Free. We call you back to fix a time." : "We call or WhatsApp you back."}</p>
   </div>
 
-  <p data-status role="status" aria-live="polite" class="hidden border px-4 py-3 text-sm"></p>
+  <p data-status role="status" aria-live="polite" class="hidden rounded-control border px-4 py-3 text-sm"></p>
 </form>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>("#enquiry-form");
+  const phoneOk = (v: string) => /^(\+?91|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, ""));
 
-  if (form) {
+  document.querySelectorAll<HTMLFormElement>("form[data-enquiry]").forEach((form) => {
     const key = form.dataset.key ?? "";
     const wa = form.dataset.wa ?? "";
     const status = form.querySelector<HTMLElement>("[data-status]")!;
     const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]")!;
-    const product = form.querySelector<HTMLSelectElement>("#enq-product")!;
+    const product = form.querySelector<HTMLSelectElement>("[data-product]");
+    const name = form.querySelector<HTMLInputElement>("[data-name]")!;
+    const phone = form.querySelector<HTMLInputElement>("[data-phone]")!;
 
     // Preselect the product when arriving from a product page (/contact?product=windows#enquiry).
     const wanted = new URLSearchParams(location.search).get("product");
-    if (wanted && [...product.options].some((o) => o.value === wanted)) product.value = wanted;
-
-    const phoneOk = (v: string) => /^(\+?91|0)?[6-9]\d{9}$/.test(v.replace(/[\s-]/g, ""));
+    if (product && wanted && [...product.options].some((o) => o.value === wanted)) product.value = wanted;
 
     function setError(input: HTMLInputElement, show: boolean) {
       input.setAttribute("aria-invalid", String(show));
@@ -121,14 +143,14 @@ const error = "mt-1.5 hidden text-sm text-red-700";
     function showStatus(kind: "ok" | "error", html: string) {
       status.innerHTML = html;
       status.className =
-        "border px-4 py-3 text-sm " +
+        "rounded-control border px-4 py-3 text-sm " +
         (kind === "ok" ? "border-whatsapp-deep/40 bg-whatsapp/10 text-ink" : "border-red-700/40 bg-red-50 text-red-800");
     }
 
     function whatsappUrl(data: FormData) {
-      const productName = product.selectedOptions[0]?.value ? product.selectedOptions[0].text : "";
+      const productName = product?.selectedOptions[0]?.value ? product.selectedOptions[0].text : "";
       const lines = [
-        "Hi, I'd like to make an enquiry.",
+        product ? "Hi, I'd like to make an enquiry." : "Hi, I'd like a free site measurement.",
         `Name: ${data.get("name")}`,
         `Phone: ${data.get("phone")}`,
         productName && `Product: ${productName}`,
@@ -140,8 +162,6 @@ const error = "mt-1.5 hidden text-sm text-red-700";
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const name = form.querySelector<HTMLInputElement>("#enq-name")!;
-      const phone = form.querySelector<HTMLInputElement>("#enq-phone")!;
       const nameBad = name.value.trim().length < 2;
       const phoneBad = !phoneOk(phone.value);
       setError(name, nameBad);
@@ -156,7 +176,7 @@ const error = "mt-1.5 hidden text-sm text-red-700";
 
       if (!key) {
         window.open(whatsappUrl(data), "_blank", "noopener");
-        showStatus("ok", "WhatsApp is open with your enquiry written out. Tap send there and we will reply.");
+        showStatus("ok", "WhatsApp is open with your request written out. Tap send there and we will reply.");
         return;
       }
 
@@ -171,22 +191,22 @@ const error = "mt-1.5 hidden text-sm text-red-700";
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) throw new Error(result.message ?? "Send failed");
         form.reset();
-        showStatus("ok", "Thank you, your enquiry is sent. We will call or WhatsApp you soon.");
+        showStatus("ok", "Thank you, your request is sent. We will call or WhatsApp you soon.");
       } catch {
         showStatus(
           "error",
-          `Sorry, the enquiry did not send. <a class="font-semibold underline" target="_blank" rel="noopener" href="${whatsappUrl(data)}">Send it on WhatsApp instead</a>.`,
+          `Sorry, it did not send. <a class="font-semibold underline" target="_blank" rel="noopener" href="${whatsappUrl(data)}">Send it on WhatsApp instead</a>.`,
         );
       } finally {
         submitButton.disabled = false;
-        submitLabel.textContent = "Send enquiry";
+        submitLabel.textContent = submitButton.dataset.label ?? "Send";
       }
     });
 
-    form.querySelectorAll<HTMLInputElement>("#enq-name, #enq-phone").forEach((input) =>
+    [name, phone].forEach((input) =>
       input.addEventListener("input", () => {
         if (input.getAttribute("aria-invalid") === "true") setError(input, false);
       }),
     );
-  }
+  });
 </script>

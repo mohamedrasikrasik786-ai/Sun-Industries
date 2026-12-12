@@ -1,17 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import HomeLanding from "../components/sections/HomeLanding.astro";
+import HomeHero from "../components/sections/HomeHero.astro";
 import ProductGrid from "../components/sections/ProductGrid.astro";
-import AboutSection from "../components/sections/AboutSection.astro";
-import WorkStrip from "../components/sections/WorkStrip.astro";
-import HowItWorksSteps from "../components/sections/HowItWorksSteps.astro";
+import FrameSpec from "../components/sections/FrameSpec.astro";
 import ProcessSteps from "../components/sections/ProcessSteps.astro";
 import GalleryGrid from "../components/sections/GalleryGrid.astro";
-import ReviewsCarousel from "../components/sections/ReviewsCarousel.astro";
+import AboutSection from "../components/sections/AboutSection.astro";
+import HomeReviews from "../components/sections/HomeReviews.astro";
+import HomeFaq from "../components/sections/HomeFaq.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
-import StatCard from "../components/ui/StatCard.astro";
-import Button from "../components/ui/Button.astro";
-import { getBusiness, getOffices, getUpvcSpec, joinCities, pluralWeeks } from "../lib/content";
+import { getBusiness, getOffices, getUpvcSpec, joinCities } from "../lib/content";
 import { getGalleryPhoto } from "../lib/gallery";
 
 const business = await getBusiness();
@@ -21,77 +19,45 @@ const cities = joinCities(offices.map((o) => o.city)).replace(" and ", " & ");
 
 const aboutPhoto = getGalleryPhoto("double-door-floral-glass.jpg");
 
-const workStripImages = [
-  "upvc-windows-white-house.jpg",
-  "upvc-door-floral-glass.jpg",
-  "upvc-door-and-louvre-window.jpg",
-  "upvc-french-doors-white.jpg",
-  "casement-windows-floral-glass.jpg",
-  "upvc-door-stained-glass-fitted.jpg",
+// Each photo shows once on the home page: the hero, product range and About
+// section use others.
+const workPhotos = [
+  "upvc-door-stained-glass-wood-panel.jpg",
   "door-lotus-frosted-glass.jpg",
+  "upvc-door-and-louvre-window.jpg",
   "upvc-door-frosted-glass.jpg",
-].map((name) => {
-  const { image, alt } = getGalleryPhoto(name);
-  return { src: image, alt };
-});
+];
 ---
 
 <BaseLayout
   title={`uPVC Windows & Doors in ${cities}`}
   description={`uPVC windows, doors and mosquito mesh since ${business.foundedYear}. ₹${upvc.ratePerSqFt}/sq ft, ${upvc.reinforcementThicknessMm}mm steel in every frame, ${upvc.frameWarrantyYears}-year frame warranty. Offices in ${cities}.`}
 >
-  <HomeLanding />
+  <HomeHero />
 
   <ProductGrid />
+
+  <FrameSpec />
+
+  <section class="px-page py-20 lg:py-28">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <SectionHeading title="Doors and windows we have made and fitted" />
+      <a href="/our-work" class="font-bold text-film underline decoration-film/30 hover:decoration-film">See all our work</a>
+    </div>
+    <div class="mt-12">
+      <GalleryGrid columns={4} filenames={workPhotos} />
+    </div>
+  </section>
+
+  <ProcessSteps />
 
   <AboutSection
     imageSrc={aboutPhoto.image}
     imageAlt={aboutPhoto.alt}
-    body="We've been making uPVC windows and doors from our Nagercoil workshop for over twenty years. We tell you the exact spec, reinforcement thickness and gasket type, not just a price."
+    body={`We have made uPVC windows and doors in our Nagercoil workshop since ${business.foundedYear}. Customers tell us they choose us for two things: the rate and the quality.`}
   />
 
-  <section class="px-page py-8">
-    <div class="grid gap-4 sm:grid-cols-3">
-      <StatCard number={`${business.yearsServing}+`} label="Years serving Nagercoil" />
-      <StatCard number={`${upvc.frameWarrantyYears}-yr`} label="Warranty on every frame" />
-      <StatCard number={pluralWeeks(upvc.turnaroundWeeks)} label="Order to fitting" />
-    </div>
-  </section>
+  <HomeReviews />
 
-  <section class="px-page py-8">
-    <WorkStrip images={workStripImages} />
-  </section>
-
-  <HowItWorksSteps />
-
-  <ProcessSteps />
-
-  <section class="px-page py-12">
-    <SectionHeading pill="Our work" title="Recent work" align="center" />
-    <div class="mt-10">
-      <GalleryGrid limit={9} />
-    </div>
-    <div class="mt-10 flex justify-center">
-      <Button href="/our-work" variant="outline">See all our work</Button>
-    </div>
-  </section>
-
-  <ReviewsCarousel />
-
-  <section class="px-page py-16">
-    <div class="grid gap-8 border-t border-haze pt-12 lg:grid-cols-[1fr_auto] lg:items-end">
-      <div>
-        <SectionHeading pill="Our offices">
-          {offices.length} offices: {joinCities(offices.map((o) => o.city))}
-        </SectionHeading>
-        <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-muted">
-          {offices.map((o) => <li><span class="font-semibold text-ink">{o.city}</span>, {o.district}</li>)}
-        </ul>
-      </div>
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <Button href="/contact" variant="outline">See office details</Button>
-        <Button href="/contact#enquiry">Send an enquiry</Button>
-      </div>
-    </div>
-  </section>
+  <HomeFaq />
 </BaseLayout>

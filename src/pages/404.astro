@@ -1,23 +1,21 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHeading from "../components/ui/SectionHeading.astro";
 import Button from "../components/ui/Button.astro";
-import TelLink from "../components/ui/TelLink.astro";
 import { getBusiness } from "../lib/content";
+import { telHref } from "../lib/phone";
 
 const { phone } = await getBusiness();
 ---
 
 <BaseLayout title="Page not found" description="This page does not exist. Find uPVC windows, doors and mosquito mesh from Sun Industries." noindex>
-  <section class="px-page flex min-h-[60vh] flex-col justify-center py-20">
-    <SectionHeading pill="404" as="h1" title="This page has moved or does not exist" titleClass="max-w-3xl" />
-    <p class="mt-5 max-w-prose font-body text-lg text-muted">
+  <section class="flex min-h-[60vh] flex-col justify-center px-page py-20">
+    <h1 class="max-w-[18ch] text-[2.5rem] sm:text-5xl lg:text-[3.75rem]">This page has moved or does not exist</h1>
+    <p class="mt-5 max-w-[56ch] text-lg text-muted">
       The link may be old. Everything we make is on the products page, or call us on{" "}
-      <TelLink phone={phone} class="font-semibold text-ink underline underline-offset-4" />.
+      <a href={telHref(phone)} class="font-bold text-ink underline decoration-rule hover:decoration-ink">{phone}</a>.
     </p>
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <Button href="/products">See uPVC windows and doors</Button>
-      <Button href="/contact#enquiry" variant="outline">Send an enquiry</Button>
+      <Button href="/products">See windows, doors and mesh</Button>
       <Button href="/" variant="outline">Go to the home page</Button>
     </div>
   </section>

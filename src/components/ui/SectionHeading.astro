@@ -1,29 +1,27 @@
 ---
 /**
- * The yellow pill + heading pair that opens most sections.
- * `as="h1"` gives the larger page-title size; the title can be passed as a
- * prop or as slot content when it needs markup or expressions.
+ * A section's heading and its one-line lead. No label above the heading:
+ * the heading names the section on its own.
  */
-import PillBadge from "./PillBadge.astro";
-
 interface Props {
-  pill: string;
   title?: string;
   as?: "h1" | "h2";
-  align?: "start" | "center";
+  lead?: string;
   class?: string;
   titleClass?: string;
 }
 
-const { pill, title, as: Tag = "h2", align = "start", class: className = "", titleClass = "" } = Astro.props as Props;
+const { title, as: Tag = "h2", lead, class: className = "", titleClass = "" } = Astro.props as Props;
 
 const size =
-  Tag === "h1" ? "text-4xl leading-[1.08] sm:text-5xl lg:text-6xl" : "text-3xl leading-tight sm:text-4xl";
+  Tag === "h1"
+    ? "text-[2.5rem] sm:text-5xl lg:text-[4rem]"
+    : "text-[2rem] sm:text-[2.5rem] lg:text-[2.875rem]";
 ---
 
-<div class:list={[align === "center" && "mx-auto max-w-2xl text-center", className]}>
-  <PillBadge label={pill} />
-  <Tag class:list={["mt-5 font-bold text-ink text-balance", size, titleClass]}>
+<div class={className}>
+  <Tag class:list={["max-w-[22ch] text-ink", size, titleClass]}>
     <slot>{title}</slot>
   </Tag>
+  {lead && <p class="mt-4 max-w-[60ch] text-lg text-muted">{lead}</p>}
 </div>

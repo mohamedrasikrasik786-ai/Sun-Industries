@@ -1,6 +1,14 @@
 # Sun Industries, Project Status
 
-Last updated: 2026-12-10 (code clean-up, branch `plan1-structure`)
+Last updated: 2026-12-12 (full redesign "Fresh off the line", branch `plan1-structure`)
+
+## Full redesign: "Fresh off the line" (2026-12-12)
+
+Rasik said the home page still looked AI-made. Audit of all 7 pages (DESIGN-AUDIT.md, 16 tells), product facts captured in PRODUCT.md, research of Sky-Frame, Maxlight, Origin, Marvin, deVOL, Vitsoe, Dinesen, Polestar and teenage engineering, then Impeccable's direction round; Rasik picked "Fresh off the line": the site wears its spec the way a new uPVC frame wears its protective film. New system: uPVC-white ground, EPDM-black type, one film blue (film band, order steps, footer), sun yellow only for the logo, the main action and the steel; self-hosted Sofia Sans and Sofia Sans Condensed; no labels above headings; spec tables and section drawings instead of icon cards and stat strips. Every page rebuilt; the home hero now has a working 3-field measurement request. Removed for speed and calm: the 6 s loader, Lenis smooth scroll, particle text, radial button fill, heading scroll effect, photo wipe reveals and Google Fonts. Direction contract: `.impeccable/surfaces/src-pages-index-astro.md`.
+
+## Home page redesign for trust (2026-12-12)
+
+Studied Fenesta, Renewal by Andersen and Marvin, then rebuilt the home page around real work and exact facts (full before/after table: PRE-LAUNCH-PLAN.md, Batch 7). New: split hero with 3 fitted-work photos and the uPVC + three-town H1 (decision B), a "What's inside every frame" section with a numbered cross-section diagram, a 5-photo work grid, review cards instead of the carousel (demo reviews tagged as samples), a 6-question FAQ, and a Call/WhatsApp/Book bar on phones. Header: phone number, "Book a free site measurement", full nav from 1280px. Removed: HomeLanding, Hero, WorkStrip, HowItWorksSteps, ReviewsCarousel, RateStrip, TestimonialCard, TiltCard.
 
 ## Pre-launch SEO, AEO and performance batches (2026-12-10)
 

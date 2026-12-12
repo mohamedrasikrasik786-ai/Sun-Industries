@@ -1,138 +1,115 @@
 ---
+/**
+ * The footer is the film itself: one film-blue field that closes every page
+ * with the main action, the three offices as equal blocks, and plain links.
+ */
 import { Image } from "astro:assets";
-import TelLink from "../ui/TelLink.astro";
-import WhatsAppButton from "../ui/WhatsAppButton.astro";
-import OwnerSlot from "../ui/OwnerSlot.astro";
+import { Phone } from "@lucide/astro";
 import Button from "../ui/Button.astro";
-import ParticleText from "../ui/ParticleText.astro";
+import OwnerSlot from "../ui/OwnerSlot.astro";
 import logoIcon from "../../assets/Logos/logo-icon.svg";
+import { getBusiness, getOffices, getProducts, joinCities } from "../../lib/content";
+import { telHref, whatsappHref } from "../../lib/phone";
 
-import { getBusiness, getOffices, getProducts } from "../../lib/content";
-
-const { phone, closingTime, foundedYear, googleRating, googleReviewCount, yearsServing } = await getBusiness();
+const business = await getBusiness();
 const offices = await getOffices();
+const products = await getProducts();
 
-
-const productLinks = (await getProducts()).map((p) => ({ label: p.shortName, href: `/products#${p.id}` }));
-
-const companyLinks = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Our Work", href: "/our-work" },
-  { label: "Reviews & Questions", href: "/reviews" },
-  { label: "Contact", href: "/contact" },
+const columns = [
+  {
+    title: "Windows, doors & mesh",
+    links: [...products.map((p) => ({ label: p.shortName, href: `/products#${p.id}` })), { label: "Glass and specs", href: "/products#specs" }],
+  },
+  {
+    title: "Sun Industries",
+    links: [
+      { label: "Our work", href: "/our-work" },
+      { label: "About us", href: "/about" },
+      { label: "Reviews and questions", href: "/reviews" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
 ];
 ---
 
-<footer class="bg-ink text-surface">
-  <div class="border-b border-surface/10 px-page py-14 text-center sm:py-28">
-    <h2 class="mx-auto max-w-3xl text-3xl leading-[1.25] tracking-tight sm:text-5xl lg:text-6xl">
-      <span class="font-normal text-surface/40">Built in</span>{" "}
-      <span class="font-bold text-surface">{offices[0]?.city ?? "Nagercoil"},</span>{" "}
-      <span class="font-bold text-sun">trusted for</span>{" "}
-      <span class="font-bold text-surface">{yearsServing}+</span>{" "}
-      <span class="font-normal text-surface/40">years.</span>
-    </h2>
-    <Button href="/contact#enquiry" class="mt-4 text-sm uppercase tracking-wide sm:mt-10">Send an enquiry</Button>
-  </div>
+<footer class="relative bg-film text-white">
+  <p class="film-print overflow-hidden whitespace-nowrap border-b border-white/15 px-page py-2 text-xs text-white/35" aria-hidden="true">
+    {Array.from({ length: 6 }, () => "Sun Industries · uPVC windows and doors · since " + business.foundedYear + " · ").join("")}
+  </p>
 
-  <div class="flex min-h-screen flex-col justify-around">
-  <div class="grid grid-cols-2 gap-x-6 gap-y-6 px-page py-8 sm:gap-10 sm:py-14 md:gap-8 lg:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
-    <div class="col-span-2 lg:col-span-1">
-      <p class="flex items-center gap-2 text-lg font-bold tracking-tight text-surface">
-        <Image src={logoIcon} alt="" class="h-7 w-auto" />
-        Sun Industries
-      </p>
-      <p class="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-surface sm:mt-6">
-        {googleRating.toFixed(1)}<span class="text-sun" aria-hidden="true">★</span>
-        <span class="font-normal text-surface/60">· {googleReviewCount} reviews on Google</span>
-      </p>
-    </div>
-
-    <div>
-      <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface/50">Products</p>
-      <ul class="flex flex-col gap-1.5 text-sm">
-        {
-          productLinks.map((link) => (
-            <li>
-              <a href={link.href} class="text-surface/80 hover:text-sun">
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-
-    <div>
-      <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface/50">Company</p>
-      <ul class="flex flex-col gap-1.5 text-sm">
-        {
-          companyLinks.map((link) => (
-            <li>
-              <a href={link.href} class="text-surface/80 hover:text-sun">
-                {link.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-
-    <div class="col-span-2 lg:col-span-1">
-      <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-surface/50">Reach us</p>
-      <p class="text-lg font-semibold text-surface">Ready to talk to us?</p>
-      <TelLink phone={phone} class="mt-1 text-xl font-bold text-surface hover:text-sun sm:mt-2 sm:text-2xl" />
-      <p class="mt-1 text-sm text-surface/50">Open until {closingTime}. Give us a call today.</p>
-
-      <div class="mt-2 flex flex-col items-start gap-1 sm:mt-4 sm:gap-2">
-        <OwnerSlot label="Email" variant="overlay" />
+  <div class="px-page pb-10 pt-16 lg:pt-20">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <h2 class="max-w-[18ch] text-[2rem] text-white sm:text-[2.5rem] lg:text-[3rem]">Book a free site measurement</h2>
+        <p class="mt-4 max-w-[46ch] text-lg text-white/80">
+          We come to your home or site, measure every opening and give you the price. Offices in {joinCities(offices.map((o) => o.city))}.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Button href="/contact#enquiry">Book a free site measurement</Button>
+          <Button href={whatsappHref(business.phone, "Hi, I'd like a quote for uPVC windows or doors.")} variant="on-film" external>
+            Chat on WhatsApp
+          </Button>
+        </div>
       </div>
-
-      <WhatsAppButton
-        phone={phone}
-        message="Hi, I'd like to know more about Sun Industries."
-        class="mt-2 w-fit sm:mt-5"
-      />
-
-      <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-surface/50 sm:mt-6">Offices</p>
-      <ul class="mt-2 flex flex-col gap-1 text-sm text-surface/80">
-        {
-          offices.map((o) => (
-            <li>
-              <a href="/contact" class="hover:text-sun">{o.city}</a>
-              <span class="text-surface/50">, {o.district}</span>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="lg:col-span-5 lg:pt-2">
+        <p class="text-sm font-semibold text-white/70">Call us</p>
+        <a href={telHref(business.phone)} class="mt-1 inline-flex items-center gap-3 text-[2rem] font-extrabold tracking-tight text-white tabular hover:underline sm:text-[2.5rem]">
+          <Phone class="size-7" aria-hidden="true" />
+          {business.phone}
+        </a>
+        <p class="mt-2 text-white/70">Closes at {business.closingTime}{business.workingHours ? `, ${business.workingHours}` : ""}</p>
+        {!business.workingHours && <p class="mt-1 text-sm"><OwnerSlot label="Working days" variant="overlay" /></p>}
+        <p class="mt-1 text-white/70">{business.googleRating.toFixed(1)} on Google from {business.googleReviewCount} reviews</p>
+      </div>
     </div>
-  </div>
 
-  <div class="flex items-center border-t border-surface/10 px-2 py-10 sm:py-14">
-    <ParticleText
-      text="Sun Industries"
-      particleSize={2}
-      density={4}
-      color="#ffffff"
-      highlightColor="#fec428"
-      scatter={180}
-      gatherDuration={1600}
-      stagger={420}
-      pointerRepel={40}
-      repelRadius={120}
-      idleDrift={0.7}
-      trigger="mount"
-      fontSize={600}
-      fontWeight={800}
-      fontFamily="inherit"
-      glow
-      class="aspect-[6.5/1] w-full"
-    />
-  </div>
+    <ul class="mt-14 grid gap-px overflow-hidden rounded-surface bg-white/15 sm:grid-cols-3">
+      {
+        offices.map((o) => (
+          <li class="bg-film p-6 lg:p-7">
+            <p class="text-xl font-extrabold">{o.city}</p>
+            <p class="text-white/70">{o.district}</p>
+            <div class="mt-4 text-sm">
+              {o.address ? <p class="text-white/85">{o.address}</p> : <OwnerSlot label="Address" variant="overlay" />}
+            </div>
+            <a href={telHref(o.phone ?? business.phone)} class="mt-3 inline-block font-bold tabular text-white hover:underline">
+              {o.phone ?? business.phone}
+            </a>
+            {o.mapUrl && (
+              <a href={o.mapUrl} target="_blank" rel="noopener noreferrer" class="mt-3 block text-sm font-semibold text-white underline hover:underline">
+                Get directions
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
 
-  <div class="border-t border-surface/10 px-page py-2 text-xs text-surface/50 sm:py-4">
-    &copy; {new Date().getFullYear()} Sun Industries. All rights reserved.
-  </div>
+    <div class="mt-14 grid gap-10 border-t border-white/15 pt-10 sm:grid-cols-2 lg:grid-cols-12">
+      <a href="/" class="flex items-center gap-2.5 self-start text-xl font-extrabold tracking-tight lg:col-span-6">
+        <Image src={logoIcon} alt="" class="h-8 w-auto" />
+        Sun Industries
+      </a>
+      {
+        columns.map((col) => (
+          <div class="lg:col-span-3">
+            <p class="text-sm font-semibold text-white/75">{col.title}</p>
+            <ul class="mt-3 flex flex-col gap-2">
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href} class="text-white/90 hover:underline hover:underline">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="mt-12 pb-20 text-sm text-white/75 lg:pb-0">
+      &copy; {new Date().getFullYear()} Sun Industries. uPVC windows, doors and mosquito mesh since {business.foundedYear}.
+    </p>
   </div>
 </footer>

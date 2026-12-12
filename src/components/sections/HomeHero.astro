@@ -1,0 +1,64 @@
+---
+/**
+ * Home first viewport: the claim and a working measurement request on the
+ * left; a real fitted window on the right with the cut end of a profile
+ * drawn over its corner; the film band laid across the foot of the screen.
+ */
+import { Image } from "astro:assets";
+import EnquiryForm from "./EnquiryForm.astro";
+import FilmBand from "../ui/FilmBand.astro";
+import ProfileEnd from "../ui/ProfileEnd.astro";
+import { getBusiness, getOffices, getUpvcSpec, joinCities } from "../../lib/content";
+import { getGalleryPhoto } from "../../lib/gallery";
+import { telHref, whatsappHref } from "../../lib/phone";
+
+const business = await getBusiness();
+const offices = await getOffices();
+const upvc = await getUpvcSpec();
+const cities = joinCities(offices.map((o) => o.city));
+const photo = getGalleryPhoto("upvc-windows-white-house.jpg");
+---
+
+<section class="flex flex-col lg:min-h-[calc(100svh-4rem)]">
+  <div class="flex flex-1 items-center px-page pb-12 pt-7 sm:pt-14 lg:pb-14 lg:pt-12">
+    <div class="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="min-w-0 lg:col-span-7 xl:col-span-6" data-hero-actions>
+        <h1 class="max-w-[16ch] text-[2.375rem] text-ink min-[400px]:text-[2.625rem] sm:text-[3.5rem] lg:text-[4rem] xl:text-[4.5rem]">
+          uPVC windows and doors for {cities}
+        </h1>
+        <p class="mt-4 max-w-[44ch] text-[1.0625rem] text-muted sm:mt-5 sm:text-xl">
+          Made to measure, ₹{upvc.ratePerSqFt} per sq ft, with {upvc.reinforcementThicknessMm}mm steel inside every frame and a{" "}
+          {upvc.frameWarrantyYears}-year frame warranty. Since {business.foundedYear}.
+        </p>
+
+        <FilmBand class="-mx-5 mt-6 sm:-mx-11 lg:hidden" />
+
+        <div class="mt-6 rounded-surface border border-haze bg-surface p-4 sm:p-6 lg:mt-9">
+          <p class="mb-3 text-lg font-extrabold text-ink sm:mb-4">We measure your home for free</p>
+          <EnquiryForm variant="quick" id="hero-request" />
+        </div>
+
+        <p class="mt-5 text-[0.9375rem] text-muted">
+          Or call <a href={telHref(business.phone)} class="font-bold text-ink tabular underline decoration-rule hover:decoration-ink">{business.phone}</a>
+          {" "}or <a href={whatsappHref(business.phone, "Hi, I'd like a quote for uPVC windows or doors.")} target="_blank" rel="noopener noreferrer" class="font-bold text-ink underline decoration-rule hover:decoration-ink">message us on WhatsApp</a>.
+        </p>
+      </div>
+
+      <div class="relative min-w-0 lg:col-span-5 xl:col-span-6">
+        <div class="overflow-hidden rounded-surface bg-haze">
+          <Image
+            src={photo.image}
+            alt={photo.alt}
+            widths={[480, 720, 960, 1200]}
+            sizes="(min-width: 1280px) 45vw, (min-width: 1024px) 38vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-[4/3] w-full object-cover object-[50%_70%] lg:aspect-[4/5] lg:max-h-[calc(100svh-15rem)]"
+          />
+        </div>
+        <ProfileEnd class="absolute -bottom-8 left-3 w-52 sm:left-6 sm:w-64 lg:-left-12 lg:bottom-10 lg:w-72" />
+      </div>
+    </div>
+  </div>
+  <FilmBand class="hidden lg:block" />
+</section>

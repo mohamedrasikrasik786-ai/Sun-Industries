@@ -1,0 +1,116 @@
+---
+/**
+ * What is inside the frame: the section drawing on a white face, the spec as
+ * a plain two-column table numbered to the drawing. Hovering or focusing a
+ * row lights its part in the drawing.
+ */
+import SectionHeading from "../ui/SectionHeading.astro";
+import FrameDiagram from "../ui/FrameDiagram.astro";
+import Placeholder from "../ui/Placeholder.astro";
+import { getUpvcSpec, joinList, pluralWeeks } from "../../lib/content";
+
+interface Props {
+  /** Anchor id for links such as /products#specs. */
+  id?: string;
+}
+
+const { id } = Astro.props as Props;
+const upvc = await getUpvcSpec();
+
+const sizes = upvc.glassOptions.filter((g) => /^\d+mm$/.test(g)).map((g) => g.replace("mm", ""));
+const kinds = upvc.glassOptions.filter((g) => !/^\d+mm$/.test(g)).map((g) => g.toLowerCase());
+const glass = `${joinList(sizes).replace(" and ", " or ")}mm; ${joinList(kinds).replace(/ and ([^,]+)$/, " or $1")}`;
+
+const parts = [
+  { n: 1, part: "steel", label: "Steel reinforcement", value: `${upvc.reinforcementThicknessMm}mm, inside every frame` },
+  { n: 2, part: "gasket", label: "Gaskets", value: `${upvc.gasketMaterial} rubber, sealing the glass` },
+  { n: 3, part: "glass", label: "Glass", value: glass },
+  { n: 4, part: "frame", label: "uPVC profile", value: "Made to measure for each opening" },
+];
+
+const terms = [
+  { label: "Frame warranty", value: `${upvc.frameWarrantyYears} years` },
+  { label: "Hardware warranty", value: `${upvc.hardwareWarrantyYears} year${upvc.hardwareWarrantyYears === 1 ? "" : "s"}` },
+  { label: "Rate", value: `₹${upvc.ratePerSqFt} per sq ft` },
+  { label: "Order to fitting", value: `About ${pluralWeeks(upvc.turnaroundWeeks)}` },
+];
+---
+
+<section id={id} class="scroll-mt-28 border-y border-haze bg-surface px-page py-20 lg:py-28" data-frame-spec>
+  <SectionHeading
+    title="What is inside every frame"
+    lead="Most quotes give you a price. Ours tells you the steel, the gasket and the warranty before you pay."
+  />
+
+  <div class="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-14">
+    <div class="rounded-surface border border-haze bg-page p-5 sm:p-10 lg:col-span-6 lg:self-start">
+      <FrameDiagram />
+    </div>
+
+    <div class="lg:col-span-6">
+      <table class="w-full border-collapse text-left">
+        <caption class="sr-only">uPVC frame specification</caption>
+        <tbody>
+          {
+            parts.map((p) => (
+              <tr class="spec-row border-t border-haze transition-colors" data-row={p.part} tabindex="0">
+                <th scope="row" class="py-4 pr-4 align-top font-bold text-ink max-sm:block max-sm:pb-1 max-sm:pr-0 sm:w-1/2">
+                  <span class="mr-3 inline-flex size-7 items-center justify-center rounded-[50%] bg-ink font-display text-sm font-bold text-white" aria-hidden="true">
+                    {p.n}
+                  </span>
+                  {p.label}
+                </th>
+                <td class="py-4 align-top text-muted max-sm:block max-sm:pb-4 max-sm:pl-10 max-sm:pt-0">
+                  {p.value}
+                  {p.part === "frame" && (
+                    <>
+                      <br />
+                      <Placeholder value={upvc.profileBrand} label="Profile brand, to be confirmed" />
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))
+          }
+          {
+            terms.map((t, i) => (
+              <tr class:list={["border-t max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:gap-x-4", i === 0 ? "border-ink" : "border-haze"]}>
+                <th scope="row" class="py-4 pr-4 font-bold text-ink max-sm:pr-0">{t.label}</th>
+                <td class="whitespace-nowrap py-4 text-lg font-extrabold tabular text-ink max-sm:text-right sm:text-[1.375rem]">{t.value}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="mt-6 border-t border-haze pt-6">
+        <a href="/products#specs" class="font-bold text-film underline decoration-film/30 hover:decoration-film">Glass options and the full spec</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* A row that is hovered or focused lights its part; the rest of the drawing dims. */
+  .spec-row:hover,
+  .spec-row:focus,
+  .spec-row:focus-visible {
+    background-color: var(--color-film-tint);
+  }
+  :global([data-frame-diagram] :is([data-part], [data-marker])) {
+    transition: opacity 0.2s ease-out;
+  }
+  [data-frame-spec]:has(.spec-row:is(:hover, :focus, :focus-visible)) :global(:is([data-part], [data-marker])) {
+    opacity: 0.18;
+  }
+  [data-frame-spec]:has([data-row="steel"]:is(:hover, :focus, :focus-visible)) :global(:is([data-part="steel"], [data-marker="steel"])),
+  [data-frame-spec]:has([data-row="gasket"]:is(:hover, :focus, :focus-visible)) :global(:is([data-part="gasket"], [data-marker="gasket"])),
+  [data-frame-spec]:has([data-row="glass"]:is(:hover, :focus, :focus-visible)) :global(:is([data-part="glass"], [data-marker="glass"])),
+  [data-frame-spec]:has([data-row="frame"]:is(:hover, :focus, :focus-visible)) :global(:is([data-part="frame"], [data-marker="frame"])) {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global([data-frame-diagram] :is([data-part], [data-marker])) {
+      transition: none;
+    }
+  }
+</style>

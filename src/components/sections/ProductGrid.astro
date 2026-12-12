@@ -1,91 +1,72 @@
 ---
 /**
- * Home page product grid: one tile per uPVC group. Groups with a real photo
- * get a photo tile; mosquito mesh stays a plain tile until a photo arrives,
- * so no photo is ever borrowed for the wrong product.
- * Layout (lg): windows large on the left, doors and mesh stacked on the right.
+ * The range, as three columns: a real photo (or, for mosquito mesh, a
+ * drawing until the client sends a photo), the name, one line, and the
+ * types as a ruled list. No overlays, no arrow chips.
  */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import { ArrowUpRight } from "@lucide/astro";
 import SectionHeading from "../ui/SectionHeading.astro";
-import { getProducts } from "../../lib/content";
-import windowsPhoto from "../../assets/gallery/upvc-windows-white-house.jpg";
+import { getProducts, getUpvcSpec } from "../../lib/content";
+import windowsPhoto from "../../assets/gallery/casement-windows-floral-glass.jpg";
 import doorsPhoto from "../../assets/gallery/upvc-door-floral-glass-display.jpg";
 
-const photos: Record<string, ImageMetadata> = { windows: windowsPhoto, doors: doorsPhoto };
-const products = await getProducts();
-
-// Explicit cells so the layout never depends on products.json order.
-const placement: Record<string, string> = {
-  windows: "sm:col-span-2 lg:col-span-1 lg:row-span-2 lg:row-start-1 lg:col-start-1 min-h-[22rem] lg:min-h-[34rem]",
-  doors: "lg:col-start-2 lg:row-start-1 min-h-[16rem]",
-  mesh: "lg:col-start-2 lg:row-start-2",
+const photos: Record<string, { src: ImageMetadata; alt: string }> = {
+  windows: { src: windowsPhoto, alt: "Casement windows with floral glass, opened outwards" },
+  doors: { src: doorsPhoto, alt: "White uPVC door with blue floral glass, on a display stand" },
 };
+const products = await getProducts();
+const upvc = await getUpvcSpec();
 ---
 
-<section class="px-page py-16 lg:py-20">
-  <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <SectionHeading pill="What we make" title="uPVC windows, doors and mosquito mesh" />
-    <a href="/products" class="inline-flex items-center gap-1 text-sm font-semibold text-sun-text underline-offset-4 hover:underline">
-      See all types and specs <span aria-hidden="true">→</span>
-    </a>
+<section class="px-page py-20 lg:py-28">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <SectionHeading title="Windows, doors and mosquito mesh" lead="Every piece is made to measure for your opening." />
+    <a href="/products" class="font-bold text-film underline decoration-film/30 hover:decoration-film">See every type and the full spec</a>
   </div>
 
-  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-rows-[auto_auto]">
+  <ul class="mt-10 grid gap-x-8 gap-y-10 md:mt-12 md:grid-cols-3 md:gap-y-14">
     {
       products.map((p) => {
         const photo = photos[p.id];
         return (
-          <li class={placement[p.id] ?? ""}>
-            <a
-              href={`/products#${p.id}`}
-              class:list={[
-                "group relative flex h-full flex-col justify-end overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgb(14_46_51/0.45)] motion-reduce:hover:translate-y-0",
-                photo ? "min-h-[16rem] bg-ink p-6 text-surface sm:p-8" : "min-h-56 bg-sun p-6 text-ink sm:p-8",
-              ]}
-            >
-              {photo && (
-                <>
-                  <Image
-                    src={photo}
-                    alt=""
-                    widths={[480, 800, 1200]}
-                    sizes="(min-width: 1024px) 50vw, 100vw"
-                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
-                  />
-                  <span class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" aria-hidden="true" />
-                </>
-              )}
-              {!photo && (
-                <span
-                  class="mesh-texture absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
-                  aria-hidden="true"
+          <li class="group grid grid-cols-[38%_1fr] gap-x-5 md:flex md:flex-col">
+            <a href={`/products#${p.id}`} class="row-span-4 block self-start overflow-hidden rounded-surface bg-haze md:self-stretch" tabindex="-1" aria-hidden="true">
+              {photo ? (
+                <Image
+                  src={photo.src}
+                  alt=""
+                  widths={[400, 640, 900]}
+                  sizes="(min-width: 768px) 30vw, 100vw"
+                  class="aspect-[4/5] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                 />
+              ) : (
+                <div class="flex aspect-[4/5] items-center justify-center bg-surface p-3 md:p-10">
+                  <svg viewBox="0 0 200 250" class="h-full w-full max-w-56" role="img" aria-label="Drawing of a mosquito mesh in its frame">
+                    <defs>
+                      <pattern id="mesh-weave" width="7" height="7" patternUnits="userSpaceOnUse">
+                        <path d="M0 0 H7 M0 0 V7" stroke="#4e5659" stroke-width="0.8" />
+                      </pattern>
+                    </defs>
+                    <rect x="14" y="14" width="172" height="222" rx="4" fill="#fff" stroke="#15181a" stroke-width="5" />
+                    <rect x="30" y="30" width="140" height="190" fill="url(#mesh-weave)" stroke="#15181a" stroke-width="2" />
+                    <rect x="88" y="120" width="10" height="34" rx="3" fill="#15181a" />
+                  </svg>
+                </div>
               )}
-              <span class="relative flex items-end justify-between gap-4">
-                <span>
-                  <span class:list={["block text-xs font-semibold uppercase tracking-wide", photo ? "text-sun" : "text-ink/70"]}>
-                    {p.types.length} {p.types.length === 1 ? "type" : "types"}
-                  </span>
-                  <span class:list={["mt-1 block font-bold", p.id === "windows" ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"]}>
-                    {p.shortName}
-                  </span>
-                  <span class:list={["mt-2 block max-w-sm text-sm", photo ? "text-surface/80" : "text-ink/75"]}>
-                    {p.types.join(", ")}
-                  </span>
-                </span>
-                <span
-                  class:list={[
-                    "flex size-10 shrink-0 items-center justify-center transition-colors",
-                    photo ? "bg-surface text-ink group-hover:bg-sun" : "bg-ink text-surface group-hover:bg-surface group-hover:text-ink",
-                  ]}
-                  aria-hidden="true"
-                >
-                  <ArrowUpRight class="size-5" />
-                </span>
-              </span>
             </a>
+            <h3 class="text-[1.375rem] md:mt-6 md:text-[1.75rem]">
+              <a href={`/products#${p.id}`} class="hover:text-film">{p.shortName}</a>
+            </h3>
+            <p class="mt-1.5 text-[0.9375rem] text-muted md:mt-2 md:text-[1.0625rem]">{p.summary}</p>
+            {p.types.length > 1 && (
+              <ul class="mt-4 hidden border-t border-haze md:mt-5 md:block">
+                {p.types.map((t) => (
+                  <li class="border-b border-haze py-2.5 font-display text-[0.9375rem] font-semibold uppercase tracking-[0.05em] text-ink">{t}</li>
+                ))}
+              </ul>
+            )}
+            {p.id !== "mesh" && <p class="mt-2 font-bold tabular text-ink md:mt-4">₹{upvc.ratePerSqFt} per sq ft</p>}
           </li>
         );
       })

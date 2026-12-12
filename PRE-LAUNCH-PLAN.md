@@ -2,7 +2,7 @@
 
 Started 2026-12-10. The client answers on Monday (2026-12-14). Everything we can do without her answers is done in the batches below, so after Monday only her content is left to drop in.
 
-Status on 2026-12-10: Batches 1 to 5 are done. Only Batch 6 (client content) and the Your calls items are left.
+Status on 2026-12-12: Batches 1 to 5, 7 and 8 (full redesign) are done. Only Batch 6 (client content) and the Your calls items are left.
 
 Status key: **Done**, **In progress**, **Waiting on client**, **Your call** (a decision for Rasik, not the client).
 
@@ -90,6 +90,37 @@ Problems found, and the batch that fixes each:
 - [x] Our Work page now uses the shared page heading
 - [x] Earlier the same week: gallery gap fix, mosquito mesh tile, product preselect fix (see PROJECT-STATUS.md, 2026-12-10)
 
+## Batch 7: Home page redesign for trust (Done, 2026-12-12)
+
+Goal: a homeowner should trust Sun Industries within one screen, on a phone as much as on a desktop.
+
+**Real sites studied (2026-12-12):**
+- Fenesta (India market leader): call, consultation and "locate us" always in reach; a "first visit to final fit" process; real projects and customer stories.
+- Renewal by Andersen (US): homeowner reviews with a first name and a town; the product range in real photos; one consultation button everywhere.
+- Marvin (US): large real photos, calm type, a product list beside one big picture.
+- Pattern shared by all three: real installed work up front, the process spelled out, proof with names and places, contact one tap away. None leads with a render or a mood photo.
+
+**What changed on the home page:**
+
+| Before | After | Why |
+|---|---|---|
+| Hero: a render of a window on a hill, H1 without "uPVC", one town | Real fitted work (3 photos), H1 "uPVC windows and doors for Nagercoil, Salem and Hosur", rating and "since 2006" above it, rate, warranty and turnaround as three facts | The hero now shows the work and the main search words (decision B done) |
+| Spec in a thin strip, 4 icon cards (Speed, Warranty...) and 3 stat cards | One "What's inside every frame we make" section: numbered spec rows beside a cross-section of a uPVC frame (steel, gaskets, glass, frame); hovering a row highlights its part | The client's top phone question is the profile and the quality. This answers it with the actual spec |
+| Photo strip and a 9-photo gallery (about 1,900px tall) | 5 photos: one featured and four smaller, every home photo used once | Shorter page, no repeated photos |
+| Reviews in a sideways carousel | Google rating beside 3 review cards (2 on phones); demo reviews tagged "Sample review" while placeholders are on | Carousels hide proof; samples must not pass as real |
+| Offices block at the end | Short FAQ (6 questions, answer first) with the phone number and offices | Answers the last doubts before booking (also good for AEO) |
+| Every heading greyed out until scrolled | Headings solid; the word-by-word effect only on the About statement | Readability. Other pages keep the old behaviour (`headingHighlight` prop in BaseLayout) |
+| Phone: no quick contact after the hero | Bottom bar on phones and tablets: Call, WhatsApp, Book a free site measurement (hidden while the hero buttons are on screen) | Most visitors are on phones and want to call or WhatsApp |
+| Header: "Send an Enquiry" | Phone number (1280px+) and "Book a free site measurement", the same words as the hero and the phone bar; the full menu moves behind the menu button below 1280px so nothing wraps at 1024px | One main action, worded the same everywhere |
+
+Page length: desktop 8,462px to about 8,000px; phone 12,528px to about 9,950px. Checked at 1440, 1024, 768 and 375 wide: no sideways scroll. `astro check` 0 errors, build OK (dist 5.4 MB).
+
+**Still open on the home page (needs the client):** profile brand in the spec list (shows "to be confirmed"), real reviews in place of the 4 samples, a mosquito mesh photo for its tile, more fitted-work photos.
+
+## Batch 8: Full redesign, "Fresh off the line" (Done, 2026-12-12)
+
+Batch 7 was replaced: Rasik found it still looked AI-made. The audit of every page is in DESIGN-AUDIT.md; the product facts are in PRODUCT.md; the chosen direction is recorded in `.impeccable/surfaces/src-pages-index-astro.md`, and DESIGN.md documents the built system. Summary in PROJECT-STATUS.md. Decision A is settled: the loader is gone.
+
 ## Batch 6: Client content drop-in (Waiting on client)
 
 Done in minutes once the answers arrive, because every slot is already wired to a data file.
@@ -117,8 +148,8 @@ Done in minutes once the answers arrive, because every slot is already wired to 
 
 | # | Decision | My recommendation |
 |---|---|---|
-| A | Keep the Sun loader? It hides the page for about 6 s on a first visit. | Turn it off for launch (`SHOW_LOADER = false`). Keep the code for later. |
-| B | Home H1 says "Windows and doors for Nagercoil, with 20 years behind them": it leaves out "uPVC" (the main search word) and 2 of the 3 offices | "uPVC windows and doors for Nagercoil, Salem and Hosur" (one line in `HomeLanding.astro`) |
+| A | ~~Keep the Sun loader?~~ | **Done in Batch 8:** removed with the other effects (Rasik: the site must not feel too animated) |
+| B | ~~Home H1 leaves out "uPVC" and 2 of the 3 offices~~ | **Done in Batch 7:** "uPVC windows and doors for Nagercoil, Salem and Hosur" (`HomeHero.astro`, town names come from `offices.json`) |
 | C | Separate pages per town (Salem, Hosur) would rank better for "uPVC windows Salem" | Offer later as an add-on; Plan 1 is 6 pages |
 | D | Commit and push this work | Waiting for your go-ahead |
 | E | After launch: submit the sitemap in Google Search Console and check the business in Google Business Profile for each office | Needs the domain and the client's Google account |
@@ -128,6 +159,10 @@ Done in minutes once the answers arrive, because every slot is already wired to 
 No admin is built. If the client asks later, nothing has to be rebuilt: every fact, product, office, FAQ and review already lives in JSON files under `src/content/`. A free git-based editor (Keystatic, Decap CMS or TinaCMS) can edit those files directly and rebuild the site. Rough effort then: 1 to 2 days.
 
 ## Sources
+
+- Fenesta home page (studied 2026-12-12): https://www.fenesta.com/
+- Renewal by Andersen home page (studied 2026-12-12): https://www.renewalbyandersen.com/
+- Marvin home page (studied 2026-12-12): https://www.marvin.com/
 
 - Mordor Intelligence, India uPVC companies: https://www.mordorintelligence.com/industry-reports/upvc-doors-and-windows-market-in-india/companies
 - Fenesta: https://fenesta.com and https://www.fenesta.com/premium-windows-and-doors/get-quote

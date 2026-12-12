@@ -1,4 +1,8 @@
 ---
+/**
+ * A photo in a 4px-cornered frame. It loads plainly (no wipe or fade) and
+ * zooms 3% inside its frame on hover, mouse only.
+ */
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
@@ -9,7 +13,6 @@ interface Props {
   loading?: "lazy" | "eager";
   widths?: number[];
   sizes?: string;
-  fit?: "cover" | "auto";
 }
 
 const {
@@ -19,134 +22,21 @@ const {
   loading = "lazy",
   widths = [320, 480, 640, 960],
   sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
-  fit = "cover",
 } = Astro.props as Props;
 ---
 
-<span class:list={["reveal-wrap block overflow-hidden", className]} data-reveal>
-  <Image
-    src={src}
-    alt={alt}
-    loading={loading}
-    widths={widths}
-    sizes={sizes}
-    format="webp"
-    quality="mid"
-    class:list={[
-      "reveal-image block w-full",
-      fit === "cover" ? "h-full object-cover" : "h-auto",
-    ]}
-  />
+<span class:list={["photo-frame block overflow-hidden rounded-surface bg-haze", className]}>
+  <Image src={src} alt={alt} loading={loading} widths={widths} sizes={sizes} format="webp" quality="mid" class="block h-full w-full object-cover" />
 </span>
 
 <style>
-  /* The wrapper (observed by IntersectionObserver) is never clipped, so
-     it always reports its real geometry. Only the inner image is
-     clip-path-animated, wiping in from top to bottom the first time the
-     wrapper scrolls into view. One-shot: once revealed, it stays. */
-  .reveal-image {
-    clip-path: inset(0 0 100% 0);
-    transition:
-      clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .reveal-wrap.reveal-active .reveal-image {
-    clip-path: inset(0 0 0% 0);
-  }
-  /* Photos zoom slightly inside their frame on hover (mouse only). */
-  @media (hover: hover) {
-    .reveal-wrap:hover .reveal-image {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .photo-frame :global(img) {
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .photo-frame:hover :global(img),
+    :global(button:hover) > .photo-frame :global(img) {
       transform: scale(1.03);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .reveal-image {
-      clip-path: none;
-      transition: none;
-    }
-    .reveal-wrap:hover .reveal-image {
-      transform: none;
-    }
-  }
 </style>
-
-<script>
-  function init() {
-    const items = document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-reveal-bound])");
-    if (!items.length) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      items.forEach((el) => el.setAttribute("data-reveal-bound", "true"));
-      return;
-    }
-
-    function revealWhenReady(wrap: HTMLElement) {
-      const img = wrap.querySelector("img");
-      if (!img || img.complete) {
-        wrap.classList.add("reveal-active");
-        return;
-      }
-      const reveal = () => wrap.classList.add("reveal-active");
-      img.addEventListener("load", reveal, { once: true });
-      img.addEventListener("error", reveal, { once: true });
-    }
-
-    // Two separate observers, deliberately not merged: preloading early
-    // avoids a blank-image flash, but the wipe-in should only play once the
-    // image is actually reaching the viewport, not ~40% of a screen early.
-
-    // Fires ~40% of a screen height before the image actually enters the
-    // viewport, overriding native lazy-loading's own, more conservative
-    // distance, so the fetch is already done by the time it's reached.
-    const preloadObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const img = entry.target.querySelector("img");
-          if (img) img.loading = "eager";
-          preloadObserver.unobserve(entry.target);
-        });
-      },
-      { threshold: 0, rootMargin: "300px 0px 300px 0px" },
-    );
-
-    // Plays the clip-path wipe only once the image is fully inside the
-    // viewport, not as soon as its edge first appears, so the user is
-    // looking at the whole image before it starts revealing. Threshold is
-    // computed per element: an image taller than the viewport can never
-    // reach 100% visibility, so its threshold is capped at "as much of it
-    // as can possibly fit", i.e. it fills the viewport top-to-bottom.
-    items.forEach((el) => {
-      el.setAttribute("data-reveal-bound", "true");
-      preloadObserver.observe(el);
-
-      const elementHeight = el.getBoundingClientRect().height || 1;
-      // 0.9x safety margin: requiring the exact peak ratio for an
-      // oversized element only holds true for a single scroll pixel,
-      // easy to scroll straight past without the observer ever catching
-      // it (especially on a fast scroll, or a coarse intersection check).
-      // Capped at 35% visible: a near-full threshold left tall images blank
-      // whenever the page landed with them only partly on screen (anchor
-      // links like /products#upvc, short laptop screens).
-      const threshold = Math.min(0.35, (window.innerHeight / elementHeight) * 0.9);
-
-      const revealObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            revealWhenReady(entry.target as HTMLElement);
-            revealObserver.unobserve(entry.target);
-          });
-        },
-        { threshold },
-      );
-      revealObserver.observe(el);
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-</script>

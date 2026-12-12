@@ -1,0 +1,44 @@
+---
+/**
+ * The printed protective film, laid across the page: the spec on repeat in
+ * condensed caps on film blue, as it is printed on a new uPVC frame. The spec
+ * is stated in full elsewhere on the page, so the repeating print is hidden
+ * from screen readers. Laid once on load (.film-lay); never moves after.
+ */
+import { getUpvcSpec } from "../../lib/content";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props as Props;
+const upvc = await getUpvcSpec();
+
+const print = [
+  "Sun Industries",
+  `${upvc.reinforcementThicknessMm}mm steel inside`,
+  `${upvc.gasketMaterial} gaskets`,
+  `${upvc.frameWarrantyYears}-year frame warranty`,
+  "Made to measure",
+  "Remove film after fitting",
+];
+// Enough repeats to cover the widest screen; the overflow is clipped.
+const run = Array.from({ length: 4 }, () => print).flat();
+---
+
+<div class:list={["film-lay relative overflow-hidden bg-film text-white", className]} aria-hidden="true">
+  <div class="film-print flex h-11 items-center gap-6 whitespace-nowrap px-page text-[0.8125rem] sm:h-12 sm:text-sm">
+    {
+      run.map((item) => (
+        <>
+          <span class="text-white/85">{item}</span>
+          <svg viewBox="0 0 12 12" class="size-2.5 shrink-0 text-white/50" fill="currentColor">
+            <circle cx="6" cy="6" r="3" />
+          </svg>
+        </>
+      ))
+    }
+  </div>
+  <!-- the film's edge: a lighter strip, as the film catches the light where it folds over the profile -->
+  <div class="absolute inset-x-0 top-0 h-px bg-white/25"></div>
+</div>

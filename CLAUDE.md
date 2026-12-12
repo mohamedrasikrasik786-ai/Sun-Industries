@@ -29,41 +29,38 @@ npx cross-env NAPI_RS_FORCE_WASI=true astro check   # type-check (the only autom
 - `specs/upvc.json`: the uPVC spec sheet
 - `offices.json` (3 offices), `products.json` (3 uPVC groups: windows, doors, mesh, each with its confirmed `types`; `id` = `/products#id` anchor and form value; drives nav, footer, home grid, products page, form), `faqs.json`, `reviews.json` (`demo: true` = invented pitch testimonials, shown only while `SHOW_PLACEHOLDERS`)
 - `service-area.json`, `why-choose-us.json`
-- `src/lib/content.ts`: `getBusiness()` (adds `yearsServing`), `getUpvcSpec()` (adds `turnaroundWeeks`), `getWhyChooseUs()`, sorted `getOffices/getProducts/getFaqs`, `getReviews()`, `getProductTypeCount()`, `joinCities()`, `pluralWeeks()`. Sections that only show spec or business facts read them themselves (`RateStrip`, `HowItWorksSteps`, `ProcessSteps`, `HomeLanding`, `ReviewsCarousel`) rather than taking them as props.
+- `src/lib/content.ts`: `getBusiness()` (adds `yearsServing`), `getUpvcSpec()` (adds `turnaroundWeeks`), `getWhyChooseUs()`, sorted `getOffices/getProducts/getFaqs`, `getReviews()`, `getProductTypeCount()`, `joinCities()`, `pluralWeeks()`. Sections that only show spec or business facts read them themselves (`HomeHero`, `FrameSpec`, `ProcessSteps`, `HomeReviews`, `HomeFaq`, `AboutSection`) rather than taking them as props.
 - `src/lib/gallery.ts`: `getGalleryImage(filename)` (fails the build if missing), `galleryPhotos`, `orderedGalleryPhotos()`.
 - `src/lib/phone.ts`: `telHref()`, `whatsappHref()`, `internationalDigits()`. All phone links go through these.
 
 **Enquiry form** (`sections/EnquiryForm.astro` on `/contact#enquiry`): emails via Web3Forms when `PUBLIC_WEB3FORMS_KEY` is set (`.env.example`), otherwise or on failure opens WhatsApp with the enquiry written out. Product pages link `/contact?product=<id>#enquiry` to preselect. Old pitch URLs (`/upvc-windows`, `/get-a-quote`, …) are redirects in `astro.config.mjs`.
 
-Derived numbers are computed, not typed in: years serving = current year minus `foundedYear`, turnaround weeks = `turnaroundDays / 7`. Some copy in `index.astro` still hardcodes the count (the hero title says "20 years", the About body says "over twenty years"), so keep those in sync when touching them.
+Derived numbers are computed, not typed in: years serving = current year minus `foundedYear`, turnaround weeks = `turnaroundDays / 7`. The home hero and About copy read the year, rate, warranty and towns from the data files, so nothing on the home page needs a hand edit when those change.
 
 **Missing client data is rendered visibly, never invented.** There are two components for it:
 - `ui/OwnerSlot.astro`: dashed "X: to be provided" box (or `variant="overlay"` underline for text on photos, `align="top"`). Used for absent data: address, email, map, photos, laser specs.
-- `ui/Placeholder.astro`: dotted-underline inline value meaning "needs confirmation". It's gated by `SHOW_PLACEHOLDERS` in `src/lib/flags.ts` (the same file has `SHOW_LOADER` for the Sun loading screen).
+- `ui/Placeholder.astro`: dotted-underline inline value meaning "needs confirmation". It's gated by `SHOW_PLACEHOLDERS` in `src/lib/flags.ts` .
 Setting `SHOW_PLACEHOLDERS` to `false` for launch hides both, plus the demo reviews. `OwnerSlot` also has `variant="inline"` for lists.
 
-**Images** go through `astro:assets`. Gallery photos are in `src/assets/gallery/` with descriptive kebab-case names (`upvc-french-doors-white.jpg`), read through `src/lib/gallery.ts`. Dropping a file there adds it to the gallery, but the build fails until you add its alt text to the `ALT` map in `gallery.ts`. Use JPEG, not PNG (PNGs were 2-3 MB each). The first gallery photo is a 2x2 featured tile, the rest are even 4:5 rows; `PINNED` in `gallery.ts` picks the lead photos. The hero/share photo is in `src/assets/site/` (it is not real work, so it stays out of the gallery); logos are in `src/assets/Logos/`.
+**Images** go through `astro:assets`. Gallery photos are in `src/assets/gallery/` with descriptive kebab-case names (`upvc-french-doors-white.jpg`), read through `src/lib/gallery.ts`. Dropping a file there adds it to the gallery, but the build fails until you add its alt text to the `ALT` map in `gallery.ts`. Use JPEG, not PNG (PNGs were 2-3 MB each). Gallery tiles are even 4:5 photos with the alt text as a caption; `PINNED` in `gallery.ts` picks the lead photos. `src/assets/site/hero-upvc-window-on-hill.jpg` is a render, not real work, and is no longer used; the share image is a real gallery photo; logos are in `src/assets/Logos/`.
 
 **SEO:** `site` in `astro.config.mjs` (or `SITE_URL` env) drives canonicals, `sitemap.xml`, `robots.txt`, `llms.txt` and schema; the build warns while it still points at the Vercel preview. `BaseLayout` props: `title` (page part, " | Sun Industries" is added), `description`, `breadcrumb` (inner pages: visible trail + BreadcrumbList), `schema` (extra JSON-LD), `noindex`. Sitewide business JSON-LD is built in `src/lib/schema.ts` from the content files and only includes facts the client has given. FAQ answers in `faqs.json` use `{tokens}` (`{rate}`, `{turnaround}`, `{offices}`...) filled from the spec and business files; an unknown token fails the build. `public/.htaccess` holds 301s, caching and compression for Apache hosts. Pending client items and open decisions are tracked in `PRE-LAUNCH-PLAN.md`.
 
 **Layout and site-wide behaviour** (`layouts/BaseLayout.astro`, the single layout) mounts:
-- `layout/SunLoader`: full-screen intro, plays once per session (`sessionStorage`), waits for `load` and fonts, 20 s safety timeout. It has its own hardcoded palette, separate from the theme tokens.
-- `layout/SmoothScroll`: Lenis. Horizontal scrollers need `data-lenis-prevent-horizontal` (not `data-lenis-prevent`) or vertical scrolling over them breaks.
-- `layout/RadialButtons`: one pointer listener that sets `--rx/--ry` on any `.btn-radial`, which drives the hover fill of `ui/Button.astro`, `WhatsAppButton` and similar.
-- `layout/ScrollTextHighlight`: wraps every `h1`/`h2` word in `.stx-word` and lights the words up on scroll. Add `data-stx-skip` to opt a heading out.
+- `layout/MobileActionBar`: Call, WhatsApp and "Book a free site measurement" fixed to the bottom below 1024px. It hides while an element with `data-hero-actions` is on screen; the footer's last row has bottom padding so the bar never covers it.
 
-**Interaction components with touch handling:** `ui/TiltCard.astro` tilts on mouse and toggles `.is-touched` on tap. Children must flip colour with `group-hover:… group-[.is-touched]:…` so mobile stays readable (this was a fixed bug, keep both variants). The home testimonial carousel auto-adds `.is-touched` to the centred card on touch devices.
+**Home page** (`pages/index.astro`): `HomeHero` (H1, the working `EnquiryForm variant="quick"` in `data-hero-actions`, a real photo with `ui/ProfileEnd` drawn over it, `ui/FilmBand` under it), `ProductGrid`, `FrameSpec` (spec table numbered to the `ui/FrameDiagram` SVG; hovering or focusing a row lights its part through `data-row`/`data-part`; also on /products#specs), `GalleryGrid columns={4}` with an explicit `filenames` list, `ProcessSteps` (the film-blue field), `AboutSection`, `HomeReviews` (`ui/ReviewCard`, also on /reviews), `HomeFaq` (`FaqAccordion bare ids={...}`). Inner pages open with `ui/PageHeader` (H1, lead, optional photo, FilmBand). Each photo appears once on the home page. The header shows the full nav from 1280px; below that the menu button (the booking button stays from 1024px).
 
-**Styling:** all colours and fonts are Tailwind v4 `@theme` tokens in `src/styles/global.css` (`ink`, `surface`, `page`, `haze`, `muted`, `sun`, `sun-deep`, `sun-text`, `whatsapp`, and the fonts Archivo `sans`, DM Sans `body`, Space Grotesk `display`, only these three fonts are loaded). Corners are square (radius tokens are 0). Don't use raw hex or default Tailwind colours. See `COLOR-SYSTEM.md` and `TYPOGRAPHY-SYSTEM.md` (the type scale is from Figma). Brand colours are still placeholders until the client fills in `BRAND-COLORS-TEMPLATE.md`. Sections use the `px-page` utility (defined in global.css) for edge padding, with no `max-w` centring wrapper. That's intentional. Open sections with `ui/SectionHeading` (pill + heading; `as="h1"` for page titles) instead of hand-writing the pair.
+**Styling (the "Fresh off the line" world, see `.impeccable/surfaces/` and DESIGN.md):** tokens are Tailwind v4 `@theme` values in `src/styles/global.css`: `ink` (EPDM black), `page` (uPVC white ground), `surface`, `haze`/`rule` (profile-grey lines), `muted`, `film`/`film-deep`/`film-tint` (the one committed film blue: film band, order steps, footer), `steel`, `sun`/`sun-deep` (logo, main action, the steel in drawings only), `sun-text`, `whatsapp`. Fonts are self-hosted variable woff2 in `public/fonts/`: Sofia Sans (`sans`, `body`) and Sofia Sans Condensed (`display`, and the `film-print` utility for condensed caps). Corners: `rounded-control` (8px) on buttons, fields and icon buttons, `rounded-surface` (4px) on photos and panels, `rounded-badge` (4px); `rounded-full` is 0, use `rounded-[50%]` for a circle. Never put a label or pill above a heading; `ui/SectionHeading` is a heading plus an optional lead. Element base styles live in `@layer base` so utilities can override them. Sections use `px-page` for edge padding. One motion moment only: the film band is laid once on load (`.film-lay`); nothing animates on scroll.
 
-**Phone and WhatsApp links:** `ui/TelLink` and `ui/WhatsAppButton` (a `Button` variant) use `src/lib/phone.ts`, which strips non-digits and leading zeros and prefixes `91`. Pass the stored display number (`094439 09071`), never a pre-formatted one.
+**Phone and WhatsApp links:** use `telHref()` and `whatsappHref()` from `src/lib/phone.ts`, which strip non-digits and leading zeros and prefix `91`. Pass the stored display number (`094439 09071`), never a pre-formatted one.
 
 ## Rules
 
 - **No em dashes** anywhere in site copy or content JSON. Use commas, colons, periods or parentheses.
 - **Never invent business facts** (towns, specs, prices, captions, reviews). Use `OwnerSlot`/`Placeholder` and add the question to `PROJECT-STATUS.md`. Locations are the 3 office towns (Nagercoil, Salem, Hosur) only; publish no other town unless the client confirms it. The homepage testimonials are known demo placeholders and must be replaced or removed before launch.
 - Out of scope unless the user asks: SEO meta/schema, the Tamil toggle, deploy config, and new motion or animation. (`AEO-GEO-INPUTS.md` lists what's needed from the client before SEO work.) The backend, hosting and storage choices are on hold until the client picks a quotation option.
-- Verify UI changes in the browser at mobile (375), tablet (768) and desktop widths. Lenis can make scroll screenshots stale, so check computed geometry instead.
+- Verify UI changes in the browser at mobile (375), tablet (768) and desktop widths.
 
 ## Skills to use
 
@@ -75,7 +72,7 @@ Setting `SHOW_PLACEHOLDERS` to `false` for launch hides both, plus the demo revi
 | Quality, performance, Lighthouse | `web-quality-audit`, `webapp-testing` |
 | SEO / AEO, once unblocked | `seo`, `local-seo-optimizer`, `schema`, `ai-seo`, `seo-audit` |
 | Conversion on quote/contact pages | `cro` |
-| Scroll or motion work (Lenis, reveal, tilt) | `gsap-framer-scroll-animation`, `gsap-performance` only if moving to GSAP |
+| Scroll or motion work (keep to the one film-band moment) | `gsap-framer-scroll-animation`, `gsap-performance` only if moving to GSAP |
 | Figma to code (typography spec came from Figma) | `figma:figma-design-to-code` |
 | Client proposals and scope documents | `proposal-writer`, `case-study-and-pitch-writer` |
 | Code review before commits | `code-review`, `simplify` |

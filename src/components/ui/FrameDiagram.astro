@@ -1,0 +1,99 @@
+---
+/**
+ * Simplified cross-section through the bottom of a uPVC window: the glass
+ * unit sits in the opening sash, the sash sits in the fixed frame. Numbered
+ * markers match the spec rows in FrameSpec.astro. Parts carry data-part so a
+ * hovered spec row can highlight its part.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = "" } = Astro.props as Props;
+
+const markers = [
+  { n: 1, part: "steel", x: 548, y: 318, to: [378, 318] },
+  { n: 2, part: "gasket", x: 548, y: 240, to: [326, 240] },
+  { n: 3, part: "glass", x: 548, y: 120, to: [314, 120] },
+  { n: 4, part: "frame", x: 548, y: 430, to: [490, 430] },
+];
+---
+
+<svg
+  viewBox="0 0 600 520"
+  role="img"
+  aria-labelledby="frame-diagram-title frame-diagram-desc"
+  class:list={["h-auto w-full", className]}
+  data-frame-diagram
+>
+  <title id="frame-diagram-title">Cross-section of a uPVC window frame</title>
+  <desc id="frame-diagram-desc">
+    The glass sits in the opening sash with a rubber gasket on each side. Steel reinforcement runs inside the sash
+    and the frame.
+  </desc>
+
+  <g font-family="Sofia Sans, sans-serif" font-size="15" font-weight="600" fill="#4e5659">
+    <text x="150" y="40">Outside</text>
+    <text x="384" y="40">Inside</text>
+  </g>
+
+  <!-- 3: glass unit (two panes with a spacer) -->
+  <g data-part="glass">
+    <rect x="274" y="24" width="28" height="208" fill="#eef3fa" />
+    <rect x="262" y="24" width="12" height="240" fill="#d3e0f1" stroke="#15181a" stroke-width="2" />
+    <rect x="302" y="24" width="12" height="240" fill="#d3e0f1" stroke="#15181a" stroke-width="2" />
+    <rect x="274" y="232" width="28" height="32" fill="#dcdfdb" stroke="#15181a" stroke-width="1.5" />
+    <path d="M266 60 L270 48 M266 96 L270 84 M306 60 L310 48 M306 96 L310 84" stroke="#ffffff" stroke-width="2" />
+  </g>
+
+  <!-- 4: uPVC profiles (sash, glazing bead, outer frame) -->
+  <g data-part="frame" fill="#ffffff" stroke="#15181a" stroke-width="2" stroke-linejoin="round">
+    <path d="M176 212 H244 Q250 212 250 218 V264 H444 Q450 264 450 270 V362 Q450 368 444 368 H176 Q170 368 170 362 V218 Q170 212 176 212 Z" />
+    <rect x="326" y="222" width="70" height="42" rx="4" />
+    <path d="M136 300 H154 Q160 300 160 306 V376 H460 V306 Q460 300 466 300 H484 Q490 300 490 306 V470 Q490 476 484 476 H136 Q130 476 130 470 V306 Q130 300 136 300 Z" />
+    <g stroke-width="1.5" fill="none">
+      <rect x="182" y="224" width="56" height="34" rx="3" />
+      <rect x="180" y="276" width="50" height="82" rx="3" />
+      <rect x="240" y="276" width="150" height="82" rx="3" />
+      <rect x="400" y="276" width="40" height="82" rx="3" />
+      <rect x="336" y="230" width="50" height="26" rx="3" />
+      <rect x="142" y="388" width="90" height="76" rx="3" />
+      <rect x="242" y="388" width="136" height="76" rx="3" />
+      <rect x="388" y="388" width="90" height="76" rx="3" />
+    </g>
+  </g>
+
+  <!-- 1: steel reinforcement in the sash and in the frame -->
+  <g data-part="steel" fill="#f6b400" stroke="#8a6300" stroke-width="1.5">
+    <path d="M252 288 H378 V346 H252 Z M262 288 V336 H368 V288 Z" fill-rule="evenodd" />
+    <path d="M252 398 H368 V454 H252 Z M262 398 V444 H358 V398 Z" fill-rule="evenodd" />
+  </g>
+
+  <!-- 2: EPDM gaskets each side of the glass, and between sash and frame -->
+  <g data-part="gasket" fill="#15181a">
+    <rect x="250" y="224" width="12" height="30" rx="5" />
+    <rect x="314" y="224" width="12" height="30" rx="5" />
+    <rect x="178" y="368" width="22" height="8" rx="3" />
+    <rect x="420" y="368" width="22" height="8" rx="3" />
+  </g>
+
+  <!-- wall / sill line -->
+  <g stroke="#4e5659" stroke-width="1.5">
+    <path d="M90 490 H530" />
+    <path d="M100 490 l-10 14 M130 490 l-10 14 M160 490 l-10 14 M190 490 l-10 14 M220 490 l-10 14 M250 490 l-10 14 M280 490 l-10 14 M310 490 l-10 14 M340 490 l-10 14 M370 490 l-10 14 M400 490 l-10 14 M430 490 l-10 14 M460 490 l-10 14 M490 490 l-10 14 M520 490 l-10 14" />
+  </g>
+
+  <!-- numbered markers with leader lines -->
+  {
+    markers.map((m) => (
+      <g data-marker={m.part}>
+        <path d={`M${m.to[0]} ${m.to[1]} H${m.x - 18}`} stroke="#15181a" stroke-width="1.5" />
+        <circle cx={m.to[0]} cy={m.to[1]} r="4.5" fill="#15181a" />
+        <circle cx={m.x} cy={m.y} r="18" fill="#15181a" />
+        <text x={m.x} y={m.y + 6} text-anchor="middle" font-family="Sofia Sans Condensed, sans-serif" font-size="17" font-weight="600" fill="#fff">
+          {m.n}
+        </text>
+      </g>
+    ))
+  }
+</svg>

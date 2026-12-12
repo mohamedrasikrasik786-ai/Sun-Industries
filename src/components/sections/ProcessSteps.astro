@@ -1,11 +1,9 @@
 ---
 /**
- * "From call to fitting" in four numbered steps. Every step is a fact we
- * already publish elsewhere (free site measurement, own workshop, the spec,
- * the turnaround), nothing new is claimed here.
+ * How an order goes, on the film-blue field: four steps in order (the
+ * numbers carry the sequence), each a fact we publish elsewhere.
  */
 import { getUpvcSpec, pluralWeeks } from "../../lib/content";
-import PillBadge from "../ui/PillBadge.astro";
 import Button from "../ui/Button.astro";
 
 const upvc = await getUpvcSpec();
@@ -13,34 +11,27 @@ const upvc = await getUpvcSpec();
 const steps = [
   { title: "Call or WhatsApp", body: "Tell us what you need: windows, doors or mosquito mesh." },
   { title: "Free site measurement", body: "We come to your home or site and measure every opening." },
-  {
-    title: "Made in our workshop",
-    body: `Each uPVC frame gets ${upvc.reinforcementThicknessMm}mm steel inside and an ${upvc.gasketMaterial} gasket.`,
-  },
-  { title: "Fitted and checked", body: `About ${pluralWeeks(upvc.turnaroundWeeks)} from order to fitting, by our own team.` },
+  { title: "Made in our workshop", body: `Every uPVC frame gets ${upvc.reinforcementThicknessMm}mm steel inside and ${upvc.gasketMaterial} gaskets.` },
+  { title: "Fitted by our team", body: `About ${pluralWeeks(upvc.turnaroundWeeks)} from order to fitting.` },
 ];
 ---
 
-<section class="bg-ink px-page py-16 text-surface lg:py-24">
+<section class="bg-film px-page py-20 text-white lg:py-28">
   <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
     <div>
-      <PillBadge label="How it works" />
-      <h2 class="mt-5 max-w-xl text-3xl font-bold leading-tight sm:text-4xl" data-stx-skip>
-        From your first call to a fitted window
-      </h2>
+      <h2 class="max-w-[18ch] text-[2rem] text-white sm:text-[2.5rem] lg:text-[2.875rem]">From your first call to a fitted window</h2>
     </div>
-    <Button href="/contact#enquiry" class="w-fit">Book a free site measurement</Button>
+    <Button href="/contact#enquiry" class="w-full sm:w-fit">Book a free site measurement</Button>
   </div>
 
-  <ol class="mt-12 grid gap-px bg-surface/15 sm:grid-cols-2 lg:grid-cols-4">
+  <ol class="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
     {
       steps.map((step, i) => (
-        <li class="flex flex-col gap-3 bg-ink p-6 pt-8 lg:p-8 lg:pt-10">
-          <span class="font-display text-5xl font-medium text-sun" aria-hidden="true">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-          <h3 class="mt-4 text-lg font-bold">{step.title}</h3>
-          <p class="font-body text-sm text-surface/70">{step.body}</p>
+        <li class="border-t-2 border-white/30 pt-5">
+          <h3 class="text-[1.5rem] text-white">
+            <span class="mr-2 tabular text-white/60">{i + 1}</span>{step.title}
+          </h3>
+          <p class="mt-2 text-white/80">{step.body}</p>
         </li>
       ))
     }

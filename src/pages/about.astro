@@ -1,11 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
 import SectionHeading from "../components/ui/SectionHeading.astro";
-import StatCard from "../components/ui/StatCard.astro";
 import OwnerSlot from "../components/ui/OwnerSlot.astro";
 import OfficeCard from "../components/ui/OfficeCard.astro";
-import Button from "../components/ui/Button.astro";
-import RevealImage from "../components/ui/RevealImage.astro";
 import { getBusiness, getOffices, getUpvcSpec, getWhyChooseUs, joinCities, pluralWeeks } from "../lib/content";
 import mainDoor from "../assets/gallery/double-door-floral-glass.jpg";
 
@@ -14,6 +12,27 @@ const offices = await getOffices();
 const upvc = await getUpvcSpec();
 const why = await getWhyChooseUs();
 const cities = joinCities(offices.map((o) => o.city));
+
+const facts = [
+  { label: "Founded", value: `${business.foundedYear}, by ${business.founder}` },
+  { label: "Years making uPVC", value: `${business.yearsServing}` },
+  { label: "Offices", value: cities },
+];
+
+const how = [
+  {
+    title: `${upvc.reinforcementThicknessMm}mm steel inside every uPVC frame`,
+    body: `Sealed with ${upvc.gasketMaterial} gaskets, and covered by a ${upvc.frameWarrantyYears}-year frame warranty.`,
+  },
+  {
+    title: `About ${pluralWeeks(upvc.turnaroundWeeks)} from order to fitting`,
+    body: "Measured at your home, made in our workshop and fitted by our own team.",
+  },
+  {
+    title: "The spec, before the price",
+    body: `Customers most often ask us "${why.topPhoneQuestion.toLowerCase()}", so the spec is published up front.`,
+  },
+];
 ---
 
 <BaseLayout
@@ -21,65 +40,44 @@ const cities = joinCities(offices.map((o) => o.city));
   description={`Sun Industries has made uPVC windows and doors since ${business.foundedYear}, founded by ${business.founder}, with offices in ${cities}.`}
   breadcrumb="About Us"
 >
-  <section class="px-page pt-8 pb-16 lg:pt-10">
-    <div class="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
-      <div>
-        <SectionHeading pill="About us" as="h1">Making uPVC windows and doors since {business.foundedYear}</SectionHeading>
-        <p class="mt-6 max-w-prose font-body text-lg text-muted">
-          {business.name} was founded in {business.foundedYear} by {business.founder}. Today we work from {offices.length} offices, in {cities}, and we still tell every customer the exact spec, reinforcement thickness and gasket type, not just a price.
-        </p>
-      </div>
-      <RevealImage
-        src={mainDoor}
-        alt="Double door with tall floral glass panels"
-        class="aspect-[4/5] w-full"
-        sizes="(min-width: 1024px) 45vw, 100vw"
-        loading="eager"
-      />
+  <PageHeader
+    title={`Making uPVC windows and doors since ${business.foundedYear}`}
+    lead={`${business.name} was founded in ${business.foundedYear} by ${business.founder}. Today we work from ${offices.length} offices, in ${cities}, and we still tell every customer the exact spec, not just a price.`}
+    photo={{ src: mainDoor, alt: "Double door with tall floral glass panels" }}
+  >
+    <dl class="mt-10 grid gap-6 border-t border-ink pt-6 sm:grid-cols-3">
+      {
+        facts.map((f) => (
+          <div>
+            <dt class="film-print text-xs text-muted">{f.label}</dt>
+            <dd class="mt-1.5 font-bold text-ink">{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </PageHeader>
+
+  <section class="px-page py-20 lg:py-28">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <SectionHeading title="How we build" class="lg:col-span-4" />
+      <ol class="border-t border-ink lg:col-span-8">
+        {
+          how.map((item) => (
+            <li class="grid gap-2 border-b border-haze py-6 sm:grid-cols-2 sm:gap-8">
+              <h3 class="text-[1.375rem] leading-snug">{item.title}</h3>
+              <p class="text-muted">{item.body}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
+    <OwnerSlot label="Workshop, team and shop front photos" class="mt-12" />
   </section>
 
-  <section class="px-page pb-16">
-    <div class="grid gap-4 sm:grid-cols-3">
-      <StatCard number={`${business.yearsServing}+`} label="Years in business" />
-      <StatCard number={`${upvc.frameWarrantyYears}-yr`} label="Warranty on every uPVC frame" />
-      <StatCard number={`${offices.length}`} label="Offices in Tamil Nadu" />
-    </div>
-  </section>
-
-  <section class="bg-haze/30 px-page py-16 lg:py-20">
-    <div class="grid gap-10 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <SectionHeading pill="Our workshop" title="How we build" />
-        <ul class="mt-6 flex flex-col gap-4 font-body text-ink">
-          <li class="border-l-2 border-sun pl-4">
-            <span class="font-semibold">{upvc.reinforcementThicknessMm}mm steel inside every uPVC frame,</span>
-            <span class="text-muted"> with an {upvc.gasketMaterial} gasket to seal it.</span>
-          </li>
-          <li class="border-l-2 border-sun pl-4">
-            <span class="font-semibold">About {pluralWeeks(upvc.turnaroundWeeks)} from order to fitting,</span>
-            <span class="text-muted"> measured, made and fitted by our own team.</span>
-          </li>
-          <li class="border-l-2 border-sun pl-4">
-            <span class="font-semibold">Specs published up front,</span>
-            <span class="text-muted"> because "{why.topPhoneQuestion.toLowerCase()}" is the question customers ask most.</span>
-          </li>
-        </ul>
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <OwnerSlot label="Workshop photo 1" class="min-h-56" />
-        <OwnerSlot label="Workshop photo 2" class="min-h-56" />
-        <OwnerSlot label="Team photo" class="min-h-56" />
-        <OwnerSlot label="Shop front photo" class="min-h-56" />
-      </div>
-    </div>
-  </section>
-
-  <section class="px-page py-16 lg:py-20">
-    <SectionHeading pill="Our offices">Find us in {cities}</SectionHeading>
-    <div class="mt-8 grid gap-4 md:grid-cols-3">
+  <section class="border-t border-haze bg-surface px-page py-20 lg:py-28">
+    <SectionHeading title={`Find us in ${cities}`} />
+    <div class="mt-12 grid gap-10 md:grid-cols-3">
       {offices.map((o) => <OfficeCard {...o} fallbackPhone={business.phone} />)}
     </div>
-    <Button href="/contact#enquiry" class="mt-10">Send an enquiry</Button>
   </section>
 </BaseLayout>

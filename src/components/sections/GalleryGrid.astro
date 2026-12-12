@@ -1,16 +1,21 @@
 ---
 import { getImage } from "astro:assets";
+import { ChevronLeft, ChevronRight, X } from "@lucide/astro";
 import OwnerSlot from "../ui/OwnerSlot.astro";
 import RevealImage from "../ui/RevealImage.astro";
-import { orderedGalleryPhotos } from "../../lib/gallery";
+import { getGalleryPhoto, orderedGalleryPhotos } from "../../lib/gallery";
 
 interface Props {
   limit?: number;
+  /** Show exactly these photos, in this order (overrides the gallery order). */
+  filenames?: string[];
+  /** Columns on large screens. */
+  columns?: 3 | 4;
 }
 
-const { limit } = Astro.props as Props;
+const { limit, filenames, columns = 3 } = Astro.props as Props;
 
-const photos = orderedGalleryPhotos();
+const photos = filenames ? filenames.map(getGalleryPhoto) : orderedGalleryPhotos();
 const files = limit ? photos.slice(0, limit) : photos;
 
 // Full-size version for the lightbox, generated at build time.
@@ -24,57 +29,57 @@ const fullSizes = await Promise.all(
     <OwnerSlot label="Gallery photos" class="min-h-56 w-full" />
   ) : (
     <div data-gallery>
-      {/* First photo is featured (2x2 on sm+); the rest fill even rows of three, so no count leaves a gap. */}
-      <ul class="grid gap-4 sm:grid-cols-3">
+      <ul class:list={["grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6", columns === 4 ? "lg:grid-cols-4" : "md:grid-cols-3"]}>
         {files.map((entry, i) => (
-          <li class:list={["relative", i === 0 && "sm:col-span-2 sm:row-span-2"]}>
-            <button
-              type="button"
-              class:list={[i === 0 && "sm:absolute sm:inset-0", "block w-full cursor-zoom-in text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"]}
-              data-full={fullSizes[i].src}
-              data-alt={entry.alt}
-              data-index={i}
-              aria-label={`Open photo ${i + 1} of ${files.length}: ${entry.alt}`}
-            >
-              <RevealImage
-                src={entry.image}
-                alt={entry.alt}
-                class:list={["aspect-[4/5] w-full rounded-lg border border-haze", i === 0 && "sm:aspect-auto sm:h-full"]}
-                widths={i === 0 ? [640, 960, 1280, 1600] : undefined}
-                sizes={i === 0 ? "(min-width: 640px) 66vw, 100vw" : "(min-width: 640px) 33vw, 100vw"}
-              />
-            </button>
+          <li>
+            <figure>
+              <button
+                type="button"
+                class="block w-full cursor-zoom-in rounded-surface text-left"
+                data-full={fullSizes[i].src}
+                data-alt={entry.alt}
+                data-index={i}
+                aria-label={`Open photo ${i + 1} of ${files.length}: ${entry.alt}`}
+              >
+                <RevealImage
+                  src={entry.image}
+                  alt={entry.alt}
+                  class="aspect-[4/5] w-full"
+                  sizes={columns === 4 ? "(min-width: 1024px) 25vw, 50vw" : "(min-width: 768px) 33vw, 50vw"}
+                />
+              </button>
+              <figcaption class="mt-3 text-sm leading-snug text-muted">{entry.alt}</figcaption>
+            </figure>
           </li>
         ))}
       </ul>
 
       <dialog
-        class="m-auto h-dvh max-h-none w-full max-w-none bg-ink/95 p-0 text-surface backdrop:bg-ink/80"
+        class="m-auto h-dvh max-h-none w-full max-w-none bg-ink/95 p-0 text-white backdrop:bg-ink/80"
         aria-label="Photo viewer"
         data-lightbox
-        data-lenis-prevent
       >
         <div class="flex h-full flex-col">
           <div class="flex items-center justify-between px-4 py-3 md:px-8">
             <p class="text-sm text-surface/70" data-counter aria-live="polite"></p>
-            <button type="button" class="flex min-h-11 items-center px-3 text-sm font-semibold hover:text-sun" data-close>
-              Close <span aria-hidden="true" class="ml-2 text-lg">×</span>
+            <button type="button" class="flex min-h-11 items-center rounded-control px-3 text-sm font-semibold hover:underline" data-close>
+              Close <X class="ml-2 size-5" aria-hidden="true" />
             </button>
           </div>
           <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6 md:px-20">
-            <img src="" alt="" class="max-h-full max-w-full object-contain" data-lightbox-img />
+            <!-- the photo <img> is created on first open, so no empty image ships -->
             <button
               type="button"
-              class="absolute left-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center bg-surface/10 text-2xl hover:bg-surface/25 md:left-6"
+              class="absolute left-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-control bg-white/10 text-white hover:bg-white/25 md:left-6"
               aria-label="Previous photo"
               data-prev
-            >‹</button>
+            ><ChevronLeft class="size-6" aria-hidden="true" /></button>
             <button
               type="button"
-              class="absolute right-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center bg-surface/10 text-2xl hover:bg-surface/25 md:right-6"
+              class="absolute right-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-control bg-white/10 text-white hover:bg-white/25 md:right-6"
               aria-label="Next photo"
               data-next
-            >›</button>
+            ><ChevronRight class="size-6" aria-hidden="true" /></button>
           </div>
         </div>
       </dialog>
@@ -85,7 +90,10 @@ const fullSizes = await Promise.all(
 <script>
   document.querySelectorAll<HTMLElement>("[data-gallery]").forEach((gallery) => {
     const dialog = gallery.querySelector<HTMLDialogElement>("[data-lightbox]");
-    const img = gallery.querySelector<HTMLImageElement>("[data-lightbox-img]");
+    const img = document.createElement("img");
+    img.className = "max-h-full max-w-full rounded-surface object-contain";
+    const stage = gallery.querySelector("[data-close]")?.closest("[data-lightbox]")?.querySelector(".relative");
+    stage?.prepend(img);
     const counter = gallery.querySelector<HTMLElement>("[data-counter]");
     const triggers = [...gallery.querySelectorAll<HTMLButtonElement>("button[data-full]")];
     if (!dialog || !img || !counter || triggers.length === 0) return;

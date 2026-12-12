@@ -1,0 +1,43 @@
+---
+/**
+ * Reviews: the Google rating as a plain fact, then up to three reviews as
+ * set text with the name and town. Demo reviews (shown only while
+ * SHOW_PLACEHOLDERS is on) are tagged as samples.
+ */
+import ReviewCard from "../ui/ReviewCard.astro";
+import OwnerSlot from "../ui/OwnerSlot.astro";
+import { getBusiness, getReviews } from "../../lib/content";
+
+const { googleRating, googleReviewCount } = await getBusiness();
+const reviews = (await getReviews()).slice(0, 3);
+---
+
+<section class="border-t border-haze bg-surface px-page py-20 lg:py-28">
+  <div class="grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <h2 class="max-w-[14ch] text-[2rem] sm:text-[2.5rem] lg:text-[2.875rem]">What customers say after fitting</h2>
+      <p class="mt-6 text-lg text-muted">
+        <span class="text-[3rem] font-extrabold leading-none text-ink tabular">{googleRating.toFixed(1)}</span>
+        <span class="ml-1 font-bold text-ink">out of 5</span>
+        <br />on Google, from {googleReviewCount} reviews
+      </p>
+      <p class="mt-6">
+        <a href="/reviews" class="font-bold text-film underline decoration-film/30 hover:decoration-film">Read reviews and questions</a>
+      </p>
+    </div>
+
+    {
+      reviews.length > 0 ? (
+        <ul class="grid gap-x-10 gap-y-10 md:grid-cols-3 lg:col-span-8 max-md:[&>li:nth-child(n+3)]:hidden">
+          {reviews.map((r) => (
+            <li>
+              <ReviewCard quote={r.quote} name={r.name} town={r.town} demo={r.demo} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <OwnerSlot label="Customer reviews" class="lg:col-span-8" />
+      )
+    }
+  </div>
+</section>

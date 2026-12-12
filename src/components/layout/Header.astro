@@ -1,22 +1,17 @@
 ---
 import { Image } from "astro:assets";
-import { Menu, X } from "@lucide/astro";
-import TelLink from "../ui/TelLink.astro";
+import { ChevronDown, Menu, Phone, X } from "@lucide/astro";
 import Button from "../ui/Button.astro";
 import logoIcon from "../../assets/Logos/logo-icon.svg";
-
 import { getBusiness, getProducts } from "../../lib/content";
+import { telHref } from "../../lib/phone";
 
 const { phone } = await getBusiness();
 
-// Products & Services dropdown: one link per product group section.
-const productsDropdown = (await getProducts()).map((p) => ({
-  label: p.shortName,
-  href: `/products#${p.id}`,
-}));
+const productLinks = (await getProducts()).map((p) => ({ label: p.shortName, href: `/products#${p.id}` }));
 
 const navLinks = [
-  { label: "Our Work", href: "/our-work" },
+  { label: "Our work", href: "/our-work" },
   { label: "About", href: "/about" },
   { label: "Reviews", href: "/reviews" },
   { label: "Contact", href: "/contact" },
@@ -25,33 +20,29 @@ const navLinks = [
 const ctaHref = "/contact#enquiry";
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isCurrent = (href: string) => (href === "/" ? current === "/" : current.startsWith(href.split("#")[0]));
+const link =
+  "relative py-2 text-[0.9375rem] font-semibold text-ink transition-colors hover:text-film aria-[current=page]:text-film aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-0.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-film";
 ---
 
-<header class="sticky top-0 z-40 border-b border-haze bg-page/95 backdrop-blur">
-  <div class="flex items-center justify-between gap-4 px-page py-3">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
-      <Image src={logoIcon} alt="" class="h-8 w-auto" />
+<header class="sticky top-0 z-40 border-b border-haze bg-surface">
+  <div class="flex h-16 items-center justify-between gap-6 px-page">
+    <a href="/" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[1.1875rem] font-extrabold tracking-tight text-ink">
+      <Image src={logoIcon} alt="" loading="eager" class="h-8 w-auto" />
       Sun Industries
     </a>
 
-    <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary">
-      <a href="/" class="text-sm font-medium text-ink hover:text-sun-text" aria-current={isCurrent("/") ? "page" : undefined}>Home</a>
-
+    <nav class="hidden items-center gap-7 whitespace-nowrap xl:flex" aria-label="Primary">
       <div class="group relative">
-        <a
-          href="/products"
-          class="flex items-center gap-1 py-2 text-sm font-medium text-ink hover:text-sun-text"
-          aria-current={isCurrent("/products") ? "page" : undefined}
-        >
-          Products & Services
-          <span aria-hidden="true" class="text-xs">▾</span>
+        <a href="/products" class:list={[link, "flex items-center gap-1"]} aria-current={isCurrent("/products") ? "page" : undefined}>
+          Windows, doors & mesh
+          <ChevronDown class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" />
         </a>
         <div
-          class="invisible absolute left-0 top-full z-50 min-w-56 rounded-md border border-haze bg-surface py-2 opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+          class="invisible absolute -left-4 top-full z-50 min-w-60 overflow-hidden rounded-surface border border-haze bg-surface py-2 opacity-0 shadow-[0_12px_32px_-12px_rgb(21_24_26/0.25)] transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
         >
           {
-            productsDropdown.map((item) => (
-              <a href={item.href} class="block px-4 py-2 text-sm text-ink hover:bg-haze/60 hover:text-sun-text">
+            productLinks.map((item) => (
+              <a href={item.href} class="block px-4 py-2.5 text-[0.9375rem] font-medium text-ink hover:bg-film-tint hover:text-film">
                 {item.label}
               </a>
             ))
@@ -61,74 +52,55 @@ const isCurrent = (href: string) => (href === "/" ? current === "/" : current.st
 
       {
         navLinks.map((item) => (
-          <a
-            href={item.href}
-            class="text-sm font-medium text-ink hover:text-sun-text aria-[current=page]:text-sun-text"
-            aria-current={isCurrent(item.href) ? "page" : undefined}
-          >
+          <a href={item.href} class={link} aria-current={isCurrent(item.href) ? "page" : undefined}>
             {item.label}
           </a>
         ))
       }
     </nav>
 
-    <div class="hidden lg:flex">
-      <Button href={ctaHref} size="sm">Send an Enquiry</Button>
-    </div>
+    <div class="flex items-center gap-3 xl:gap-6">
+      <a href={telHref(phone)} class="hidden items-center gap-2 text-[0.9375rem] font-bold text-ink tabular hover:text-film xl:inline-flex">
+        <Phone class="size-4" aria-hidden="true" />
+        {phone}
+      </a>
+      <span class="hidden lg:block"><Button href={ctaHref} size="sm" class="whitespace-nowrap">Book a free site measurement</Button></span>
 
-    <button
-      type="button"
-      id="menu-toggle"
-      class="inline-flex items-center justify-center border border-haze p-2 transition-colors hover:border-ink lg:hidden"
-      aria-label="Open menu"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-    >
-      <Menu id="menu-icon-open" class="size-5 text-ink" aria-hidden="true" />
-      <X id="menu-icon-close" class="hidden size-5 text-ink" aria-hidden="true" />
-    </button>
+      <button
+        type="button"
+        id="menu-toggle"
+        class="inline-flex size-11 items-center justify-center rounded-control border border-haze text-ink transition-colors hover:border-ink xl:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Menu id="menu-icon-open" class="size-5" aria-hidden="true" />
+        <X id="menu-icon-close" class="hidden size-5" aria-hidden="true" />
+      </button>
+    </div>
   </div>
 
   <div
     id="mobile-menu"
-    class="absolute inset-x-0 top-full z-40 hidden max-h-[calc(100vh-61px)] overflow-y-auto border-t border-haze bg-surface shadow-lg lg:hidden"
-    data-open="false"
+    class="absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-haze bg-surface xl:hidden"
   >
-    <nav class="flex flex-col gap-1 px-4 py-3" aria-label="Mobile">
-      <a href="/" class="rounded px-2 py-2 text-sm font-medium text-ink hover:bg-haze/60">Home</a>
-
-      <details class="group rounded px-2 py-2">
-        <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-          Products & Services
-          <span aria-hidden="true" class="text-xs transition-transform group-open:rotate-180">▾</span>
-        </summary>
-        <div class="mt-1 flex flex-col gap-1 border-l border-haze pl-3">
-          <a href="/products" class="rounded px-2 py-2 text-sm font-medium text-ink hover:bg-haze/60">All products</a>
-          {
-            productsDropdown.map((item) => (
-              <a href={item.href} class="rounded px-2 py-2 text-sm text-ink hover:bg-haze/60">
-                {item.label}
-              </a>
-            ))
-          }
-        </div>
-      </details>
-
-      {
-        navLinks.map((item) => (
-          <a href={item.href} class="rounded px-2 py-2 text-sm font-medium text-ink hover:bg-haze/60">
-            {item.label}
-          </a>
-        ))
-      }
-
-      <TelLink phone={phone} class="rounded px-2 py-2 text-sm font-medium text-ink hover:bg-haze/60" />
-      <Button href={ctaHref} size="sm" class="mt-2">Send an Enquiry</Button>
+    <nav class="flex flex-col px-page pb-6 pt-2" aria-label="Mobile">
+      <a href="/" class="border-b border-haze py-3.5 text-lg font-bold text-ink">Home</a>
+      <a href="/products" class="border-b border-haze py-3.5 text-lg font-bold text-ink">Windows, doors & mesh</a>
+      <div class="flex flex-wrap gap-x-5 border-b border-haze py-3">
+        {productLinks.map((item) => <a href={item.href} class="py-1.5 font-medium text-muted hover:text-film">{item.label}</a>)}
+      </div>
+      {navLinks.map((item) => <a href={item.href} class="border-b border-haze py-3.5 text-lg font-bold text-ink">{item.label}</a>)}
+      <a href={telHref(phone)} class="mt-5 inline-flex items-center gap-2 text-lg font-bold text-ink tabular">
+        <Phone class="size-5" aria-hidden="true" />
+        {phone}
+      </a>
+      <Button href={ctaHref} class="mt-4">Book a free site measurement</Button>
     </nav>
   </div>
 </header>
 
-<div id="menu-backdrop" class="fixed inset-0 z-30 hidden bg-ink/40 lg:hidden" aria-hidden="true"></div>
+<div id="menu-backdrop" class="fixed inset-0 z-30 hidden bg-ink/40 xl:hidden" aria-hidden="true"></div>
 
 <script>
   const toggle = document.getElementById("menu-toggle");
@@ -147,12 +119,8 @@ const isCurrent = (href: string) => (href === "/" ? current === "/" : current.st
     document.body.classList.toggle("overflow-hidden", open);
   }
 
-  toggle?.addEventListener("click", () => {
-    setMenuOpen(menu?.classList.contains("hidden") ?? false);
-  });
-
+  toggle?.addEventListener("click", () => setMenuOpen(menu?.classList.contains("hidden") ?? false));
   backdrop?.addEventListener("click", () => setMenuOpen(false));
-
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setMenuOpen(false);
   });

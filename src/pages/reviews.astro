@@ -1,11 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHeading from "../components/ui/SectionHeading.astro";
-import ReviewBadge from "../components/ui/ReviewBadge.astro";
-import TestimonialCard from "../components/ui/TestimonialCard.astro";
+import PageHeader from "../components/ui/PageHeader.astro";
+import ReviewCard from "../components/ui/ReviewCard.astro";
 import OwnerSlot from "../components/ui/OwnerSlot.astro";
 import FaqAccordion from "../components/sections/FaqAccordion.astro";
-import Button from "../components/ui/Button.astro";
 import { getBusiness, getReviews } from "../lib/content";
 
 const business = await getBusiness();
@@ -17,29 +15,28 @@ const reviews = await getReviews();
   description={`What customers say about Sun Industries (${business.googleRating.toFixed(1)} stars on Google), and answers to the questions we are asked most about uPVC windows and doors.`}
   breadcrumb="Reviews & Questions"
 >
-  <section class="px-page pt-8 pb-16 lg:pt-10">
-    <SectionHeading pill="Reviews" as="h1" title="What our customers say" titleClass="max-w-3xl" />
-    <ReviewBadge rating={business.googleRating} reviewCount={business.googleReviewCount} class="mt-6 text-lg" />
+  <PageHeader
+    title="What our customers say"
+    lead={`${business.googleRating.toFixed(1)} out of 5 on Google, from ${business.googleReviewCount} reviews. Below are reviews in our customers' own words, then the questions we are asked most.`}
+  >
+    <p class="mt-6 text-sm"><OwnerSlot label="Google reviews link" variant="inline" /></p>
+  </PageHeader>
 
+  <section class="px-page py-16 lg:py-24">
     {
       reviews.length > 0 ? (
-        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {reviews.map((r) => (
             <li>
-              <TestimonialCard quote={r.quote} name={r.name} location={r.town} />
+              <ReviewCard quote={r.quote} name={r.name} town={r.town} demo={r.demo} />
             </li>
           ))}
         </ul>
       ) : (
-        <OwnerSlot label="5 customer reviews" class="mt-10 min-h-56" />
+        <OwnerSlot label="5 customer reviews" />
       )
     }
   </section>
 
-  <FaqAccordion title="Questions customers ask" withSchema class="bg-haze/30 py-16 lg:py-20" />
-
-  <section class="px-page py-16">
-    <h2 class="text-2xl font-bold text-ink sm:text-3xl">Have a question we have not answered?</h2>
-    <Button href="/contact#enquiry" class="mt-6">Send an enquiry</Button>
-  </section>
+  <FaqAccordion id="faq" title="Questions customers ask" withSchema class="border-t border-haze bg-surface" />
 </BaseLayout>

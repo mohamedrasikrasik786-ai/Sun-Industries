@@ -1,0 +1,31 @@
+---
+/**
+ * Home FAQ: the questions people ask before booking, answer first. The full
+ * list (with FAQPage schema) lives on /reviews.
+ */
+import SectionHeading from "../ui/SectionHeading.astro";
+import FaqAccordion from "./FaqAccordion.astro";
+import { getBusiness, getOffices, joinCities } from "../../lib/content";
+import { telHref } from "../../lib/phone";
+
+const { phone } = await getBusiness();
+const offices = await getOffices();
+---
+
+<section class="px-page py-20 lg:py-28">
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+    <div class="lg:col-span-4">
+      <SectionHeading title="Questions people ask before booking" />
+      <p class="mt-5 max-w-[34ch] text-lg text-muted">
+        Offices in {joinCities(offices.map((o) => o.city))}. Ask us anything on the phone or WhatsApp.
+      </p>
+      <a href={telHref(phone)} class="mt-6 inline-block text-[1.5rem] font-extrabold tabular text-ink hover:text-film">{phone}</a>
+      <p class="mt-4">
+        <a href="/reviews#faq" class="font-bold text-film underline decoration-film/30 hover:decoration-film">See all questions</a>
+      </p>
+    </div>
+    <div class="lg:col-span-8">
+      <FaqAccordion bare openFirst ids={["price", "inside-frame", "warranty", "time", "fitting", "area"]} />
+    </div>
+  </div>
+</section>

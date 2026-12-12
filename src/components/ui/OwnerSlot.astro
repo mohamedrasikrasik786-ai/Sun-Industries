@@ -21,7 +21,7 @@ const { label, class: className = "", align = "center", variant = "box" } = Astr
   ) : variant === "overlay" ? (
     <span
       class:list={[
-        "inline-block border-b border-dashed border-surface/70 text-sm text-surface",
+        "inline-block border-b border-dashed border-white/60 text-sm text-white/85",
         className,
       ]}
     >
@@ -30,7 +30,7 @@ const { label, class: className = "", align = "center", variant = "box" } = Astr
   ) : (
     <div
       class:list={[
-        "flex min-h-24 justify-center rounded-md border-2 border-dashed border-muted/40 bg-haze/50 px-4 py-6 text-center text-sm text-muted",
+        "flex min-h-20 justify-center rounded-surface border border-dashed border-rule bg-page px-4 py-5 text-center text-sm text-muted",
         align === "top" ? "items-start pt-6" : "items-center",
         className,
       ]}
