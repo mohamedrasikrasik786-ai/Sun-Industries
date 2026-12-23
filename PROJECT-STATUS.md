@@ -2,6 +2,10 @@
 
 Last updated: 2026-12-23 (redesign "The open workshop", branch `plan1-structure`)
 
+## Review link and WhatsApp button fix (2026-12-23)
+
+Live for the client to check: https://sun-industries-upvc.vercel.app (noindex, uploaded by hand). The enquiry button looked dead when name and phone were empty, because the error was off screen. Without a Web3Forms key both are now optional and the button always opens WhatsApp (same tab if new tabs are blocked). With a key they are required and the error also shows beside the button.
+
 ## Independent review fixes (2026-12-23)
 
 A fresh reviewer ranked 12 weaknesses. Fixed: calculator and price FAQ say to ask what ₹330 covers; form button says WhatsApp when there is no Web3Forms key, and shows "Not sent yet"; profile brand has its own FAQ (fills in from `profileBrand`); "since 2006" claims cut back to "started in 2006"; Nalloor carries its note everywhere; Salem and Hosur share one line; finished work comes straight after the hero; calculator marks unfinished or impossible sizes; phone field takes landlines and any format; the phone bar hides over forms; Reviews page ends with the visit block; Products photos have captions. Kept on purpose: Nalloor on Home and footer (Rasik asked for all addresses).
