@@ -3,7 +3,7 @@
     "id": "price",
     "order": 1,
     "question": "How much do uPVC windows cost?",
-    "answer": "Our uPVC rate is {rate}. Book a free site measurement and we will work out the price for your openings."
+    "answer": "Our uPVC rate is {rate}. A window 4 ft wide and 4 ft high is 16 sq ft, so about {examplePrice}. Ask us what the rate covers: glass, fitting and tax. Book a free site measurement and we will give you the final price for your openings."
   },
   {
     "id": "types",
@@ -30,38 +30,44 @@
     "answer": "{frameWarranty} on the frame and {hardwareWarranty} on the hardware."
   },
   {
-    "id": "inside-frame",
+    "id": "brand",
     "order": 6,
+    "question": "Which uPVC profile brand do you use?",
+    "answer": "{profileBrand}"
+  },
+  {
+    "id": "inside-frame",
+    "order": 7,
     "question": "What's actually inside the frame?",
-    "answer": "{reinforcement} steel reinforcement, sealed with {gasket} gaskets. Ask us for the full spec if you'd like more detail."
+    "answer": "{reinforcement} steel reinforcement, sealed with {gasket} gaskets. The full spec is on our products page."
   },
   {
     "id": "glass",
-    "order": 7,
+    "order": 8,
     "question": "What glass can I choose?",
     "answer": "{glassOptions} glass."
   },
   {
     "id": "measurement",
-    "order": 8,
+    "order": 9,
     "question": "Is the site measurement free?",
     "answer": "Yes. We come to your home or site and measure every opening."
   },
   {
     "id": "mesh",
-    "order": 9,
+    "order": 10,
     "question": "Do you make mosquito mesh?",
-    "answer": "Yes. Mosquito mesh is one of our three product groups, alongside uPVC windows and uPVC doors."
+    "answer": "Yes, made to measure. We can measure for it on the same visit as your windows and doors."
   },
   {
     "id": "area",
-    "order": 10,
+    "order": 11,
     "question": "Do you cover my area?",
-    "answer": "We have offices in {offices}. Ask us if you're nearby, we may still be able to help."
+    "answer": "We have offices in {offices}. Tell us your town on WhatsApp or by phone and we will say if we can come."
   },
   {
     "id": "since",
-    "order": 11,
+    "order": 12,
     "question": "How long have you been in business?",
     "answer": "Since {foundedYear}. Sun Industries was founded by {founder}."
   }

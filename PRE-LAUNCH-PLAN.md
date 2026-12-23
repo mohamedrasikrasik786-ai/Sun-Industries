@@ -129,10 +129,28 @@ Done in minutes once the answers arrive, because every slot is already wired to 
 
 ## Waiting on the client (answers due Monday)
 
+**2026-12-22, to confirm with the client (now on the site):**
+
+- Customers may come to the Nagercoil workshop and order there (Home, About, Our work say "Come and see us").
+- The 5 photos taken from her own Google listing may be used, including the worker seen from behind. The workshop photos show the Nagercoil workshop.
+- Hours from the listing: Monday to Saturday, 8:30 AM to 6 PM.
+- The frames in the workshop photos (Sep 2022) have "VENUS" printed on the film. Is Venus the profile brand? Not published; put it in `specs/upvc.json` `profileBrand` once confirmed.
+- **Is ₹330 the rate to quote from, for windows and doors alike, and does it include glass and fitting?** More urgent now: the price calculator on Products uses it. It says "rough price" and "we give you the final price after measuring".
+- **At launch:** switch on the https redirect in `public/.htaccess` once the SSL certificate works.
+- **Logo original.** She sent a JPG; we traced it. Ask for the original file (AI, CDR, PDF or SVG) if she has it, and show her the white-letter version used in the footer.
+- **Nalloor address** (her second Maps link, 4.29/5 Gnanam Nager) is on the site since 2026-12-22 as a second address near Nagercoil: Home, Contact, footer, Google schema. Its Google photo shows pipe clamps, so the site sends window customers to the Kottakarai workshop. Ask her: is it still in use, and can customers visit it?
+- **Mosquito mesh is not in her list of work** (WhatsApp) but is on the site. In the Google Form as question 1.
+- Her list also has pipe clamp powder coating, interior, hardware, glass UV printing and laser cutting. Left off on purpose: Rasik decided uPVC only.
+- Salem and Hosur are on the home page map and list, but only as "Call for the address". Their addresses are still missing.
+- "VENUS" is also clearly printed on the fitted frosted-glass door (Our Work page).
+- Still wanted: a photo of the shop front, Mr. Iyappan or the team, and fitted mosquito mesh.
+
+**2026-12-16:** the open items below are cut down to one final Google Form in `CLIENT-FORM.md` (13 questions). Items we can decide ourselves are decided there and not asked.
+
 | # | What we need | Where it goes |
 |---|---|---|
-| 1 | Full address, Google Maps link, phone and opening hours for each office (Nagercoil, Salem, Hosur) | `src/content/offices.json`, schema, contact page |
-| 2 | Business email, and the email that should receive website enquiries | `business.json`, Web3Forms key |
+| 1 | Full address, Google Maps link, phone and opening hours for each office (Nagercoil, Salem, Hosur) | `src/content/offices.json`, schema, contact page. **Partly in (2026-12-16):** Nagercoil address and map link are on the site (Kottakarai, Ramanathichenputhur, 629402, from the "SUN INDUSTRIES UPVC DOORS & WINDOWS" listing). Still needed: Salem and Hosur address and map link, working days and hours for all three. A second listing the client sent ("Sun Industries", 4.29/5 Gnanam Nager, Kumarapuram Thoppur, Nalloor, 629402) was left off at first because it is not the uPVC office; since 2026-12-22 it is listed as a second address near Nagercoil |
+| 2 | Business email, and the email that should receive website enquiries | **Done (2026-12-16):** iyappansun@gmail.com is on the contact page, schema and llms.txt. The Web3Forms key still has to be created with that address (a free sign-up by Rasik or the client) |
 | 3 | Domain name and hosting login (and whether the domain is new) | `src/lib/site.ts`, deploy |
 | 4 | Google Business Profile link for each office (if they have one) | Schema `sameAs`, review links |
 | 5 | About 8 more window/door photos (we have 12 of 20) and at least 1 of mosquito mesh | Gallery, mesh tile, products page |
@@ -141,8 +159,10 @@ Done in minutes once the answers arrive, because every slot is already wired to 
 | 8 | uPVC profile brand | Spec table, schema |
 | 9 | Is ₹330 per sq ft a starting rate or a flat rate, and what does it include (glass, fitting, GST)? | Products page, FAQ, schema |
 | 10 | Warranty terms (what the 20 years covers) | Products page warranty note |
-| 11 | Are photos `door-lotus-frosted-glass`, `casement-windows-floral-glass` and `double-door-floral-glass` their own work? They show decorative printed glass | Gallery |
+| 11 | ~~Printed-glass photos~~ | **Closed 2026-12-22:** removed, the frames are wood, not uPVC |
 | 12 | Founder name spelling as it should appear (now "Mr. A. Iyappan") | About page, schema |
+| 13 | Do you still make mosquito mesh? It was not in your list of work (2026-12-16) | Products page, home, schema; remove the mesh group if not |
+| 14 | Which office or person is each number: 094439 09071, 073051 15270, 088709 17456? Which ones are on WhatsApp? | `offices.json` phone per office. For now all three are listed on the contact page and footer; Call and WhatsApp buttons use 094439 09071 |
 
 ## Your calls (Rasik)
 

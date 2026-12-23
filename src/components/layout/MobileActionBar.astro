@@ -12,7 +12,7 @@ const { phone } = await getBusiness();
 ---
 
 <nav
-  class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-haze bg-surface/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur transition-transform duration-300 ease-out data-[hidden=true]:translate-y-full motion-reduce:transition-none lg:hidden"
+  class="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-haze bg-surface/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur transition-[transform,visibility] duration-300 ease-out data-[hidden=true]:invisible data-[hidden=true]:translate-y-full motion-reduce:transition-none lg:hidden"
   aria-label="Quick contact"
   data-action-bar
 >
@@ -38,7 +38,7 @@ const { phone } = await getBusiness();
   </a>
   <a
     href="/contact#enquiry"
-    class="flex min-h-12 flex-1 items-center justify-center rounded-control bg-sun px-3 text-center text-sm font-semibold text-ink"
+    class="flex min-h-12 flex-1 items-center justify-center rounded-control bg-brand px-3 text-center text-sm font-semibold text-white"
   >
     Book a free site measurement
   </a>
@@ -48,10 +48,25 @@ const { phone } = await getBusiness();
   const bar = document.querySelector<HTMLElement>("[data-action-bar]");
   const heroActions = document.querySelector("[data-hero-actions]");
 
-  if (bar && heroActions && "IntersectionObserver" in window) {
-    bar.dataset.hidden = "true";
-    new IntersectionObserver(([entry]) => {
-      bar.dataset.hidden = String(entry.isIntersecting || entry.boundingClientRect.top > 0);
-    }).observe(heroActions);
+  // Forms and the calculator have their own buttons: the bar would only cover them.
+  const forms = document.querySelectorAll("form[data-enquiry], [data-estimate]");
+
+  if (bar && "IntersectionObserver" in window) {
+    const covering = new Set<Element>();
+    let beforeHero = Boolean(heroActions);
+    const update = () => (bar.dataset.hidden = String(beforeHero || covering.size > 0));
+    update();
+
+    if (heroActions)
+      new IntersectionObserver(([entry]) => {
+        beforeHero = entry.isIntersecting || entry.boundingClientRect.top > 0;
+        update();
+      }).observe(heroActions);
+
+    const watch = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) covering[isIntersecting ? "add" : "delete"](target);
+      update();
+    });
+    forms.forEach((form) => watch.observe(form));
   }
 </script>

@@ -1,0 +1,47 @@
+---
+/**
+ * Small elevation of one product type, seen from the front the way a maker
+ * draws it on a quotation: arrows show a sliding panel, dashed lines meet at
+ * the hinge side of an opening one. Decorative: always next to its name.
+ */
+interface Props {
+  /** A type from products.json, or a product id ("windows", "doors", "mesh"). */
+  type: string;
+  class?: string;
+}
+
+const { type, class: className = "" } = Astro.props as Props;
+
+const glass = "var(--color-brand-tint)";
+type Shape = { panes: number[][]; lines?: string; dashed?: string; knobs?: number[][] };
+
+// panes: x, y, width, height on a 64 x 64 sheet, back to front.
+const drawings: Record<string, Shape> = {
+  "Sliding window (2 track)": { panes: [[6, 14, 52, 36], [9, 17, 25, 30], [30, 17, 25, 30]], lines: "M37 32h11m-4-4 4 4-4 4" },
+  "Sliding window (3 track)": { panes: [[4, 14, 56, 36], [7, 17, 18, 30], [23, 17, 18, 30], [39, 17, 18, 30]], lines: "M43 32h10m-3-3 3 3-3 3M21 32H11m3-3-3 3 3 3" },
+  "Casement window": { panes: [[8, 12, 48, 40], [11, 15, 21, 34], [32, 15, 21, 34]], dashed: "M29 18 14 32l15 14M35 18l15 14-15 14" },
+  "Fixed window": { panes: [[10, 12, 44, 40], [14, 16, 36, 32]], lines: "M21 30l8-8M21 38l16-16" },
+  Ventilator: { panes: [[12, 18, 40, 28], [15, 21, 34, 22]], lines: "M15 26.5h34M15 32h34M15 37.5h34" },
+  "Sliding door": { panes: [[8, 5, 48, 54], [11, 8, 23, 48], [30, 8, 23, 48]], lines: "M36 32h11m-4-4 4 4-4 4" },
+  "French door": { panes: [[10, 5, 44, 54], [13, 8, 19, 48], [32, 8, 19, 48]], dashed: "M28 11 15 32l13 21M36 11l13 21-13 21", knobs: [[30, 33], [34, 33]] },
+  "Casement door": { panes: [[17, 5, 30, 54], [20, 8, 24, 48]], dashed: "M40 11 22 32l18 21", knobs: [[41.5, 33]] },
+  "Mosquito mesh": { panes: [[10, 10, 44, 44], [14, 14, 36, 36]], lines: "M20 14v36M26 14v36M32 14v36M38 14v36M44 14v36M14 20h36M14 26h36M14 32h36M14 38h36M14 44h36" },
+};
+const aliases: Record<string, string> = { windows: "Casement window", doors: "Casement door", mesh: "Mosquito mesh" };
+
+const name = aliases[type] ?? type;
+const shape = drawings[name];
+if (!shape) throw new Error(`No drawing for product type "${type}" in TypeDrawing.astro`);
+const mesh = name === "Mosquito mesh";
+---
+
+<svg viewBox="0 0 64 64" class:list={["shrink-0", className]} fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  {
+    shape.panes.map(([x, y, w, h], i) => (
+      <rect x={x} y={y} width={w} height={h} rx="1" stroke-width="1.75" fill={i === 0 ? "#fff" : glass} />
+    ))
+  }
+  {shape.dashed && <path d={shape.dashed} stroke-width="1" stroke-dasharray="2.5 2.5" />}
+  {shape.lines && <path d={shape.lines} stroke-width={mesh ? 0.75 : 1.5} />}
+  {shape.knobs?.map(([x, y]) => <path d={`M${x} ${y - 2}v5`} stroke-width="2" />)}
+</svg>

@@ -5,10 +5,21 @@
     "district": "Kanyakumari District",
     "order": 1,
     "role": null,
-    "address": null,
-    "mapUrl": null,
+    "address": "Kottakarai",
+    "locality": "Ramanathichenputhur",
+    "postalCode": "629402",
+    "mapUrl": "https://maps.app.goo.gl/RQyHPvCXhgF8ey3T9",
     "phone": null,
-    "hours": null
+    "hours": "Monday to Saturday, 8:30 AM to 6 PM",
+    "openingHours": "Mo-Sa 08:30-18:00",
+    "second": {
+      "locality": "Nalloor",
+      "address": "4.29/5, Gnanam Nager, Kumarapuram Thoppur",
+      "postalCode": "629402",
+      "mapUrl": "https://maps.app.goo.gl/Cd7ngutr49Vs9k8C8",
+      "hours": "Monday to Saturday, 9 AM to 6 PM",
+      "openingHours": "Mo-Sa 09:00-18:00"
+    }
   },
   {
     "id": "salem",
@@ -17,9 +28,13 @@
     "order": 2,
     "role": null,
     "address": null,
+    "locality": null,
+    "postalCode": null,
     "mapUrl": null,
     "phone": null,
-    "hours": null
+    "hours": null,
+    "openingHours": null,
+    "second": null
   },
   {
     "id": "hosur",
@@ -28,8 +43,12 @@
     "order": 3,
     "role": null,
     "address": null,
+    "locality": null,
+    "postalCode": null,
     "mapUrl": null,
     "phone": null,
-    "hours": null
+    "hours": null,
+    "openingHours": null,
+    "second": null
   }
 ]

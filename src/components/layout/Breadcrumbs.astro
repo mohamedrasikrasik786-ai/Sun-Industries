@@ -9,7 +9,7 @@ interface Props {
 const { crumbs } = Astro.props as Props;
 ---
 
-<nav aria-label="Breadcrumb" class="px-page pt-7">
+<nav aria-label="Breadcrumb" class="px-page pt-5">
   <ol class="flex flex-wrap items-center gap-1 text-sm text-muted">
     {
       crumbs.map((c, i) => {
@@ -20,7 +20,7 @@ const { crumbs } = Astro.props as Props;
               <span aria-current="page" class="font-semibold text-ink">{c.name}</span>
             ) : (
               <>
-                <a href={c.path} class="hover:text-film hover:underline">{c.name}</a>
+                <a href={c.path} class="inline-block py-2 hover:text-brand-deep hover:underline">{c.name}</a>
                 <ChevronRight class="size-3.5" aria-hidden="true" />
               </>
             )}

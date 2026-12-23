@@ -1,42 +1,43 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
+import Button from "../components/ui/Button.astro";
 import ReviewCard from "../components/ui/ReviewCard.astro";
-import OwnerSlot from "../components/ui/OwnerSlot.astro";
+import VisitBlock from "../components/sections/VisitBlock.astro";
 import FaqAccordion from "../components/sections/FaqAccordion.astro";
-import { getBusiness, getReviews } from "../lib/content";
+import { getBusiness, getOffices, getReviews } from "../lib/content";
 
 const business = await getBusiness();
+const [main] = await getOffices();
 const reviews = await getReviews();
+const rating = business.googleRating.toFixed(1);
 ---
 
 <BaseLayout
   title="Customer Reviews & uPVC Questions Answered"
-  description={`What customers say about Sun Industries (${business.googleRating.toFixed(1)} stars on Google), and answers to the questions we are asked most about uPVC windows and doors.`}
+  description={`Sun Industries is rated ${rating} out of 5 on Google. Read the reviews, and answers to the questions we are asked most about uPVC windows and doors.`}
   breadcrumb="Reviews & Questions"
 >
   <PageHeader
-    title="What our customers say"
-    lead={`${business.googleRating.toFixed(1)} out of 5 on Google, from ${business.googleReviewCount} reviews. Below are reviews in our customers' own words, then the questions we are asked most.`}
+    title={`Rated ${rating} out of 5 on Google`}
+    lead="Read what our customers wrote, on Google itself."
   >
-    <p class="mt-6 text-sm"><OwnerSlot label="Google reviews link" variant="inline" /></p>
+    {main.mapUrl && (
+      <>
+        <Button href={main.mapUrl} external class="mt-7 w-full min-[420px]:w-fit">Read our {business.googleReviewCount} reviews on Google</Button>
+        <p class="mt-4 text-muted">Have we worked for you? <a href={main.mapUrl} target="_blank" rel="noopener noreferrer" class="link">Add your review</a></p>
+      </>
+    )}
   </PageHeader>
 
-  <section class="px-page py-16 lg:py-24">
-    {
-      reviews.length > 0 ? (
-        <ul class="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-          {reviews.map((r) => (
-            <li>
-              <ReviewCard quote={r.quote} name={r.name} town={r.town} demo={r.demo} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <OwnerSlot label="5 customer reviews" />
-      )
-    }
-  </section>
+  {
+    reviews.length > 0 && (
+      <ul class="grid gap-x-10 gap-y-12 px-page pb-section md:grid-cols-2 lg:grid-cols-3">
+        {reviews.map((r) => <li><ReviewCard quote={r.quote} name={r.name} town={r.town} /></li>)}
+      </ul>
+    )
+  }
 
-  <FaqAccordion id="faq" title="Questions customers ask" withSchema class="border-t border-haze bg-surface" />
+  <FaqAccordion id="faq" title="Questions people ask before ordering" withSchema class="bg-mist" />
+  <VisitBlock />
 </BaseLayout>

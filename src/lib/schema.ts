@@ -3,12 +3,10 @@
  * also visible on the page, as Google requires. Fields the client has not
  * sent yet (street address, hours, email, map links) are left out, not guessed.
  */
-import { getBusiness, getOffices, getProducts, getUpvcSpec, joinCities } from "./content";
+import { REGION, getBusiness, getOffices, getProducts, getUpvcSpec, joinCities } from "./content";
 import { internationalDigits } from "./phone";
 import { absoluteUrl, type Crumb } from "./seo";
 
-/** All three offices are in Tamil Nadu (geography, not a business claim). */
-const REGION = "Tamil Nadu";
 const COUNTRY = "IN";
 
 type Office = Awaited<ReturnType<typeof getOffices>>[number];
@@ -22,11 +20,12 @@ function compact<T extends Record<string, unknown>>(obj: T): Partial<T> {
   ) as Partial<T>;
 }
 
-function officeAddress(office: Office) {
+function officeAddress(office: Pick<Office, "address" | "locality" | "postalCode"> & { city?: string }) {
   return compact({
     "@type": "PostalAddress",
     streetAddress: office.address,
-    addressLocality: office.city,
+    addressLocality: office.locality ?? office.city,
+    postalCode: office.postalCode,
     addressRegion: REGION,
     addressCountry: COUNTRY,
   });
@@ -60,22 +59,25 @@ export async function siteSchema(site: URL, imageUrl: string) {
         telephone: e164(business.phone),
         email: business.email,
         image: imageUrl,
-        logo: absoluteUrl("/apple-touch-icon.png", site),
+        logo: absoluteUrl("/logo.png", site),
         foundingDate: String(business.foundedYear),
         founder: { "@type": "Person", name: business.founder },
         address: main ? officeAddress(main) : null,
         hasMap: main?.mapUrl,
-        openingHours: business.workingHours,
+        openingHours: main?.openingHours,
         priceRange: `₹${upvc.ratePerSqFt} per sq ft`,
         areaServed: offices.map((o) => ({ "@type": "City", name: o.city })),
-        department: branches.map((o) =>
+        department: [
+          ...offices.flatMap((o) => (o.second ? [{ ...o.second, city: o.second.locality, phone: o.phone }] : [])),
+          ...branches,
+        ].map((o) =>
           compact({
             "@type": "HomeAndConstructionBusiness",
             name: `${business.name}, ${o.city}`,
             telephone: e164(o.phone ?? business.phone),
             address: officeAddress(o),
             hasMap: o.mapUrl,
-            openingHours: o.hours,
+            openingHours: o.openingHours,
           }),
         ),
         hasOfferCatalog: {

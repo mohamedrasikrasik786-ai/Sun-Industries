@@ -1,63 +1,47 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeHero from "../components/sections/HomeHero.astro";
-import ProductGrid from "../components/sections/ProductGrid.astro";
-import FrameSpec from "../components/sections/FrameSpec.astro";
-import ProcessSteps from "../components/sections/ProcessSteps.astro";
+import WhoWeAre from "../components/sections/WhoWeAre.astro";
+import Range from "../components/sections/Range.astro";
+import VisitBlock from "../components/sections/VisitBlock.astro";
 import GalleryGrid from "../components/sections/GalleryGrid.astro";
-import AboutSection from "../components/sections/AboutSection.astro";
-import HomeReviews from "../components/sections/HomeReviews.astro";
-import HomeFaq from "../components/sections/HomeFaq.astro";
-import SectionHeading from "../components/ui/SectionHeading.astro";
+import FrameSpec from "../components/sections/FrameSpec.astro";
+import HowToOrder from "../components/sections/HowToOrder.astro";
 import { getBusiness, getOffices, getUpvcSpec, joinCities } from "../lib/content";
-import { getGalleryPhoto } from "../lib/gallery";
 
 const business = await getBusiness();
 const offices = await getOffices();
 const upvc = await getUpvcSpec();
 const cities = joinCities(offices.map((o) => o.city)).replace(" and ", " & ");
 
-const aboutPhoto = getGalleryPhoto("double-door-floral-glass.jpg");
-
-// Each photo shows once on the home page: the hero, product range and About
-// section use others.
+// Each photo shows once on the home page: the other sections use the rest.
 const workPhotos = [
-  "upvc-door-stained-glass-wood-panel.jpg",
-  "door-lotus-frosted-glass.jpg",
+  "upvc-casement-window-blue-wall.jpg",
+  "upvc-french-doors-white.jpg",
+  "upvc-window-top-ventilator.jpg",
   "upvc-door-and-louvre-window.jpg",
-  "upvc-door-frosted-glass.jpg",
 ];
 ---
 
 <BaseLayout
   title={`uPVC Windows & Doors in ${cities}`}
-  description={`uPVC windows, doors and mosquito mesh since ${business.foundedYear}. ₹${upvc.ratePerSqFt}/sq ft, ${upvc.reinforcementThicknessMm}mm steel in every frame, ${upvc.frameWarrantyYears}-year frame warranty. Offices in ${cities}.`}
+  description={`uPVC windows, doors and mosquito mesh made in our own workshop in Nagercoil. Started in ${business.foundedYear}. ₹${upvc.ratePerSqFt}/sq ft, ${upvc.frameWarrantyYears}-year frame warranty. Offices in ${cities}.`}
 >
   <HomeHero />
+  <Range />
+  <WhoWeAre />
+  <VisitBlock others={false} />
 
-  <ProductGrid />
-
-  <FrameSpec />
-
-  <section class="px-page py-20 lg:py-28">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <SectionHeading title="Doors and windows we have made and fitted" />
-      <a href="/our-work" class="font-bold text-film underline decoration-film/30 hover:decoration-film">See all our work</a>
+  <section class="px-page pt-section">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <h2 class="text-[1.875rem] sm:text-[2.375rem]">Windows and doors we have made</h2>
+      <a href="/our-work" class="link inline-block py-2">See all our work</a>
     </div>
-    <div class="mt-12">
+    <div class="mt-8 lg:mt-10">
       <GalleryGrid columns={4} filenames={workPhotos} />
     </div>
   </section>
 
-  <ProcessSteps />
-
-  <AboutSection
-    imageSrc={aboutPhoto.image}
-    imageAlt={aboutPhoto.alt}
-    body={`We have made uPVC windows and doors in our Nagercoil workshop since ${business.foundedYear}. Customers tell us they choose us for two things: the rate and the quality.`}
-  />
-
-  <HomeReviews />
-
-  <HomeFaq />
+  <FrameSpec />
+  <HowToOrder />
 </BaseLayout>

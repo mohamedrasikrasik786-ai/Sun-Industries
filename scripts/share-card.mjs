@@ -1,0 +1,34 @@
+/**
+ * Makes public/share.jpg, the picture shown when a link to the site is sent on
+ * WhatsApp or Facebook. Run `node scripts/share-card.mjs` after changing the
+ * logo, the photo or the words. Needs Chrome or Edge.
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import sharp from "sharp";
+
+const chrome = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome"].find(fs.existsSync);
+if (!chrome) throw new Error("Chrome or Edge not found");
+
+const { foundedYear } = JSON.parse(fs.readFileSync("src/content/business/business.json", "utf8"))[0];
+const cities = JSON.parse(fs.readFileSync("src/content/offices.json", "utf8")).map((o) => o.city);
+const data = (file, type) => `data:${type};base64,${fs.readFileSync(file, "base64")}`;
+
+const html = `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:S;src:url(${data("public/fonts/sofia-sans-latin.woff2", "font/woff2")});font-weight:100 1000}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:flex;font-family:S;color:#0d1730;background:#fff}
+main{width:640px;padding:56px 48px 56px 64px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700;letter-spacing:-.02em}.logo img{height:92px}
+h1{margin-top:auto;font-size:68px;line-height:1.04;letter-spacing:-.025em}p{margin-top:22px;font-size:32px;line-height:1.3;color:#4a5469}
+.photo{flex:1;background:url(${data("src/assets/gallery/upvc-windows-white-house.jpg", "image/jpeg")}) 50% 62%/cover}
+</style><main><div class="logo"><img src="${data("src/assets/Logos/logo.svg", "image/svg+xml")}">Sun Industries</div>
+<h1>uPVC windows, doors and mosquito mesh</h1><p>Made to measure. Started in ${foundedYear}.<br>${cities.slice(0, -1).join(", ")} and ${cities.at(-1)}</p></main><div class="photo"></div>`;
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "share-"));
+fs.writeFileSync(path.join(tmp, "card.html"), html);
+execFileSync(chrome, ["--headless=new", "--hide-scrollbars", "--window-size=1200,800", `--user-data-dir=${path.join(tmp, "profile")}`, `--screenshot=${path.join(tmp, "card.png")}`, `file:///${path.join(tmp, "card.html").replaceAll("\\", "/")}`], { stdio: "ignore" });
+await sharp(path.join(tmp, "card.png")).extract({ left: 0, top: 0, width: 1200, height: 630 }).jpeg({ quality: 84, mozjpeg: true }).toFile("public/share.jpg");
+fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+console.log("public/share.jpg", Math.round(fs.statSync("public/share.jpg").size / 1024), "KB");

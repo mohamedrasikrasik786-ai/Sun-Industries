@@ -1,83 +1,63 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
-import SectionHeading from "../components/ui/SectionHeading.astro";
-import OwnerSlot from "../components/ui/OwnerSlot.astro";
-import OfficeCard from "../components/ui/OfficeCard.astro";
-import { getBusiness, getOffices, getUpvcSpec, getWhyChooseUs, joinCities, pluralWeeks } from "../lib/content";
-import mainDoor from "../assets/gallery/double-door-floral-glass.jpg";
+import Photo from "../components/ui/Photo.astro";
+import RevealImage from "../components/ui/RevealImage.astro";
+import VisitBlock from "../components/sections/VisitBlock.astro";
+import { getBusiness, getOffices, getUpvcSpec, joinCities, pluralWeeks } from "../lib/content";
+import { getGalleryPhoto } from "../lib/gallery";
 
 const business = await getBusiness();
 const offices = await getOffices();
 const upvc = await getUpvcSpec();
-const why = await getWhyChooseUs();
 const cities = joinCities(offices.map((o) => o.city));
-
-const facts = [
-  { label: "Founded", value: `${business.foundedYear}, by ${business.founder}` },
-  { label: "Years making uPVC", value: `${business.yearsServing}` },
-  { label: "Offices", value: cities },
-];
-
-const how = [
-  {
-    title: `${upvc.reinforcementThicknessMm}mm steel inside every uPVC frame`,
-    body: `Sealed with ${upvc.gasketMaterial} gaskets, and covered by a ${upvc.frameWarrantyYears}-year frame warranty.`,
-  },
-  {
-    title: `About ${pluralWeeks(upvc.turnaroundWeeks)} from order to fitting`,
-    body: "Measured at your home, made in our workshop and fitted by our own team.",
-  },
-  {
-    title: "The spec, before the price",
-    body: `Customers most often ask us "${why.topPhoneQuestion.toLowerCase()}", so the spec is published up front.`,
-  },
-];
+const workshop = getGalleryPhoto("workshop-frame-welding.jpg");
+const fitted = getGalleryPhoto("upvc-window-top-ventilator.jpg");
 ---
 
 <BaseLayout
-  title={`About Us, uPVC Windows & Doors Since ${business.foundedYear}`}
-  description={`Sun Industries has made uPVC windows and doors since ${business.foundedYear}, founded by ${business.founder}, with offices in ${cities}.`}
+  title={`About Us: uPVC Window & Door Maker, Started ${business.foundedYear}`}
+  description={`Sun Industries makes and fits uPVC windows and doors. ${business.founder} started the company in ${business.foundedYear}. Workshop in Nagercoil, offices in ${cities}.`}
   breadcrumb="About Us"
 >
-  <PageHeader
-    title={`Making uPVC windows and doors since ${business.foundedYear}`}
-    lead={`${business.name} was founded in ${business.foundedYear} by ${business.founder}. Today we work from ${offices.length} offices, in ${cities}, and we still tell every customer the exact spec, not just a price.`}
-    photo={{ src: mainDoor, alt: "Double door with tall floral glass panels" }}
-  >
-    <dl class="mt-10 grid gap-6 border-t border-ink pt-6 sm:grid-cols-3">
-      {
-        facts.map((f) => (
-          <div>
-            <dt class="film-print text-xs text-muted">{f.label}</dt>
-            <dd class="mt-1.5 font-bold text-ink">{f.value}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </PageHeader>
+  <PageHeader title="We make uPVC windows and doors in Nagercoil" />
+  <div data-panes>
+  <Photo
+    src={workshop.image}
+    alt={workshop.alt}
+    widths={[480, 800, 1200, 1600, 2200]}
+    sizes="100vw"
+    priority
+    class="aspect-[4/3] w-full object-cover object-[16%_50%] sm:aspect-[5/2] sm:object-[50%_47%] lg:max-h-[34rem]"
+  />
+  </div>
 
-  <section class="px-page py-20 lg:py-28">
-    <div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
-      <SectionHeading title="How we build" class="lg:col-span-4" />
-      <ol class="border-t border-ink lg:col-span-8">
-        {
-          how.map((item) => (
-            <li class="grid gap-2 border-b border-haze py-6 sm:grid-cols-2 sm:gap-8">
-              <h3 class="text-[1.375rem] leading-snug">{item.title}</h3>
-              <p class="text-muted">{item.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-    <OwnerSlot label="Workshop, team and shop front photos" class="mt-12" />
-  </section>
+  <section class="px-page py-section">
+    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <p class="text-[1.375rem] leading-snug text-ink sm:text-[1.625rem]">
+          {business.founder} started {business.name} in {business.foundedYear}. Today we make uPVC windows, uPVC doors and mosquito mesh, and we have offices in {cities}.
+        </p>
 
-  <section class="border-t border-haze bg-surface px-page py-20 lg:py-28">
-    <SectionHeading title={`Find us in ${cities}`} />
-    <div class="mt-12 grid gap-10 md:grid-cols-3">
-      {offices.map((o) => <OfficeCard {...o} fallbackPhone={business.phone} />)}
+        <h2 class="mt-12 text-[1.625rem]">We make what we sell</h2>
+        <p class="mt-3 max-w-[60ch] text-lg text-muted">
+          The profile is cut and welded into frames in our own workshop, to the sizes we measured at your home. Our team then comes back and fits them, about {pluralWeeks(upvc.turnaroundWeeks)} after you order.
+        </p>
+
+        <h2 class="mt-10 text-[1.625rem]">We tell you what is in the frame</h2>
+        <p class="mt-3 max-w-[60ch] text-lg text-muted">
+          People who call us ask about the profile brand and the quality more than anything else. Ask us for the brand and we will show you the profile. This is the rest of the frame: {upvc.reinforcementThicknessMm}mm steel inside, {upvc.gasketMaterial} gaskets around the glass, and a {upvc.frameWarrantyYears}-year warranty on the frame.
+        </p>
+        <p class="mt-3"><a href="/products#specs" class="link">See the full spec</a></p>
+
+        <h2 class="mt-10 text-[1.625rem]">Why people choose us</h2>
+        <p class="mt-3 max-w-[60ch] text-lg text-muted">
+          Ask our customers and they give two reasons: the rate and the quality. On Google they rate us {business.googleRating.toFixed(1)} out of 5, from {business.googleReviewCount} reviews.
+        </p>
+      </div>
+      <RevealImage src={fitted.image} alt={fitted.alt} class="aspect-[2/3] w-full self-start max-lg:hidden lg:col-span-5" widths={[480, 720]} sizes="510px" />
     </div>
   </section>
+
+  <VisitBlock />
 </BaseLayout>

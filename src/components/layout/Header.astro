@@ -1,70 +1,115 @@
 ---
+/**
+ * Site header. A slim bar says where we are, when we are open and how to
+ * reach us; the main row below it stays on screen. "Windows, doors & mesh"
+ * opens the full range, each type drawn the way it opens.
+ */
 import { Image } from "astro:assets";
 import { ChevronDown, Menu, Phone, X } from "@lucide/astro";
 import Button from "../ui/Button.astro";
-import logoIcon from "../../assets/Logos/logo-icon.svg";
-import { getBusiness, getProducts } from "../../lib/content";
-import { telHref } from "../../lib/phone";
+import TypeDrawing from "../ui/TypeDrawing.astro";
+import logo from "../../assets/Logos/logo.svg";
+import { getBusiness, getOffices, getProducts, getUpvcSpec, joinCities, joinList, splitGlass } from "../../lib/content";
+import { telHref, whatsappHref } from "../../lib/phone";
 
-const { phone } = await getBusiness();
+const { phone, name } = await getBusiness();
+const [main, ...others] = await getOffices();
+const upvc = await getUpvcSpec();
+const glassTypes = joinList(splitGlass(upvc.glassOptions).types).toLowerCase().replace(/ and ([^,]+)$/, " or $1");
 
-const productLinks = (await getProducts()).map((p) => ({ label: p.shortName, href: `/products#${p.id}` }));
+// "Sliding window (2 track)" under the heading "uPVC windows" only needs "Sliding, 2 track".
+const shortType = (type: string) => type.replace(/ (window|door)\b/, "").replace(/ \((.+)\)/, ", $1");
+const range = (await getProducts()).map((p) => ({ ...p, href: `/products#${p.id}` }));
 
 const navLinks = [
   { label: "Our work", href: "/our-work" },
   { label: "About", href: "/about" },
-  { label: "Reviews", href: "/reviews" },
+  { label: "Reviews & questions", href: "/reviews" },
   { label: "Contact", href: "/contact" },
 ];
 
 const ctaHref = "/contact#enquiry";
+const whatsapp = whatsappHref(phone, "Hi, I'd like a quote for uPVC windows or doors.");
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
-const isCurrent = (href: string) => (href === "/" ? current === "/" : current.startsWith(href.split("#")[0]));
-const link =
-  "relative py-2 text-[0.9375rem] font-semibold text-ink transition-colors hover:text-film aria-[current=page]:text-film aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-0.5 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-film";
+const currentPage = (href: string) => (current.startsWith(href) ? "page" : undefined);
+// The bar under a tab sits on the header's bottom edge: grey on hover, green on the current page.
+const tab =
+  "relative flex h-full items-center text-[1rem] font-semibold text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-ink after:transition-transform after:duration-200 after:ease-out hover:after:scale-x-100 aria-[current=page]:font-bold aria-[current=page]:after:scale-x-100 aria-[current=page]:after:bg-leaf motion-reduce:after:transition-none";
+const barLink = "font-bold text-white hover:underline";
 ---
+
+<div class="hidden bg-ink text-sm text-white/80 lg:block">
+  <div class="flex h-9 items-center justify-between gap-6 px-page">
+    <p>
+      Workshop in <a href="/#visit" class={barLink}>{main.city}</a>, offices in{" "}
+      <a href="/contact" class={barLink}>{joinCities(others.map((o) => o.city))}</a>
+    </p>
+    <div class="flex items-center gap-6">
+      {main.hours && <p>{main.hours}</p>}
+      <a href={telHref(phone)} class:list={[barLink, "inline-flex items-center gap-1.5 tabular"]}>
+        <Phone class="size-3.5" aria-hidden="true" />{phone}
+      </a>
+      <a href={whatsapp} target="_blank" rel="noopener noreferrer" class={barLink}>WhatsApp</a>
+    </div>
+  </div>
+</div>
 
 <header class="sticky top-0 z-40 border-b border-haze bg-surface">
   <div class="flex h-16 items-center justify-between gap-6 px-page">
-    <a href="/" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[1.1875rem] font-extrabold tracking-tight text-ink">
-      <Image src={logoIcon} alt="" loading="eager" class="h-8 w-auto" />
-      Sun Industries
+    <a href="/" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[1.3125rem] font-bold tracking-tight text-ink">
+      <Image src={logo} alt="" loading="eager" class="h-12 w-auto" />
+      {name}
     </a>
 
-    <nav class="hidden items-center gap-7 whitespace-nowrap xl:flex" aria-label="Primary">
-      <div class="group relative">
-        <a href="/products" class:list={[link, "flex items-center gap-1"]} aria-current={isCurrent("/products") ? "page" : undefined}>
+    <nav class="hidden h-full items-center gap-8 whitespace-nowrap xl:flex" aria-label="Primary">
+      <div class="group h-full" data-products>
+        <a href="/products" class:list={[tab, "gap-1"]} aria-current={currentPage("/products")}>
           Windows, doors & mesh
-          <ChevronDown class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden="true" />
+          <ChevronDown
+            class="size-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180 group-data-dismissed:rotate-0 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
         </a>
         <div
-          class="invisible absolute -left-4 top-full z-50 min-w-60 overflow-hidden rounded-surface border border-haze bg-surface py-2 opacity-0 shadow-[0_12px_32px_-12px_rgb(21_24_26/0.25)] transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+          class="invisible absolute inset-x-0 top-full whitespace-normal border-y border-haze bg-surface opacity-0 shadow-[0_24px_40px_-24px_rgb(13_23_48/0.35)] transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-hover:delay-100 group-focus-within:visible group-focus-within:opacity-100 group-data-dismissed:invisible group-data-dismissed:opacity-0 motion-reduce:transition-none"
         >
-          {
-            productLinks.map((item) => (
-              <a href={item.href} class="block px-4 py-2.5 text-[0.9375rem] font-medium text-ink hover:bg-film-tint hover:text-film">
-                {item.label}
-              </a>
-            ))
-          }
+          <div class="flex justify-between gap-6 px-page pb-7 pt-6">
+            {
+              range.map((group, i) => (
+                <div class:list={[i > 0 && "border-l border-haze pl-6"]}>
+                  <a href={group.href} class="text-lg font-bold text-ink hover:text-brand-deep hover:underline">{group.name}</a>
+                  <ul class="-ml-2 mt-3 flex">
+                    {group.types.map((type) => (
+                      <li>
+                        <a href={group.href} class="flex w-[6.75rem] flex-col items-center gap-2 rounded-control px-1 py-3 text-center text-[0.9375rem] font-medium leading-tight text-ink hover:bg-brand-tint hover:text-brand-deep">
+                          <TypeDrawing type={type} class="size-16" />
+                          {type === group.name ? "Made to measure" : shortType(type)}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </div>
+          <div class="bg-mist">
+            <div class="flex items-center justify-between gap-8 px-page py-3.5">
+              <p><span class="font-bold">₹{upvc.ratePerSqFt} per sq ft.</span> <span class="text-muted">Choose {glassTypes} glass.</span></p>
+              <p class="flex gap-7">
+                <a href="/products#glass" class="link">Glass options</a>
+                <a href="/products#specs" class="link">Inside the frame</a>
+                <a href="/products#price" class="link">Work out a rough price</a>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {
-        navLinks.map((item) => (
-          <a href={item.href} class={link} aria-current={isCurrent(item.href) ? "page" : undefined}>
-            {item.label}
-          </a>
-        ))
-      }
+      {navLinks.map((item) => <a href={item.href} class={tab} aria-current={currentPage(item.href)}>{item.label}</a>)}
     </nav>
 
-    <div class="flex items-center gap-3 xl:gap-6">
-      <a href={telHref(phone)} class="hidden items-center gap-2 text-[0.9375rem] font-bold text-ink tabular hover:text-film xl:inline-flex">
-        <Phone class="size-4" aria-hidden="true" />
-        {phone}
-      </a>
-      <span class="hidden lg:block"><Button href={ctaHref} size="sm" class="whitespace-nowrap">Book a free site measurement</Button></span>
+    <div class="flex items-center gap-3">
+      <span class="hidden lg:block"><Button href={ctaHref} size="sm" variant="ink">Book a free site measurement</Button></span>
 
       <button
         type="button"
@@ -84,18 +129,32 @@ const link =
     id="mobile-menu"
     class="absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-haze bg-surface xl:hidden"
   >
-    <nav class="flex flex-col px-page pb-6 pt-2" aria-label="Mobile">
-      <a href="/" class="border-b border-haze py-3.5 text-lg font-bold text-ink">Home</a>
-      <a href="/products" class="border-b border-haze py-3.5 text-lg font-bold text-ink">Windows, doors & mesh</a>
-      <div class="flex flex-wrap gap-x-5 border-b border-haze py-3">
-        {productLinks.map((item) => <a href={item.href} class="py-1.5 font-medium text-muted hover:text-film">{item.label}</a>)}
+    <nav class="px-page pb-8 pt-5" aria-label="Mobile">
+      <ul class="grid grid-cols-3 gap-2">
+        {
+          range.map((group) => (
+            <li>
+              <a href={group.href} class="flex h-full flex-col items-center gap-2 rounded-control bg-mist px-1 py-4 text-center font-bold leading-tight text-ink">
+                <TypeDrawing type={group.id} class="size-14" />
+                {group.shortName.replace("uPVC ", "")}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-3 flex flex-col">
+        <a href="/products" class="border-b border-haze py-3.5 text-lg font-bold text-ink">Full range, glass and spec</a>
+        {navLinks.map((item) => <a href={item.href} class="border-b border-haze py-3.5 text-lg font-bold text-ink" aria-current={currentPage(item.href)}>{item.label}</a>)}
       </div>
-      {navLinks.map((item) => <a href={item.href} class="border-b border-haze py-3.5 text-lg font-bold text-ink">{item.label}</a>)}
-      <a href={telHref(phone)} class="mt-5 inline-flex items-center gap-2 text-lg font-bold text-ink tabular">
+      <p class="mt-5 text-muted">
+        Workshop in {main.city}, offices in {joinCities(others.map((o) => o.city))}.
+        {main.hours && <><br />{main.hours}</>}
+      </p>
+      <a href={telHref(phone)} class="mt-2 inline-flex min-h-11 items-center gap-2 text-xl font-bold text-ink tabular">
         <Phone class="size-5" aria-hidden="true" />
         {phone}
       </a>
-      <Button href={ctaHref} class="mt-4">Book a free site measurement</Button>
+      <Button href={ctaHref} class="mt-3 w-full sm:w-fit">Book a free site measurement</Button>
     </nav>
   </div>
 </header>
@@ -123,5 +182,38 @@ const link =
   backdrop?.addEventListener("click", () => setMenuOpen(false));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setMenuOpen(false);
+  });
+
+  // Tabbing past the last link closes the phone menu, so focus never hides behind it.
+  menu?.addEventListener("focusout", (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && next !== toggle && !menu.contains(next)) setMenuOpen(false);
+  });
+
+  // Products menu: opens on hover or keyboard focus (CSS). Escape, or choosing
+  // a link on the same page, closes it until the pointer and focus have left.
+  const products = document.querySelector<HTMLElement>("[data-products]");
+  const dismiss = () => {
+    if (products) products.dataset.dismissed = "";
+  };
+  const allow = () => {
+    if (products) delete products.dataset.dismissed;
+  };
+  products?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) dismiss();
+  });
+  products?.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    products.querySelector("a")?.focus();
+    dismiss();
+  });
+  products?.addEventListener("pointerleave", allow);
+  products?.addEventListener("focusout", (event) => {
+    if (!products.contains(event.relatedTarget as Node | null)) allow();
+  });
+
+  // A phone menu link to a place on this same page must close the menu too.
+  menu?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) setMenuOpen(false);
   });
 </script>

@@ -7,17 +7,16 @@ const modules = import.meta.glob<{ default: ImageMetadata }>("../assets/gallery/
 
 /** Alt text per photo. A new photo without an entry fails the build, so none ships undescribed. */
 const ALT: Record<string, string> = {
-  "casement-windows-floral-glass.jpg": "Casement windows with floral glass, opened outwards",
-  "door-lotus-frosted-glass.jpg": "Door with frosted lotus-pattern glass panels",
-  "double-door-floral-glass.jpg": "Double door with tall floral glass panels",
+  "upvc-casement-window-blue-wall.jpg": "uPVC casement window fitted in a blue wall",
   "upvc-door-and-louvre-window.jpg": "uPVC door and louvred ventilator window on a blue wall",
-  "upvc-door-floral-glass-display.jpg": "White uPVC door with blue floral glass, on a display stand",
-  "upvc-door-floral-glass.jpg": "White uPVC door with floral glass panels",
+  "upvc-door-floral-glass.jpg": "Sample uPVC door with floral glass panels",
   "upvc-door-frosted-glass.jpg": "White uPVC door with frosted glass and a panelled lower half",
-  "upvc-door-stained-glass-fitted.jpg": "Fitted uPVC door with stained glass and a wood-finish frame",
-  "upvc-door-stained-glass-wood-panel.jpg": "White uPVC door with stained glass and a wood-finish lower panel",
-  "upvc-french-doors-white.jpg": "White uPVC French doors with grid glass, fitted",
+  "upvc-door-stained-glass-fitted.jpg": "uPVC door with stained glass and a wood-finish panel",
+  "upvc-french-doors-white.jpg": "White uPVC French doors with grid glass",
+  "upvc-window-top-ventilator.jpg": "Tall uPVC casement window with a fixed light above",
   "upvc-windows-white-house.jpg": "White uPVC casement and fixed windows on a house",
+  "workshop-finished-frames.jpg": "Finished uPVC frames standing in our workshop",
+  "workshop-frame-welding.jpg": "A worker at the frame machine in our workshop",
 };
 
 export interface GalleryPhoto {
@@ -42,24 +41,27 @@ export function getGalleryPhoto(filename: string): GalleryPhoto {
   return photo;
 }
 
-/**
- * Gallery order: the stained-glass door leads as the featured photo and the
- * display-stand door opens the first full row; every other photo keeps
- * file-name order around them.
- */
-const PINNED = [
-  { filename: "upvc-door-stained-glass-wood-panel.jpg", slot: 0 },
-  { filename: "upvc-door-floral-glass-display.jpg", slot: 3 },
+/** Our Work page order: fitted work first, the best photo leading, then the workshop. */
+const ORDER = [
+  "upvc-windows-white-house.jpg",
+  "upvc-door-stained-glass-fitted.jpg",
+  "upvc-casement-window-blue-wall.jpg",
+  "upvc-french-doors-white.jpg",
+  "upvc-window-top-ventilator.jpg",
+  "upvc-door-and-louvre-window.jpg",
+  "upvc-door-frosted-glass.jpg",
+  "upvc-door-floral-glass.jpg",
 ];
 
+/** Every photo of our work (not the workshop): the order above, then any new photo. */
 export function orderedGalleryPhotos(): GalleryPhoto[] {
-  const pinned = PINNED.map(({ filename, slot }) => ({
-    slot,
-    photo: galleryPhotos.find((p) => p.filename === filename),
-  }));
-  const ordered = galleryPhotos.filter((p) => !pinned.some((pin) => pin.photo === p));
-  for (const { slot, photo } of pinned) {
-    if (photo) ordered.splice(Math.min(slot, ordered.length), 0, photo);
-  }
-  return ordered;
+  const rank = (p: GalleryPhoto) => (ORDER.includes(p.filename) ? ORDER.indexOf(p.filename) : ORDER.length);
+  return galleryPhotos.filter((p) => !p.filename.startsWith("workshop-")).sort((a, b) => rank(a) - rank(b));
+}
+
+/** Our Work, split the way people look for it: windows, then doors. */
+export function galleryGroups() {
+  const photos = orderedGalleryPhotos();
+  const isWindow = (p: GalleryPhoto) => p.filename.includes("window");
+  return { windows: photos.filter(isWindow), doors: photos.filter((p) => !isWindow(p)) };
 }

@@ -1,7 +1,8 @@
 ---
 // Questions and answers come from src/content/faqs.json (single source of
 // truth for every page that shows them).
-import { getFaqs } from "../../lib/content";
+import { getBusiness, getFaqs } from "../../lib/content";
+import { telHref, whatsappHref } from "../../lib/phone";
 
 interface Props {
   title?: string;
@@ -9,10 +10,6 @@ interface Props {
   id?: string;
   /** Show only these FAQ ids, in this order. Default: all, in file order. */
   ids?: string[];
-  /** Render only the question list, without the section wrapper and heading. */
-  bare?: boolean;
-  /** Open the first answer by default. */
-  openFirst?: boolean;
   /** Adds FAQPage structured data so Google and AI tools can quote the answers. */
   withSchema?: boolean;
   class?: string;
@@ -22,12 +19,11 @@ const {
   title = "Frequently asked questions",
   id,
   ids,
-  bare = false,
-  openFirst = false,
   withSchema = false,
   class: className = "",
 } = Astro.props as Props;
 
+const { phone } = await getBusiness();
 const all = await getFaqs();
 const faqs = ids
   ? ids.map((id) => {
@@ -48,36 +44,26 @@ const schema = {
 };
 ---
 
-{
-  bare ? (
-    <div class:list={["divide-y divide-haze border-y border-ink", className]}>
+<section id={id} class:list={["scroll-mt-20 px-page py-section", className]}>
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
+    <div class="lg:col-span-4">
+      <h2 class="max-w-[14ch] text-[1.875rem] text-ink sm:text-[2.375rem]">{title}</h2>
+      <p class="mt-4 max-w-[34ch] text-muted">
+        Not answered here? Call <a href={telHref(phone)} class="whitespace-nowrap font-bold text-ink tabular hover:text-brand-deep">{phone}</a>{" "}
+        or <a href={whatsappHref(phone, "Hi, I have a question about uPVC windows or doors.")} target="_blank" rel="noopener noreferrer" class="link">ask on WhatsApp</a>.
+      </p>
+    </div>
+    <div class="divide-y divide-haze border-y border-rule lg:col-span-8">
       {faqs.map((faq, i) => (
-        <details class="group py-1" open={openFirst && i === 0}>
-          <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-bold text-ink transition-colors hover:text-film [&::-webkit-details-marker]:hidden">
+        <details class="group py-1" open={i === 0}>
+          <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-bold text-ink transition-colors hover:text-brand-deep [&::-webkit-details-marker]:hidden">
             {faq.question}
-            <svg viewBox="0 0 16 16" class="size-4 shrink-0 text-film transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2" /></svg>
+            <svg viewBox="0 0 16 16" class="size-4 shrink-0 text-brand-deep transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2" /></svg>
           </summary>
           <p class="max-w-[62ch] pb-6 text-muted">{faq.answer}</p>
         </details>
       ))}
     </div>
-  ) : (
-    <section id={id} class:list={["scroll-mt-20 px-page py-20 lg:py-28", className]}>
-      <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
-        <h2 class="max-w-[14ch] text-[2rem] text-ink sm:text-[2.5rem] lg:col-span-4 lg:text-[2.875rem]">{title}</h2>
-        <div class="divide-y divide-haze border-y border-ink lg:col-span-8">
-          {faqs.map((faq) => (
-            <details class="group py-1">
-              <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-bold text-ink transition-colors hover:text-film [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <svg viewBox="0 0 16 16" class="size-4 shrink-0 text-film transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2" /></svg>
-              </summary>
-              <p class="max-w-[62ch] pb-6 text-muted">{faq.answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
+  </div>
+</section>
 {withSchema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />}

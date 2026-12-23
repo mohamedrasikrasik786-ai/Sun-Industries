@@ -1,6 +1,46 @@
 # Sun Industries, Project Status
 
-Last updated: 2026-12-12 (full redesign "Fresh off the line", branch `plan1-structure`)
+Last updated: 2026-12-23 (redesign "The open workshop", branch `plan1-structure`)
+
+## Independent review fixes (2026-12-23)
+
+A fresh reviewer ranked 12 weaknesses. Fixed: calculator and price FAQ say to ask what ₹330 covers; form button says WhatsApp when there is no Web3Forms key, and shows "Not sent yet"; profile brand has its own FAQ (fills in from `profileBrand`); "since 2006" claims cut back to "started in 2006"; Nalloor carries its note everywhere; Salem and Hosur share one line; finished work comes straight after the hero; calculator marks unfinished or impossible sizes; phone field takes landlines and any format; the phone bar hides over forms; Reviews page ends with the visit block; Products photos have captions. Kept on purpose: Nalloor on Home and footer (Rasik asked for all addresses).
+
+## Full improvement pass (2026-12-23)
+
+- **Price calculator** on Products: sizes in feet, inches or mm, several openings, area and rough price at ₹330, then WhatsApp or the form with the sizes filled in.
+- **Type guide:** every window and door type has its drawing and one line on how it opens.
+- **Our Work** split into Windows and Doors; the photo viewer has "Ask for one like this".
+- **FAQ:** the price answer has a worked example; phone and WhatsApp beside the questions.
+- **Speed:** AVIF photos, styles inside the page, links prefetched, stand-in fonts. Page jump on a slow phone went from 0.23 to under 0.02 on every page.
+- **Sharing:** branded WhatsApp/Facebook picture. **Form:** 15 second limit, then WhatsApp; a link if WhatsApp did not open.
+- **Hosting:** security headers, image types, https redirect ready to switch on.
+- **`npm run check`:** types, build and a site check in one command.
+
+## Client's logo and colours (2026-12-23)
+
+The client sent her logo as a JPG. It was traced to SVG and replaces the yellow sun everywhere: header, footer, browser and phone icons, Google schema. The site's colours now come from it (yellow is gone). See Colour and Logo in DESIGN.md.
+
+## Motion added (2026-12-22)
+
+Rasik asked for light animation on images and text. Added "the window opens": see the Motion section of DESIGN.md. It replaces the earlier "nothing animates" rule.
+
+## Five fixes from Rasik's review (2026-12-22)
+
+- "Who you are buying from": facts beside a Tamil Nadu map and list of all three offices.
+- Frame drawing redrawn: the old one had the sash inside a U-shaped channel, so it could not open. Checked against a real uPVC casement section.
+- Order steps split into before (free) and after (about 1 week); form uses tap choices, and more than one product can be picked.
+- Products menu shows every type as a drawing. Header has a slim bar with offices, hours, phone and WhatsApp.
+
+## Redesign: "The open workshop" (2026-12-22)
+
+Rasik: the site did not build trust, did not show people they can go there and get the product, and did not say who Sun Industries is; it looked clumsy and made from a single prompt. Every page is rebuilt around those three goals (rules: DESIGN.md).
+
+- **Real photos.** Added 5 photos the client uploaded to her own Google listing: 2 of the workshop, 3 of fitted work (one is a sharper copy of the stained-glass door). Removed 2 AI-generated door scenes, 1 render and 3 photos of wooden doors and windows.
+- **Home order:** workshop hero, who we are, what you can order, come and see us, work we have made, inside the frame, how to order with the form. The form moved from the top to the end.
+- **Visit block** with address, hours, directions and what to bring, on Home, About and Our work.
+- **Removed:** film bands, profile drawing, condensed font, "to be provided" labels, 4 invented reviews, the long repeated FAQ, the booking block in the footer, the warranty-terms slot.
+- **Data from the Google listing (2026-12-22):** 4.9 from 7 reviews; Monday to Saturday, 8:30 AM to 6 PM. Hours are now in the Google schema too.
 
 ## Full redesign: "Fresh off the line" (2026-12-12)
 

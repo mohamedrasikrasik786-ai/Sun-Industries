@@ -9,6 +9,7 @@
     "dev": "cross-env NAPI_RS_FORCE_WASI=true astro dev",
     "build": "cross-env NAPI_RS_FORCE_WASI=true astro build",
     "preview": "cross-env NAPI_RS_FORCE_WASI=true astro preview",
+    "check": "cross-env NAPI_RS_FORCE_WASI=true astro check && npm run build && node scripts/check-site.mjs",
     "astro": "astro",
     "postinstall": "npm install @bruits/satteri-wasm32-wasi@0.10.5 --no-save --force"
   },

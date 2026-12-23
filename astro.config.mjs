@@ -15,6 +15,10 @@ export default defineConfig({
   // Until the client's own domain is known it points at the live preview.
   // Change it here (or set SITE_URL when building) once the domain arrives.
   site: SITE_URL,
+  // The styles travel inside each page: no second request before anything shows.
+  build: { inlineStylesheets: 'always' },
+  // Links load their page as the pointer or finger arrives, so it opens at once.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Plan 1 has 6 pages and Sun Industries sells uPVC windows, doors and
   // mosquito mesh only. These keep the pitch site's old links working
   // (steel, cutting and clamps pages no longer have a product to show).

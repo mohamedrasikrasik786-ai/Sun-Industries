@@ -1,0 +1,65 @@
+---
+/**
+ * Come and see us: the one blue block on a page. Address, hours, directions
+ * and what to bring for the main office, then how to reach the other two.
+ */
+import Button from "../ui/Button.astro";
+import Photo from "../ui/Photo.astro";
+import { getBusiness, getOffices, joinCities } from "../../lib/content";
+import { getGalleryPhoto } from "../../lib/gallery";
+import { telHref } from "../../lib/phone";
+
+interface Props {
+  /** Say how to reach the other offices. Off on the home page, which lists them just above. */
+  others?: boolean;
+}
+
+const { others: showOthers = true } = Astro.props as Props;
+const business = await getBusiness();
+const [main, ...others] = await getOffices();
+const photo = getGalleryPhoto("workshop-finished-frames.jpg");
+const bring = ["The width and height of each opening, even roughly", "Photos of the walls or openings on your phone", "How many windows and doors you need"];
+---
+
+<section id="visit" class="scroll-mt-16 bg-brand-deep text-white">
+  <div class="grid lg:grid-cols-2">
+    <div class="px-5 py-14 md:px-11 lg:py-20 lg:pl-[max(4rem,calc((100vw-80rem)/2))] lg:pr-14">
+      <h2 class="text-[2rem] text-white sm:text-[2.75rem]">Come and see us in {main.city}</h2>
+      <p class="mt-4 max-w-[46ch] text-lg text-white/85">
+        See how the frames are made, talk through what you need and place your order in person.
+      </p>
+
+      <address class="mt-8 text-[1.25rem] font-bold not-italic leading-snug sm:text-[1.5rem]">
+        {main.address}, {main.locality},<br />Tamil Nadu {main.postalCode}
+      </address>
+      {main.hours && <p class="mt-3 text-lg text-white/85">Open {main.hours}</p>}
+
+      <div class="mt-7 flex flex-col gap-3 min-[420px]:flex-row">
+        {main.mapUrl && <Button href={main.mapUrl} variant="white" external>Get directions</Button>}
+        <Button href={telHref(main.phone ?? business.phone)} variant="on-blue">Call before you come</Button>
+      </div>
+
+      <h3 class="mt-10 text-lg text-white">It helps to bring</h3>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-white/85 marker:text-white/50">
+        {bring.map((item) => <li>{item}</li>)}
+      </ul>
+
+      {showOthers && (
+        <p class="mt-8 max-w-[50ch] border-t border-white/25 pt-6 text-white/85">
+          Closer to {joinCities(others.map((o) => o.city)).replace(" and ", " or ")}? We have an office in both. Call{" "}
+          <a href={telHref(business.phone)} class="whitespace-nowrap font-bold text-white underline decoration-white/40 hover:decoration-white">{business.phone}</a>{" "}
+          and we will tell you where to come.
+        </p>
+      )}
+    </div>
+    <div class="relative min-h-72 sm:min-h-96 lg:min-h-0" data-sash>
+      <Photo
+        src={photo.image}
+        alt={photo.alt}
+        widths={[480, 800, 1200, 1600]}
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        class="absolute inset-0 h-full w-full object-cover object-[45%_70%]"
+      />
+    </div>
+  </div>
+</section>

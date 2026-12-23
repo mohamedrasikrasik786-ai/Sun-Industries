@@ -1,13 +1,12 @@
 ---
-import { getImage } from "astro:assets";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
 import Breadcrumbs from "../components/layout/Breadcrumbs.astro";
 import MobileActionBar from "../components/layout/MobileActionBar.astro";
+import Motion from "../components/ui/Motion.astro";
 import JsonLd from "../components/seo/JsonLd.astro";
 import { absoluteUrl, crumbsFor } from "../lib/seo";
 import { breadcrumbSchema, siteSchema } from "../lib/schema";
-import sharePhoto from "../assets/gallery/upvc-windows-white-house.jpg";
 import "../styles/global.css";
 
 interface Props {
@@ -28,9 +27,8 @@ const fullTitle = `${title} | Sun Industries`;
 const canonical = absoluteUrl(Astro.url.pathname, site);
 const crumbs = breadcrumb ? crumbsFor(breadcrumb, Astro.url.pathname) : null;
 
-// 1200x630 share card for WhatsApp, Facebook, LinkedIn and X previews.
-const shareImage = await getImage({ src: sharePhoto, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 80 });
-const shareImageUrl = new URL(shareImage.src, site).href;
+// 1200x630 card for WhatsApp, Facebook, LinkedIn and X previews (made by scripts/share-card.mjs).
+const shareImageUrl = new URL("/share.jpg", site).href;
 
 const jsonLd = [
   await siteSchema(site, shareImageUrl),
@@ -44,7 +42,7 @@ const jsonLd = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#1d4f9a" />
+    <meta name="theme-color" content="#0032ad" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -59,7 +57,7 @@ const jsonLd = [
     <meta property="og:image" content={shareImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="White uPVC casement and fixed windows fitted on a house" />
+    <meta property="og:image:alt" content="Sun Industries: uPVC windows, doors and mosquito mesh, with a photo of white uPVC windows on a house" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -87,5 +85,6 @@ const jsonLd = [
     </div>
     <Footer />
     <MobileActionBar />
+    <Motion />
   </body>
 </html>

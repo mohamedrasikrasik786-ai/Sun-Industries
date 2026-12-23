@@ -1,9 +1,17 @@
 ---
 /**
- * Simplified cross-section through the bottom of a uPVC window: the glass
- * unit sits in the opening sash, the sash sits in the fixed frame. Numbered
- * markers match the spec rows in FrameSpec.astro. Parts carry data-part so a
- * hovered spec row can highlight its part.
+ * Cut through the bottom of an outward-opening uPVC casement window, with the
+ * profiles running away behind the cut. Outside is on the left.
+ *
+ * How it goes together, so an edit keeps it true:
+ *  - the sash rests against the frame's upstand (inside) and its lip laps over
+ *    the frame's outer face, so it is free to swing outwards;
+ *  - the glass stands on a packer in the sash, held between the sash's outer
+ *    lip and a glazing bead that clips in from the inside;
+ *  - steel sits in the main hollow chamber of both the sash and the frame.
+ *
+ * Numbers match the rows in FrameSpec.astro; data-part lets a hovered row
+ * light its part.
  */
 interface Props {
   class?: string;
@@ -11,88 +19,123 @@ interface Props {
 
 const { class: className = "" } = Astro.props as Props;
 
+type Point = [number, number];
+const DEPTH: Point = [150, -78]; // how far the profiles run back from the cut
+const box = (x1: number, y1: number, x2: number, y2: number): Point[] => [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+const d = (points: Point[]) => `M${points.map((p) => p.join(" ")).join("L")}Z`;
+
+/** The faces that run back from a cut outline (points clockwise): only those that face up or right are seen. */
+function faces(outline: Point[]) {
+  return outline.flatMap((a, i) => {
+    const b = outline[(i + 1) % outline.length];
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const seen = dy * DEPTH[0] - dx * DEPTH[1] > 0;
+    if (!seen) return [];
+    const quad: Point[] = [a, b, [b[0] + DEPTH[0], b[1] + DEPTH[1]], [a[0] + DEPTH[0], a[1] + DEPTH[1]]];
+    return [{ d: d(quad), side: Math.abs(dy) > Math.abs(dx) }];
+  });
+}
+
+interface Part {
+  part: "frame" | "steel" | "gasket" | "glass" | "wall";
+  outline: Point[];
+  /** Run back only this shape instead of the whole outline. */
+  sweep?: Point[];
+  chambers?: Point[][];
+  steel?: Point[][];
+}
+
+const FILL = {
+  wall: { front: "#cdd4e0", top: "#dfe5ee", side: "#bfc8d6", line: "#8792a6" },
+  frame: { front: "#ffffff", top: "#ffffff", side: "#e9edf5", line: "#0d1730" },
+  gasket: { front: "#0d1730", top: "#26304a", side: "#26304a", line: "#0d1730" },
+  glass: { front: "#aec5ff", top: "#dee8ff", side: "#dee8ff", line: "#0032ad" },
+  steel: { front: "#33cf2b", top: "#33cf2b", side: "#33cf2b", line: "#007f28" },
+};
+
+const frame = {
+  part: "frame" as const,
+  outline: [[160, 404], [344, 404], [344, 316], [370, 316], [370, 522], [160, 522]] as Point[],
+  chambers: [box(168, 412, 192, 514), box(202, 412, 318, 514), box(328, 412, 362, 514), box(352, 324, 362, 402)],
+  steel: [box(208, 418, 312, 508), box(218, 428, 302, 498)],
+};
+
+// Painted in this order: lower and further left first, so nearer parts cover what is behind them.
+const parts: Part[] = [
+  { part: "wall", outline: box(112, 522, 418, 566) },
+  frame, // outer frame, fixed to the wall
+  { part: "gasket", outline: box(152, 406, 160, 418) },
+  {
+    part: "frame", // opening sash
+    outline: [[130, 236], [170, 236], [170, 290], [336, 290], [336, 392], [152, 392], [152, 424], [130, 424]],
+    chambers: [box(138, 244, 162, 290), box(138, 300, 166, 384), box(176, 300, 292, 384), box(302, 300, 328, 384)],
+    steel: [box(182, 306, 286, 378), box(192, 316, 276, 368)],
+  },
+  { part: "gasket", outline: box(180, 280, 272, 290) }, // packer under the glass
+  { part: "gasket", outline: box(170, 240, 180, 258) },
+  { part: "glass", outline: box(180, 92, 196, 280) },
+  { part: "glass", outline: box(256, 92, 272, 280) },
+  { part: "gasket", outline: box(272, 240, 282, 258) },
+  { part: "frame", outline: [[282, 236], [316, 236], [336, 258], [336, 290], [282, 290]], chambers: [[[290, 244], [312, 244], [328, 262], [328, 282], [290, 282]]] }, // glazing bead
+  { part: "gasket", outline: box(336, 320, 344, 336) },
+  { ...frame, sweep: [[344, 316], [370, 316], [370, 522], [344, 522]] }, // the frame's upstand stands in front of the sash
+];
+
 const markers = [
-  { n: 1, part: "steel", x: 548, y: 318, to: [378, 318] },
-  { n: 2, part: "gasket", x: 548, y: 240, to: [326, 240] },
-  { n: 3, part: "glass", x: 548, y: 120, to: [314, 120] },
-  { n: 4, part: "frame", x: 548, y: 430, to: [490, 430] },
+  { n: 1, part: "glass", y: 150, x: 180 },
+  { n: 2, part: "gasket", y: 249, x: 175 },
+  { n: 3, part: "steel", y: 342, x: 187 },
+  { n: 4, part: "frame", y: 468, x: 164 },
 ];
 ---
 
-<svg
-  viewBox="0 0 600 520"
-  role="img"
-  aria-labelledby="frame-diagram-title frame-diagram-desc"
-  class:list={["h-auto w-full", className]}
-  data-frame-diagram
->
-  <title id="frame-diagram-title">Cross-section of a uPVC window frame</title>
+<svg viewBox="22 0 556 580" role="img" aria-labelledby="frame-diagram-title frame-diagram-desc" class:list={["h-auto w-full", className]} data-frame-diagram>
+  <title id="frame-diagram-title">Cut through the bottom of a uPVC casement window</title>
   <desc id="frame-diagram-desc">
-    The glass sits in the opening sash with a rubber gasket on each side. Steel reinforcement runs inside the sash
-    and the frame.
+    Two panes of glass stand in the opening sash, between rubber gaskets, held on the inside by a glazing bead. The sash
+    closes against the outer frame. A steel section runs inside the sash and inside the outer frame.
   </desc>
 
-  <g font-family="Sofia Sans, sans-serif" font-size="15" font-weight="600" fill="#4e5659">
-    <text x="150" y="40">Outside</text>
-    <text x="384" y="40">Inside</text>
+  <g stroke-linejoin="round" stroke-width="1.75">
+    {
+      parts.map(({ part, outline, sweep, chambers, steel }) => {
+        const c = FILL[part];
+        return (
+          <Fragment>
+            <g data-part={part} stroke={c.line} fill-opacity={part === "glass" ? 0.72 : 1}>
+              {faces(sweep ?? outline).map((f) => <path d={f.d} fill={f.side ? c.side : c.top} stroke-width={part === "frame" ? 1.25 : 1} />)}
+              <path d={d(outline)} fill={c.front} />
+              {chambers?.map((hole) => <path d={d(hole)} fill="#d3d8d6" stroke-width="1.25" />)}
+            </g>
+            {steel && (
+              <g data-part="steel" stroke={FILL.steel.line}>
+                <path d={steel.map(d).join("")} fill={FILL.steel.front} fill-rule="evenodd" />
+              </g>
+            )}
+            {part === "glass" && outline[0][0] > 200 && (
+              <g data-part="glass" stroke="#5c666b">
+                <path d={d(box(196, 254, 256, 270))} fill="#b9c0c2" stroke-width="1.25" />
+              </g>
+            )}
+          </Fragment>
+        );
+      })
+    }
   </g>
 
-  <!-- 3: glass unit (two panes with a spacer) -->
-  <g data-part="glass">
-    <rect x="274" y="24" width="28" height="208" fill="#eef3fa" />
-    <rect x="262" y="24" width="12" height="240" fill="#d3e0f1" stroke="#15181a" stroke-width="2" />
-    <rect x="302" y="24" width="12" height="240" fill="#d3e0f1" stroke="#15181a" stroke-width="2" />
-    <rect x="274" y="232" width="28" height="32" fill="#dcdfdb" stroke="#15181a" stroke-width="1.5" />
-    <path d="M266 60 L270 48 M266 96 L270 84 M306 60 L310 48 M306 96 L310 84" stroke="#ffffff" stroke-width="2" />
+  <g font-size="17" font-weight="600" fill="#4a5469">
+    <text x="60" y="34">Outside</text>
+    <text x="462" y="112">Inside</text>
   </g>
 
-  <!-- 4: uPVC profiles (sash, glazing bead, outer frame) -->
-  <g data-part="frame" fill="#ffffff" stroke="#15181a" stroke-width="2" stroke-linejoin="round">
-    <path d="M176 212 H244 Q250 212 250 218 V264 H444 Q450 264 450 270 V362 Q450 368 444 368 H176 Q170 368 170 362 V218 Q170 212 176 212 Z" />
-    <rect x="326" y="222" width="70" height="42" rx="4" />
-    <path d="M136 300 H154 Q160 300 160 306 V376 H460 V306 Q460 300 466 300 H484 Q490 300 490 306 V470 Q490 476 484 476 H136 Q130 476 130 470 V306 Q130 300 136 300 Z" />
-    <g stroke-width="1.5" fill="none">
-      <rect x="182" y="224" width="56" height="34" rx="3" />
-      <rect x="180" y="276" width="50" height="82" rx="3" />
-      <rect x="240" y="276" width="150" height="82" rx="3" />
-      <rect x="400" y="276" width="40" height="82" rx="3" />
-      <rect x="336" y="230" width="50" height="26" rx="3" />
-      <rect x="142" y="388" width="90" height="76" rx="3" />
-      <rect x="242" y="388" width="136" height="76" rx="3" />
-      <rect x="388" y="388" width="90" height="76" rx="3" />
-    </g>
-  </g>
-
-  <!-- 1: steel reinforcement in the sash and in the frame -->
-  <g data-part="steel" fill="#f6b400" stroke="#8a6300" stroke-width="1.5">
-    <path d="M252 288 H378 V346 H252 Z M262 288 V336 H368 V288 Z" fill-rule="evenodd" />
-    <path d="M252 398 H368 V454 H252 Z M262 398 V444 H358 V398 Z" fill-rule="evenodd" />
-  </g>
-
-  <!-- 2: EPDM gaskets each side of the glass, and between sash and frame -->
-  <g data-part="gasket" fill="#15181a">
-    <rect x="250" y="224" width="12" height="30" rx="5" />
-    <rect x="314" y="224" width="12" height="30" rx="5" />
-    <rect x="178" y="368" width="22" height="8" rx="3" />
-    <rect x="420" y="368" width="22" height="8" rx="3" />
-  </g>
-
-  <!-- wall / sill line -->
-  <g stroke="#4e5659" stroke-width="1.5">
-    <path d="M90 490 H530" />
-    <path d="M100 490 l-10 14 M130 490 l-10 14 M160 490 l-10 14 M190 490 l-10 14 M220 490 l-10 14 M250 490 l-10 14 M280 490 l-10 14 M310 490 l-10 14 M340 490 l-10 14 M370 490 l-10 14 M400 490 l-10 14 M430 490 l-10 14 M460 490 l-10 14 M490 490 l-10 14 M520 490 l-10 14" />
-  </g>
-
-  <!-- numbered markers with leader lines -->
   {
     markers.map((m) => (
       <g data-marker={m.part}>
-        <path d={`M${m.to[0]} ${m.to[1]} H${m.x - 18}`} stroke="#15181a" stroke-width="1.5" />
-        <circle cx={m.to[0]} cy={m.to[1]} r="4.5" fill="#15181a" />
-        <circle cx={m.x} cy={m.y} r="18" fill="#15181a" />
-        <text x={m.x} y={m.y + 6} text-anchor="middle" font-family="Sofia Sans Condensed, sans-serif" font-size="17" font-weight="600" fill="#fff">
-          {m.n}
-        </text>
+        <path d={`M62 ${m.y}H${m.x}`} stroke="#fff" stroke-width="5" />
+        <path d={`M62 ${m.y}H${m.x}`} stroke="#0d1730" stroke-width="1.75" />
+        <circle cx={m.x} cy={m.y} r="5" fill="#0d1730" stroke="#fff" stroke-width="1.5" />
+        <circle cx="50" cy={m.y} r="19" fill="#0d1730" />
+        <text x="50" y={m.y + 6.5} text-anchor="middle" font-size="19" font-weight="700" fill="#fff">{m.n}</text>
       </g>
     ))
   }

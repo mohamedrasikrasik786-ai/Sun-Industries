@@ -1,0 +1,79 @@
+---
+/**
+ * From first contact to fitting, in two halves the visitor cares about: what
+ * is free before they order, and how long it takes after. Then the request
+ * form, across the full width.
+ */
+import EnquiryForm from "./EnquiryForm.astro";
+import { getBusiness, getUpvcSpec, pluralWeeks } from "../../lib/content";
+import { telHref } from "../../lib/phone";
+
+const business = await getBusiness();
+const upvc = await getUpvcSpec();
+const emailed = Boolean(import.meta.env.PUBLIC_WEB3FORMS_KEY);
+const phases = [
+  {
+    title: "Before you order",
+    note: "Free",
+    rule: "border-ink",
+    start: 1,
+    steps: [
+      { title: "Visit, call or WhatsApp us", body: "Tell us what you need and where the house or site is." },
+      { title: "We measure for free", body: "We come to you, measure every opening and work out the price." },
+    ],
+  },
+  {
+    title: "After you order",
+    note: `About ${pluralWeeks(upvc.turnaroundWeeks)}`,
+    rule: "border-leaf",
+    start: 3,
+    steps: [
+      { title: "We make your frames", body: "Cut and welded to your sizes in our workshop." },
+      { title: "We fit them", body: "Our team comes back and fits them. You can also buy supply only." },
+    ],
+  },
+];
+---
+
+<section class="bg-mist px-page py-section">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <h2 class="text-[1.875rem] sm:text-[2.375rem]">How to get your windows</h2>
+    <a href="/reviews#faq" class="link inline-block py-2">Questions people ask before ordering</a>
+  </div>
+
+  <div class="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-2 lg:gap-8">
+    {
+      phases.map((phase) => (
+        <div>
+          <div class="flex items-baseline justify-between gap-4">
+            <h3 class="text-xl">{phase.title}</h3>
+            <p class="text-xl font-bold">{phase.note}</p>
+          </div>
+          <ol start={phase.start} class:list={["mt-3 grid gap-x-8 gap-y-6 border-t-4 pt-6 sm:grid-cols-2", phase.rule]}>
+            {phase.steps.map((step, i) => (
+              <li class="grid grid-cols-[2.75rem_1fr] sm:block">
+                <span class="text-[2.375rem] font-bold leading-none text-brand-deep tabular" aria-hidden="true">{phase.start + i}</span>
+                <div class="sm:mt-3">
+                  <h4 class="text-xl font-bold leading-tight">{step.title}</h4>
+                  <p class="mt-1.5 text-muted">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mt-14 grid gap-8 rounded-surface bg-surface p-5 sm:p-8 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:p-12">
+    <div class="lg:col-span-4">
+      <h3 class="text-[1.625rem] sm:text-[2rem]">Ask for a free site measurement</h3>
+      <p class="mt-3 max-w-[40ch] text-lg text-muted">{emailed ? "Leave your number and we call you back to fix a time." : "Fill this in and send it on WhatsApp. We reply to fix a time."}</p>
+      <p class="mt-6 text-muted max-lg:hidden">
+        Rather talk now?
+        <a href={telHref(business.phone)} class="block text-[1.5rem] font-bold leading-snug text-ink tabular hover:text-brand-deep">{business.phone}</a>
+      </p>
+    </div>
+    <EnquiryForm variant="quick" id="home-request" class="lg:col-span-8" />
+  </div>
+</section>

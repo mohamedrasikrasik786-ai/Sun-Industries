@@ -2,18 +2,34 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
 import GalleryGrid from "../components/sections/GalleryGrid.astro";
+import VisitBlock from "../components/sections/VisitBlock.astro";
+import { galleryGroups } from "../lib/gallery";
+
+const groups = galleryGroups();
+const sections = [
+  { id: "windows", title: "Windows", photos: groups.windows },
+  { id: "doors", title: "Doors", photos: groups.doors },
+];
 ---
 
 <BaseLayout
-  title="Our Work: uPVC Windows & Doors We Have Fitted"
-  description="Photos of uPVC windows and doors made and fitted by Sun Industries: casement windows, French doors, decorative glass doors and more."
+  title="Our Work: uPVC Windows & Doors We Have Made"
+  description="Photos of uPVC windows and doors made by Sun Industries: casement and fixed windows, French doors, stained and frosted glass doors."
   breadcrumb="Our Work"
 >
   <PageHeader
-    title="uPVC windows and doors we have made and fitted"
-    lead="Fitted windows and doors, and doors on our display. Tap a photo to see it full size."
+    title="uPVC windows and doors we have made"
+    lead="All our own work. Tap a photo to see it full size, and ask us for one like it."
   />
-  <section class="px-page py-16 lg:py-20">
-    <GalleryGrid />
-  </section>
+  <div class="space-y-14 px-page pb-section lg:space-y-20">
+    {
+      sections.map((s) => (
+        <section id={s.id} class="scroll-mt-20">
+          <h2 class="mb-6 text-[1.875rem] sm:text-[2.375rem]">{s.title}</h2>
+          <GalleryGrid columns={4} filenames={s.photos.map((p) => p.filename)} />
+        </section>
+      ))
+    }
+  </div>
+  <VisitBlock />
 </BaseLayout>

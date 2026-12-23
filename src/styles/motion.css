@@ -1,0 +1,125 @@
+/* Motion: "the window opens". Photographs sit behind glass sashes that slide
+   aside once, the way our sliding windows do; titles rise into place. Nothing
+   loops, follows the scroll or moves the layout. Everything is visible without
+   JavaScript, and none of this runs under reduced motion.
+
+   data-panes: two sashes over a page's opening photo, open on load (CSS only).
+   data-sash:  one sash over a photo further down; ui/Motion.astro opens it
+               when the photo scrolls into view. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-slide: cubic-bezier(0.65, 0, 0.15, 1);
+    --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+    --sash: 8px;
+  }
+
+  [data-panes],
+  [data-sash] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-panes]::before,
+  [data-panes]::after,
+  .is-waiting[data-sash]::after,
+  .is-opening[data-sash]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    /* white uPVC frame around lightly tinted glass */
+    border: var(--sash) solid #fff;
+    background: rgb(214 226 242 / 0.55);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 0 0 1px var(--color-rule);
+  }
+
+  [data-panes] {
+    --sash: clamp(8px, 1.1vw, 16px);
+  }
+  [data-panes]::before {
+    right: 50%;
+    animation: slide-left 1.1s 0.15s var(--ease-slide) both;
+  }
+  [data-panes]::after {
+    left: 50%;
+    animation: slide-right 1.1s 0.15s var(--ease-slide) both;
+  }
+
+  .is-paused[data-panes]::before,
+  .is-paused[data-panes]::after {
+    animation-play-state: paused;
+  }
+
+  .is-opening[data-sash]::after {
+    animation: slide-left 0.9s var(--delay, 0s) var(--ease-slide) both;
+  }
+
+  /* Neighbours in a photo grid open one after the other. */
+  li:nth-child(3n + 2) [data-sash] {
+    --delay: 0.09s;
+  }
+  li:nth-child(3n) [data-sash] {
+    --delay: 0.18s;
+  }
+
+  .rising-word {
+    display: inline-block;
+    overflow: hidden;
+    /* room for descenders, given back so lines keep their spacing */
+    padding-block: 0.1em 0.2em;
+    margin-block: -0.1em -0.2em;
+    vertical-align: top;
+  }
+  .rising-word > span {
+    display: inline-block;
+    animation: rise 0.7s calc(var(--i) * 35ms) var(--ease-settle) both;
+  }
+
+  h2.is-waiting {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.6em);
+  }
+  h2.is-opening {
+    animation: unveil 0.7s var(--ease-settle) both;
+  }
+
+  @keyframes slide-left {
+    to {
+      transform: translateX(-102%);
+      visibility: hidden;
+    }
+  }
+  @keyframes slide-right {
+    to {
+      transform: translateX(102%);
+      visibility: hidden;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(125%);
+    }
+  }
+  @keyframes unveil {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(0.6em);
+    }
+    to {
+      clip-path: inset(0 0 -20% 0);
+      transform: none;
+    }
+  }
+}
+
+@media print {
+  .is-waiting {
+    clip-path: none !important;
+    transform: none !important;
+  }
+  .is-waiting::after {
+    display: none !important;
+  }
+}

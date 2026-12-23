@@ -6,7 +6,14 @@
     "shortName": "uPVC Windows",
     "summary": "Sliding, casement and fixed windows and ventilators, made to measure for your home.",
     "types": ["Sliding window (2 track)", "Sliding window (3 track)", "Casement window", "Fixed window", "Ventilator"],
-    "enquiryLabel": "Book a free site measurement"
+    "enquiryLabel": "Book a free site measurement",
+    "typeNotes": {
+      "Sliding window (2 track)": "One panel slides behind the other, so half the window opens.",
+      "Sliding window (3 track)": "Three panels on three tracks, so up to two thirds of the window opens.",
+      "Casement window": "Hinged at the side like a door, so the whole window opens.",
+      "Fixed window": "Does not open. For light and a clear view.",
+      "Ventilator": "Small and louvred, to let air through."
+    }
   },
   {
     "id": "doors",
@@ -15,7 +22,12 @@
     "shortName": "uPVC Doors",
     "summary": "Sliding, French and casement doors, made to measure, with a choice of glass.",
     "types": ["Sliding door", "French door", "Casement door"],
-    "enquiryLabel": "Book a free site measurement"
+    "enquiryLabel": "Book a free site measurement",
+    "typeNotes": {
+      "Sliding door": "Slides to the side, so it needs no room to swing.",
+      "French door": "Two doors that meet in the middle and open the full width.",
+      "Casement door": "A single door, hinged at one side."
+    }
   },
   {
     "id": "mesh",
@@ -24,6 +36,7 @@
     "shortName": "Mosquito Mesh",
     "summary": "Mosquito mesh, made to measure.",
     "types": ["Mosquito mesh"],
-    "enquiryLabel": "Ask about mosquito mesh"
+    "enquiryLabel": "Ask about mosquito mesh",
+    "typeNotes": {}
   }
 ]

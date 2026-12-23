@@ -1,22 +1,22 @@
 ---
 import { getImage } from "astro:assets";
 import { ChevronLeft, ChevronRight, X } from "@lucide/astro";
-import OwnerSlot from "../ui/OwnerSlot.astro";
 import RevealImage from "../ui/RevealImage.astro";
-import { getGalleryPhoto, orderedGalleryPhotos } from "../../lib/gallery";
+import { getBusiness } from "../../lib/content";
+import { getGalleryPhoto } from "../../lib/gallery";
+import { internationalDigits } from "../../lib/phone";
 
 interface Props {
-  limit?: number;
-  /** Show exactly these photos, in this order (overrides the gallery order). */
-  filenames?: string[];
+  /** The photos to show, in this order. */
+  filenames: string[];
   /** Columns on large screens. */
   columns?: 3 | 4;
 }
 
-const { limit, filenames, columns = 3 } = Astro.props as Props;
+const { filenames, columns = 3 } = Astro.props as Props;
 
-const photos = filenames ? filenames.map(getGalleryPhoto) : orderedGalleryPhotos();
-const files = limit ? photos.slice(0, limit) : photos;
+const { phone } = await getBusiness();
+const files = filenames.map(getGalleryPhoto);
 
 // Full-size version for the lightbox, generated at build time.
 const fullSizes = await Promise.all(
@@ -24,11 +24,7 @@ const fullSizes = await Promise.all(
 );
 ---
 
-{
-  files.length === 0 ? (
-    <OwnerSlot label="Gallery photos" class="min-h-56 w-full" />
-  ) : (
-    <div data-gallery>
+    <div data-gallery data-wa={internationalDigits(phone)}>
       <ul class:list={["grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6", columns === 4 ? "lg:grid-cols-4" : "md:grid-cols-3"]}>
         {files.map((entry, i) => (
           <li>
@@ -67,7 +63,7 @@ const fullSizes = await Promise.all(
             </button>
           </div>
           <div class="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6 md:px-20">
-            <!-- the photo <img> is created on first open, so no empty image ships -->
+            {/* the photo element is created by the script, so no empty image ships */}
             <button
               type="button"
               class="absolute left-2 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-control bg-white/10 text-white hover:bg-white/25 md:left-6"
@@ -81,20 +77,25 @@ const fullSizes = await Promise.all(
               data-next
             ><ChevronRight class="size-6" aria-hidden="true" /></button>
           </div>
+          <div class="flex flex-col items-center gap-3 px-4 pb-6 text-center sm:flex-row sm:justify-center sm:gap-6">
+            <p data-caption></p>
+            <a target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center whitespace-nowrap rounded-control bg-whatsapp px-5 text-[0.9375rem] font-bold text-ink hover:bg-whatsapp/85" data-ask>Ask for one like this</a>
+          </div>
         </div>
       </dialog>
     </div>
-  )
-}
 
 <script>
   document.querySelectorAll<HTMLElement>("[data-gallery]").forEach((gallery) => {
     const dialog = gallery.querySelector<HTMLDialogElement>("[data-lightbox]");
     const img = document.createElement("img");
+    img.alt = "";
     img.className = "max-h-full max-w-full rounded-surface object-contain";
     const stage = gallery.querySelector("[data-close]")?.closest("[data-lightbox]")?.querySelector(".relative");
     stage?.prepend(img);
     const counter = gallery.querySelector<HTMLElement>("[data-counter]");
+    const caption = gallery.querySelector<HTMLElement>("[data-caption]")!;
+    const ask = gallery.querySelector<HTMLAnchorElement>("[data-ask]")!;
     const triggers = [...gallery.querySelectorAll<HTMLButtonElement>("button[data-full]")];
     if (!dialog || !img || !counter || triggers.length === 0) return;
 
@@ -106,6 +107,9 @@ const fullSizes = await Promise.all(
       img!.src = triggers[current].dataset.full ?? "";
       img!.alt = triggers[current].dataset.alt ?? "";
       counter!.textContent = `${current + 1} / ${triggers.length}`;
+      caption.textContent = img!.alt;
+      const message = `Hi, I would like one like this: ${img!.alt}\n${img!.src}`;
+      ask.href = `https://wa.me/${gallery.dataset.wa}?text=${encodeURIComponent(message)}`;
     }
 
     triggers.forEach((button, i) =>
