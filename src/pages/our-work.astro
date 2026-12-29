@@ -17,12 +17,12 @@ const sections = [
   description="Photos of uPVC windows and doors made by Sun Industries: casement and fixed windows, French doors, stained and frosted glass doors."
   breadcrumb="Our Work"
 >
-  <section class="wall work-wall -mt-px">
-    <div class="px-page pt-6 lg:pt-10">
-      <h1 class="max-w-[19ch] text-[2.375rem] leading-none text-brand-deep sm:text-[3.25rem] lg:text-[4rem]">uPVC windows and doors we have made</h1>
-      <p class="mt-5 max-w-[52ch] text-lg text-ink">Tap a door or window to open it. They are ours; the rooms behind them are drawn. The full photos are below.</p>
+  <section class="wall -mt-px">
+    <div class="px-page pt-6 lg:grid lg:grid-cols-[1fr_clamp(23rem,35vw,25.5rem)] lg:items-end lg:gap-x-10">
+      <h1 class="max-w-[19ch] text-[2.5rem] leading-none tracking-[-0.045em] text-white sm:text-[3.5rem] lg:text-[4.25rem]">uPVC windows and doors we have made</h1>
+      <p class="mt-5 max-w-[52ch] text-lg text-white/85 lg:mt-0">Tap a door or window to open it. They are ours; the rooms behind them are drawn. The full photos are below.</p>
     </div>
-    <Wall openFirst ids={["stained", "casement", "french", "ventilator", "floral"]} class="work-row" />
+    <Wall open="stained" ids={["stained", "casement", "french", "ventilator", "floral"]} />
   </section>
   <div class="space-y-14 px-page py-section lg:space-y-20">
     {
@@ -36,13 +36,3 @@ const sections = [
   </div>
   <VisitBlock />
 </BaseLayout>
-
-<style>
-  .work-wall {
-    --door: clamp(20rem, 31vw, 30rem);
-  }
-  .work-wall :global(.work-row) {
-    --start: max(1.25rem, (100% - 80rem) / 2);
-    justify-content: safe center;
-  }
-</style>

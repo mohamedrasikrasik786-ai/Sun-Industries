@@ -6,6 +6,16 @@ Last updated: 2026-12-29 (rooms behind the doors, branch `plan1-structure`)
 
 Rasik liked the wall but not the workshop photo seen through the open doors, and turned down a garden. Each door and window now opens onto its own room, lit like the wall outside: French doors, the hall; stained glass door, the entrance; floral door, the kitchen; casement window, a bedroom; tall window, the dining room. Each has one fact painted on the wall (warranty, time, price, free measuring, made here). The planner opens onto the same hall. The rooms are 3D pictures (`scripts/rooms/`), and Our Work says so. The doors and windows are still the client's photos.
 
+Same day: Rasik found that the home row looked cut when scrolled. The title now sits above and all five pieces fit across the wall on computers, with no sideways scroll; phones and tablets swipe with the row landing on each piece.
+
+## The walk (2026-12-29)
+
+Home opens in front of the French doors; scrolling opens them and walks the visitor through a round showroom. Second version the same day, after Rasik said the hall got more attention than the product: the camera now goes up close to each window, the wall turns blue behind it, and the photos on the wall are gone. Every door and window is a 3D model built in code (`src/scripts/joinery.ts`): French doors, casement, sliding, tall casement, louvred ventilator, stained glass door. Needs from the client: whether the sliding window and ventilator look like the ones she makes. Not yet tried on a real phone.
+
+## New font and blue wall (2026-12-29)
+
+Rasik wanted a wow moment, and a better font and colours. The site is now set in one family (Mona Sans, as "Sun Sans") and the wall is the logo's deep blue with white titles. The French doors are now the main door in the middle of the home wall, and the page opens through that same door (`ui/Arrival`). A first loading screen with two plain white doors was rejected. The menu's phone number is a Call button. The share picture matches.
+
 ## Redesign: "The wall" (2026-12-28)
 
 Rasik: the site looked good but generic, the photo reveal too. New direction in DESIGN.md: every page opens on a sky-blue house wall, the colour in the client's own photos, with five of their real doors and windows cut out, straightened and fitted in it. They swing open (onto the workshop photo at first, rooms since 2026-12-29). New on home: a planner to size a window, open it, see a rough price and send it on WhatsApp (replaces the list of types). The visit is now a signboard in front of the workshop. Headings in Anek Latin. Removed: the sash reveal, rising words, section title unveil, home gallery, `Range`.

@@ -6,7 +6,7 @@
  * so opening costs no extra download.
  */
 import Photo from "./Photo.astro";
-import { getOffices, getUpvcSpec, joinList, pluralWeeks } from "../../lib/content";
+import { getOffices, getUpvcSpec, pluralWeeks } from "../../lib/content";
 import { getPiece, type PieceId } from "../../lib/wall";
 
 interface Props {
@@ -22,10 +22,10 @@ const upvc = await getUpvcSpec();
 const [main] = await getOffices();
 const facts: Record<PieceId, [string, string]> = {
   french: [`${upvc.frameWarrantyYears} years`, "warranty on the frame"],
-  casement: [`From ₹${upvc.ratePerSqFt}`, `per sq ft, with ${joinList(upvc.rateIncludes)}`],
+  casement: [`From ₹${upvc.ratePerSqFt}`, upvc.rateIncludes.includes("fitting") ? "per sq ft,\nfitted" : "per sq ft"],
   stained: [`About ${pluralWeeks(upvc.turnaroundWeeks).replace(" ", "\u00a0")}`, "from order to fitting"],
-  ventilator: ["Free", "measuring at your site"],
-  floral: ["Made here", `in our ${main.city} workshop`],
+  ventilator: ["Free", "measuring"],
+  floral: ["Made here", `in ${main.city}`],
 };
 const [fact, factMore] = facts[id];
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
@@ -73,7 +73,7 @@ const photo = { src: piece.image, widths: [240, 400, piece.image.width], sizes: 
     position: relative;
     display: block;
     flex: none;
-    height: calc(var(--door) * var(--scale));
+    height: calc(var(--door) * var(--rel-here, 1) * var(--scale));
     perspective: 90rem;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -113,6 +113,7 @@ const photo = { src: piece.image, widths: [240, 400, piece.image.width], sizes: 
     inset-inline: 17%;
     text-align: center;
     text-wrap: balance;
+    white-space: pre-line;
     font-size: max(8cqw, 0.75rem);
     font-weight: 700;
     line-height: 1.15;
@@ -122,6 +123,7 @@ const photo = { src: piece.image, widths: [240, 400, piece.image.width], sizes: 
     display: block;
     margin-bottom: 0.25em;
     font: 700 1.65em / 0.95 var(--font-display);
+    letter-spacing: -0.035em;
   }
   /* a single leaf opens on the right and covers that side */
   .beside {

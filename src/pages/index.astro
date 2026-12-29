@@ -6,9 +6,8 @@ import Planner from "../components/sections/Planner.astro";
 import VisitBlock from "../components/sections/VisitBlock.astro";
 import FrameSpec from "../components/sections/FrameSpec.astro";
 import HowToOrder from "../components/sections/HowToOrder.astro";
-import { getBusiness, getOffices, getServiceArea, getUpvcSpec, REGION } from "../lib/content";
+import { getOffices, getServiceArea, getUpvcSpec, REGION } from "../lib/content";
 
-const business = await getBusiness();
 const [main] = await getOffices();
 const { districtList } = await getServiceArea();
 const upvc = await getUpvcSpec();

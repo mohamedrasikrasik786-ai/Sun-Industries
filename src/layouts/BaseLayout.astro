@@ -64,8 +64,16 @@ const jsonLd = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <link rel="preload" href="/fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/anek-latin-heading.woff2" as="font" type="font/woff2" crossorigin />
+    {["regular", "medium", "bold"].map((w) => <link rel="preload" href={`/fonts/sun-sans-${w}.woff2`} as="font" type="font/woff2" crossorigin />)}
+
+    {/* Home only: choose the walk (sections/HomeHero) or the plain page before anything is painted. */}
+    {
+      Astro.url.pathname === "/" && (
+        <script is:inline>
+          if (window.WebGL2RenderingContext && !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) document.documentElement.classList.add("walk");
+        </script>
+      )
+    }
 
     {jsonLd.map((data) => <JsonLd data={data} />)}
   </head>

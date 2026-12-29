@@ -13,23 +13,23 @@ colors:
   surface: "#ffffff"
   mist: "#f2f5fb"
   haze: "#dbe1ec"
-  wall: "#b4d8dd"
-  skirting: "#6fa5b0"
-  floor: "#d5dbe0"
+  wall: "#0a35a6"
+  skirting: "#062680"
+  floor: "#dfe5ef"
   rule: "#c1cad9"
   muted: "#4a5469"
   steel: "#8792a6"
 typography:
-  display: { fontFamily: "Anek, sans-serif", fontSize: "4.25rem", fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.015em" }
-  page-title: { fontFamily: "Anek, sans-serif", fontSize: "4rem", fontWeight: 700, lineHeight: 1 }
-  visit-title: { fontFamily: "Anek, sans-serif", fontSize: "3.25rem", fontWeight: 700, lineHeight: 1.08 }
-  page-title-phone: { fontFamily: "Anek, sans-serif", fontSize: "2.375rem", fontWeight: 700, lineHeight: 1 }
-  headline: { fontFamily: "Anek, sans-serif", fontSize: "2.75rem", fontWeight: 700, lineHeight: 1.08 }
-  headline-phone: { fontFamily: "Anek, sans-serif", fontSize: "2rem", fontWeight: 700, lineHeight: 1.08 }
-  title: { fontFamily: "Anek, sans-serif", fontSize: "1.625rem", fontWeight: 700, lineHeight: 1.08 }
-  statement: { fontFamily: "Sofia Sans, sans-serif", fontSize: "1.625rem", fontWeight: 400, lineHeight: 1.375 }
-  body: { fontFamily: "Sofia Sans, sans-serif", fontSize: "1.0625rem", fontWeight: 400, lineHeight: 1.6 }
-  button: { fontFamily: "Sofia Sans, sans-serif", fontSize: "0.9375rem", fontWeight: 700 }
+  display: { fontFamily: "Sun Sans, sans-serif", fontSize: "4.25rem", fontWeight: 500, lineHeight: 0.98, letterSpacing: "-0.045em" }
+  page-title: { fontFamily: "Sun Sans, sans-serif", fontSize: "4rem", fontWeight: 500, lineHeight: 1 }
+  visit-title: { fontFamily: "Sun Sans, sans-serif", fontSize: "3.25rem", fontWeight: 500, lineHeight: 1.08 }
+  page-title-phone: { fontFamily: "Sun Sans, sans-serif", fontSize: "2.375rem", fontWeight: 700, lineHeight: 1 }
+  headline: { fontFamily: "Sun Sans, sans-serif", fontSize: "2.75rem", fontWeight: 500, lineHeight: 1.08 }
+  headline-phone: { fontFamily: "Sun Sans, sans-serif", fontSize: "2rem", fontWeight: 500, lineHeight: 1.08 }
+  title: { fontFamily: "Sun Sans, sans-serif", fontSize: "1.625rem", fontWeight: 500, lineHeight: 1.08 }
+  statement: { fontFamily: "Sun Sans, sans-serif", fontSize: "1.625rem", fontWeight: 400, lineHeight: 1.375 }
+  body: { fontFamily: "Sun Sans, sans-serif", fontSize: "1.0625rem", fontWeight: 400, lineHeight: 1.6 }
+  button: { fontFamily: "Sun Sans, sans-serif", fontSize: "0.9375rem", fontWeight: 700 }
 rounded:
   surface: "4px"
   control: "8px"
@@ -47,7 +47,7 @@ spacing:
 
 ## Direction: "The wall" (2026-12-28)
 
-The client's best photos show white uPVC in houses painted sky blue, so every page opens on that wall. Their real doors and windows, cut from the photos, are fitted in it, and they open onto rooms of a home: a hall, an entrance, a kitchen, a bedroom, a dining room. One fact about the company is painted on each room's wall, so there is a reason to open the next one. Below, a visitor sizes a window of their own on the same wall. Nothing here could belong to another company.
+Every page opens on a wall painted the deep blue of the client's logo, so their white uPVC stands out (sky blue until 2026-12-29; Rasik wanted more impact). Their real doors and windows, cut from the photos, are fitted in it, and they open onto rooms of a home: a hall, an entrance, a kitchen, a bedroom, a dining room. One fact about the company is painted on each room's wall, so there is a reason to open the next one. Below, a visitor sizes a window of their own on the same wall. Nothing here could belong to another company.
 
 Replaces "The open workshop" (2026-12-22), which Rasik found generic, its photo reveal included. The site still has three jobs, in this order:
 
@@ -61,9 +61,9 @@ If a section does none of these, it does not belong. Real photographs do the per
 
 Blue and green come from the client's logo (received 2026-12-23), which has a bright and a shaded version of each.
 
-- `wall`, `skirting` and `floor` open every page and carry the size planner, nowhere else. Below them the ground is white. `mist` for quiet panels. `ink`, a near-black navy, for text, the top bar and the footer.
+- `wall`, `skirting` and `floor` open every page and carry the size planner, nowhere else. Text on the wall is white, the main button on it is white and the second is outlined in white. The planner uses a pale wall so its sizes read; only the home wall has sunlight on it (`sunlit`). Below them the ground is white. `mist` for quiet panels. `ink`, a near-black navy, for text, the top bar and the footer.
 - `brand` (bright blue): the main action only, always with white text.
-- `brand-deep` (shaded blue): links, step numbers, titles painted on the wall, and **one** full block per page, the visit signboard. The main button on it is white.
+- `brand-deep` (shaded blue): links, step numbers, and **one** full block per page, the visit signboard. The main button on it is white.
 - `leaf` (bright green): small accents only: current tab, the "after you order" bar, the steel in the drawing. Never text (2:1 on white) and never a button, because it is nearly WhatsApp's green. `leaf-deep` when a green must be read.
 - `whatsapp` green: WhatsApp buttons only.
 
@@ -73,7 +73,7 @@ Blue and green come from the client's logo (received 2026-12-23), which has a br
 
 ## Type
 
-Headings: Anek Latin, from the Indian foundry Ek Type (SIL OFL), pinned to one wide bold cut and cut down to 12 KB (`anek-latin-heading.woff2`; a character outside basic Latin, ₹ and the common marks falls back). Everything else: Sofia Sans. Stand-in faces in `global.css` scale Roboto and Arial to the same widths so nothing jumps while it loads; if the font changes, measure them again. Headings 700, sentence case. No capitals labels, no small label above a heading. Facts are a grey label over a bold value.
+One family for everything: Mona Sans (SIL OFL), chosen on 2026-12-29 against Archivo, Manrope, Urbanist, Outfit, Inter Tight, Space Grotesk and Zalando Sans on the real headline. Three weights, 13 KB each, cut down to the characters the site uses and named "Sun Sans" (`public/fonts/sun-sans-*.woff2`; a character outside basic Latin, ₹ and the common marks falls back, so cut them again if one is needed). Headings are medium (500) and tight (-0.035em; page titles -0.045em), sentence case; body regular; bold for actions, labels and facts. Stand-in faces in `global.css` scale Roboto and Arial to the same widths so nothing jumps while it loads; if the font changes, measure them again. No capitals labels, no small label above a heading. Facts are a grey label over a bold value.
 
 ## Layout
 
@@ -83,15 +83,15 @@ Headings: Anek Latin, from the Indian foundry Ek Type (SIL OFL), pinned to one w
 
 ## Photographs
 
-- Only the client's own real photos. No renders, AI images or stock, and no wooden doors. One exception, which Rasik asked for on 2026-12-29: the rooms behind the doors (`src/assets/rooms/`) are 3D pictures, made by `scripts/rooms/` to the shape of each opening. Never show a drawn door or window as our work, never use the rooms as photos of a customer's home, and keep the line on Our Work that says they are drawn.
+- Only the client's own real photos. No renders, AI images or stock, and no wooden doors. One exception, which Rasik asked for on 2026-12-29: the rooms behind the doors (`src/assets/rooms/`) are 3D pictures, made by `scripts/rooms/` to the shape of each opening. Never show a drawn door or window as our work, never use the rooms as photos of a customer's home, and keep the line on Our Work that says they are drawn. Second exception, same day: the 3D door and window models in the walk on Home, nowhere else.
 - Cut-outs (`src/assets/wall/`, made by `scripts/cut-outs.mjs`) only straighten the camera's angle and colour. Never retouch or redraw them.
 - Each photo appears once on the home page. No photo of something (mosquito mesh)? Text only: no empty box, no drawing in its place.
 - Captions describe what is visible, nothing more.
 
 ## Components
 
-- `ui/Wall`: the row of fitted pieces, tops on one lintel line, doors on the floor, scrolls sideways. `ui/WallPiece`: one piece; tap and its leaves swing on their true hinge side. Pieces, their scale and their room: `lib/wall.ts`. The facts on the room walls come from the content files, in `WallPiece`.
-- `HomeHero`: the wall, the title painted on it, one line, Visit and Call.
+- `ui/Wall`: the row of fitted pieces, tops on one lintel line, doors on the floor. From 1024px the doors are sized so all of them fit, edge to edge with the page, and nothing scrolls; below that the row runs off the screen edge and a swipe lands on the next piece. Never let the row slide under a text column: it cuts a door in half in the middle of the page. `ui/WallPiece`: one piece; tap and its leaves swing on their true hinge side. Pieces, their scale and their room: `lib/wall.ts`. The facts on the room walls come from the content files, in `WallPiece`.
+- `HomeHero`: the wall, the title painted on it, one line with Visit and Call to its right (below it on small screens), then the whole row. Our Work opens the same way.
 - `Planner` (home): pick a type, drag width and height, see it to scale, tap to open onto the hall (it stays put while the opening changes size), get a rough "From about" price, send it on WhatsApp. How each type moves is in `lib/planner.ts`; a type in `products.json` without an entry fails the build. Several sizes at once stay in `PriceEstimate`.
 - `ui/PageHeader`: the same wall for inner pages, with `pieces` beside the title from 768px.
 - `VisitBlock`: a blue signboard with a painted white line, in front of the full-width workshop photo; both places and what to bring.
@@ -105,10 +105,21 @@ Headings: Anek Latin, from the Indian foundry Ek Type (SIL OFL), pinned to one w
 - `Button`: `primary` (main), `ink` (header only), `outline`, `whatsapp`, `white` and `on-blue` (on the visit block). 8px corners, 48px tall, never wraps.
 - `link` utility for a text link that stands on its own.
 
+## The walk: home opens through our doors
+
+Asked for by Rasik on 2026-12-29, after two references: akrich-savary-avocats.com (scrolling opens a door that fills the screen and takes you in) and frantz-lamothe.com (a round gallery: curved plaster, a lamp over each piece, a polished floor, a camera with weight). A version where visitors dragged a sun across the wall was rejected as a gimmick. No gadgets: the visitor only scrolls.
+
+- You stand in front of the French doors on the blue wall, title on the left, ways to reach us on the right (above and below on a phone). Scrolling opens them and walks you into a round showroom. **The product leads:** the camera goes up to one window at a time until it fills about three quarters of the screen, the plaster turns to the brand blue so the white uPVC stands out, and the window opens the way that kind opens (casement swings, sliding slides, louvres tilt, handles turn). Name, what it does and one fact stand beside it. The stained glass door lets you out into daylight and the page slides up over that white.
+- `src/scripts/showroom.ts` draws it (hand-written WebGL2, no library, units in metres); the doors and windows are built in `src/scripts/joinery.ts`; stops and words are in `sections/HomeHero.astro`, facts from the content files. After changing the French doors or their light, run `node scripts/walk-poster.mjs` (the still shown while the walk loads).
+- No photos on the showroom wall, only windows and doors (Rasik, 2026-12-29). They are 3D models of what the client makes, most of them copied from the gallery photos; the line at the bottom says so and links to the real photos. Keep that line. The room is not their showroom; never call it that.
+- Between windows the plaster is warm white under warm lamps; at a window it is the logo blue. The change goes through steel blue, never violet (`toBlue` in `showroom.glsl.ts`).
+- The camera follows the scroll softly but the page itself scrolls normally. Nothing is drawn at rest. "Skip the walk" and the links in front of the doors jump, they never fly through the room. Slow devices draw fewer pixels.
+- Plain page instead (title over the wall and a row of doors to tap): no WebGL2, no graphics card, reduced motion, data saver. The class `walk` on `<html>` tells them apart. Keep both working.
+
 ## Motion: they open
 
-Doors and windows move the way they do in a house, and nothing else moves. One piece per page swings open by itself as the page opens (1.7s, once); the rest open when tapped and stir on hover. In the planner each type slides, swings or tilts as it really does. Transform and opacity only, no library, works without JavaScript up to the tap, still under reduced motion.
+Doors and windows move the way they do in a house. On the inside pages they open when tapped and stir on hover; on Our Work one opens by itself (1.7s, once). In the planner each type slides, swings or tilts as it really does. Outside the walk: transform and opacity only, no library, still under reduced motion.
 
 ## Never
 
-Photos that wipe, unveil or fade in on scroll, words that rise one by one, looping, parallax or scroll-linked animation, film bands, loaders, stat strips, icon cards, pills, a "to be provided" label, sample reviews, a form as the first thing a visitor meets.
+Photos that wipe, unveil or fade in on scroll, words that rise one by one, looping, parallax or scroll-linked animation outside the walk, film bands, loaders, stat strips, icon cards, pills, a "to be provided" label, sample reviews, a form as the first thing a visitor meets.

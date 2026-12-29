@@ -1,52 +1,80 @@
 ---
 /**
  * A row of our real doors and windows along the painted wall. Their tops share
- * one lintel line and the doors stand on the floor, as in a house. Longer than
- * the screen, so it scrolls sideways (swipe, wheel or keys).
+ * one lintel line and the doors stand on the floor, as in a house. From 1024px
+ * the doors are sized so the whole row fits, edge to edge with the page. Below
+ * that they keep a size worth tapping, and a swipe moves from one to the next.
+ * With `primary`, that piece stands in the exact middle, a little taller than
+ * the rest, and a phone starts on it.
  */
 import WallPiece from "./WallPiece.astro";
 import { allPieces, getPiece, type PieceId } from "../../lib/wall";
 
 interface Props {
   ids?: PieceId[];
-  /** The first piece opens by itself. */
-  openFirst?: boolean;
-  class?: string;
+  /** This piece opens by itself as the page opens. */
+  open?: PieceId;
+  /** The main piece, in the middle of the row. */
+  primary?: PieceId;
 }
 
-const { ids = allPieces, openFirst = false, class: className } = Astro.props as Props;
+const { ids = allPieces, open, primary } = Astro.props as Props;
+/** How wide all the pieces stand together, in door heights. */
+const across = (some: PieceId[]) => some.map(getPiece).reduce((sum, p) => sum + (p.scale * p.image.width) / p.image.height, 0);
+/** How tall the others stand beside the primary piece. */
+const REL = 0.88;
+const mid = primary ? ids.indexOf(primary) : -1;
+// Half the primary piece plus everything on that side of it, in primary heights.
+const left = primary ? across([primary]) / 2 + REL * across(ids.slice(0, mid)) : 0;
+const right = primary ? across([primary]) / 2 + REL * across(ids.slice(mid + 1)) : 0;
+const layout = primary
+  ? `--rel:${REL};--left:${left.toFixed(4)};--right:${right.toFixed(4)};--side:${Math.max(left, right).toFixed(4)};--left-gaps:${mid};--right-gaps:${ids.length - 1 - mid}`
+  : `--fit:${across(ids).toFixed(3)};--gaps:${ids.length - 1}`;
 ---
 
-<ul class:list={["wall-row", className]} tabindex="0" aria-label="Doors and windows we have made. Tap one to open it.">
+<ul class:list={["wall-row px-page", primary && "centred"]} style={layout} aria-label="Doors and windows we have made. Tap one to open it.">
   {
     ids.map((id, i) => (
-      <li>
-        <WallPiece id={id} open={openFirst && i === 0} priority={i < 2} />
+      <li class:list={[primary && (i < mid ? "before" : i > mid ? "after" : "primary")]}>
+        <WallPiece id={id} open={id === open} priority={primary ? id === primary : i < 2} />
         <span class="name">{getPiece(id).name}</span>
       </li>
     ))
   }
 </ul>
+{
+  primary && (
+    <script is:inline>
+      {/* Before the first paint: a phone starts on the middle door, not on the left end. */}
+      (() => {
+        const row = document.querySelector(".wall-row.centred");
+        const door = row.querySelector(".primary");
+        row.scrollLeft = door.offsetLeft - row.offsetLeft - (row.clientWidth - door.offsetWidth) / 2;
+      })();
+    </script>
+  )
+}
 
 <style>
   .wall-row {
+    --door: clamp(20rem, 88vw, 26rem);
+    --gap: clamp(2rem, 3.4vw, 3.25rem);
     display: flex;
-    gap: clamp(2rem, 4.2vw, 3.75rem);
+    gap: var(--gap);
     overflow-x: auto;
     overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
     /* room for a leaf that swings towards you */
-    padding-block: 2.25rem 0;
-    padding-inline: var(--start, 0px) 3rem;
+    padding-top: 2.25rem;
     scrollbar-width: none;
   }
   .wall-row::-webkit-scrollbar {
     display: none;
   }
-  .wall-row:focus-visible {
-    outline-offset: -4px;
-  }
   li {
     flex: none;
+    scroll-snap-align: start;
     height: calc(var(--door) + var(--floor));
     display: flex;
     flex-direction: column;
@@ -59,5 +87,51 @@ const { ids = allPieces, openFirst = false, class: className } = Astro.props as 
     font-size: 0.9375rem;
     font-weight: 600;
     white-space: nowrap;
+  }
+  .centred {
+    align-items: flex-end;
+    & li {
+      scroll-snap-align: center;
+    }
+    & :is(.before, .after) {
+      --rel-here: var(--rel);
+      height: calc(var(--door) * var(--rel) + var(--floor));
+    }
+    /* a long name may stand wider than its door, never push the row */
+    & .name {
+      width: 0;
+      min-width: 100%;
+    }
+    & .primary .name {
+      justify-content: center;
+    }
+    & .after .name {
+      justify-content: flex-end;
+    }
+  }
+  @media (width >= 64rem) {
+    .wall-row {
+      container-type: inline-size;
+      justify-content: space-between;
+      overflow: visible;
+    }
+    li {
+      /* as tall as the width allows, but never so tall that the floor leaves a laptop screen */
+      --door: min((100cqw - var(--gaps) * var(--gap)) / var(--fit), max(19rem, 100svh - 24rem));
+    }
+    .centred {
+      gap: 0;
+      justify-content: flex-start;
+      & li {
+        --door: min((50cqw - 2 * var(--gap)) / var(--side), max(20rem, 100svh - 26rem));
+      }
+      /* the space left on each side is shared out, so the middle stays the middle */
+      & .before {
+        margin-right: calc((50cqw - var(--left) * var(--door)) / var(--left-gaps));
+      }
+      & .after {
+        margin-left: calc((50cqw - var(--right) * var(--door)) / var(--right-gaps));
+      }
+    }
   }
 </style>

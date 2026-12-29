@@ -10,17 +10,17 @@ const { crumbs } = Astro.props as Props;
 ---
 
 <nav aria-label="Breadcrumb" class="bg-wall px-page pt-5">
-  <ol class="flex flex-wrap items-center gap-1 text-sm text-ink/80">
+  <ol class="flex flex-wrap items-center gap-1 text-sm text-white/80">
     {
       crumbs.map((c, i) => {
         const last = i === crumbs.length - 1;
         return (
           <li class="flex items-center gap-1">
             {last ? (
-              <span aria-current="page" class="font-semibold text-ink">{c.name}</span>
+              <span aria-current="page" class="font-semibold text-white">{c.name}</span>
             ) : (
               <>
-                <a href={c.path} class="inline-block py-2 hover:text-brand-deep hover:underline">{c.name}</a>
+                <a href={c.path} class="inline-block py-2 hover:text-white hover:underline">{c.name}</a>
                 <ChevronRight class="size-3.5" aria-hidden="true" />
               </>
             )}

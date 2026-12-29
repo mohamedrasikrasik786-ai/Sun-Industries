@@ -142,19 +142,21 @@ const barLink = "font-bold text-white hover:underline";
           ))
         }
       </ul>
-      <div class="mt-3 flex flex-col">
-        <a href="/products" class="border-b border-haze py-3.5 text-lg font-bold text-ink">Full range, glass and spec</a>
+      <div class="mt-3 grid sm:grid-cols-2 sm:gap-x-10">
+        <a href="/products" class="sm:col-span-2 border-b border-haze py-3.5 text-lg font-bold text-ink">Full range, glass and spec</a>
         {navLinks.map((item) => <a href={item.href} class="border-b border-haze py-3.5 text-lg font-bold text-ink" aria-current={currentPage(item.href)}>{item.label}</a>)}
       </div>
-      <p class="mt-5 text-muted">
-        Workshop in {main.city}{main.second && `, also in ${main.second.locality}`}.
-        {main.hours && <><br />{main.hours}</>}
-      </p>
-      <a href={telHref(phone)} class="mt-2 inline-flex min-h-11 items-center gap-2 text-xl font-bold text-ink tabular">
-        <Phone class="size-5" aria-hidden="true" />
-        {phone}
-      </a>
-      <Button href={ctaHref} class="mt-3 w-full sm:w-fit">Book a free site measurement</Button>
+      <div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+        <p class="text-muted">
+          Workshop in {main.city}{main.second && `, also in ${main.second.locality}`}.
+          {main.hours && <><br />{main.hours}</>}
+        </p>
+        <div class="flex shrink-0 flex-col gap-3">
+          <Button href={telHref(phone)} variant="outline" class="tabular"><Phone class="size-4.5" aria-hidden="true" />Call {phone}</Button>
+          {/* From 1024px the same button already stands in the header, right above. */}
+          <Button href={ctaHref} class="lg:hidden">Book a free site measurement</Button>
+        </div>
+      </div>
     </nav>
   </div>
 </header>

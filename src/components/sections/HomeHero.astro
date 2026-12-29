@@ -1,56 +1,340 @@
 ---
 /**
- * Home first viewport: a house wall with our own doors and windows in it, what
- * we make and where painted on it, and the two ways to reach us. The French
- * doors swing open onto a hall as the page opens.
+ * Home opens in front of the French doors. Scrolling opens them and walks you
+ * through a round showroom, up close to one window at a time, each opening the
+ * way that kind of window opens, and out onto the page (scripts/showroom.ts).
+ * The doors and windows are 3D models built from the client's own work
+ * (scripts/joinery.ts). While the walk loads, a still of its first picture
+ * stands exactly where the walk begins (scripts/walk-poster.mjs).
+ *
+ * Without WebGL2, with reduced motion or on a data saver there is no walk: the
+ * same words stand over a plain wall with a row of photos to tap. The class
+ * "walk" on <html> (set in BaseLayout, before the first paint) tells them apart.
  */
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { ArrowDown, ArrowRight, Phone } from "@lucide/astro";
+import doors from "../../assets/wall/walk-door.webp";
+import stainedGlass from "../../assets/wall/stained-glass.jpg";
+import livingRoom from "../../assets/rooms/planner.jpg";
 import Button from "../ui/Button.astro";
+import Photo from "../ui/Photo.astro";
 import Wall from "../ui/Wall.astro";
-import { getBusiness, getOffices, getServiceArea } from "../../lib/content";
+import { getBusiness, getOffices, getProducts, getServiceArea, getUpvcSpec, pluralWeeks } from "../../lib/content";
 import { telHref } from "../../lib/phone";
+import { getPiece } from "../../lib/wall";
+import type { Stop } from "../../scripts/showroom";
 
 const business = await getBusiness();
 const [main] = await getOffices();
 const { districtList } = await getServiceArea();
+const upvc = await getUpvcSpec();
+
+const url = async (src: ImageMetadata, width = 560) => (await getImage({ src, width: Math.min(width, src.width), format: "webp", quality: 74 })).src;
+const windows = (await getProducts()).find((p) => p.id === "windows")!.typeNotes as Record<string, string>;
+
+const door: Stop = { model: "french", at: 180, base: 0 };
+const stops: Stop[] = [
+  { model: "casement", at: -92, base: 0.92, picture: await url(getPiece("casement").room) },
+  { model: "sliding", at: -50, base: 0.94, picture: await url(livingRoom, 700) },
+  { model: "tall", at: -8, base: 0.42, picture: await url(getPiece("ventilator").room) },
+  { model: "louvre", at: 34, base: 0.98, picture: await url(getPiece("floral").room) },
+  { model: "door", at: 76, base: 0, picture: await url(stainedGlass), exit: true },
+];
+/** What stands beside each: first the close-up of a corner, then one for each stop. */
+const words = [
+  { name: "Welded at every corner", note: `Cut and welded in our own workshop in ${main.city}. ${upvc.gasketMaterial} rubber on both sides of the glass seals it.` },
+  { name: "Casement window", note: windows["Casement window"], fact: `From ₹${upvc.ratePerSqFt}`, more: `per sq ft${upvc.rateIncludes.includes("fitting") ? ", with glass and fitting" : ""}` },
+  { name: "Sliding window", note: windows["Sliding window (2 track)"], fact: `About ${pluralWeeks(upvc.turnaroundWeeks)}`, more: "from your order to fitting" },
+  { name: "Tall casement window", note: "A fixed pane above, and frosted glass for privacy.", fact: `${upvc.frameWarrantyYears} years`, more: "warranty on the frame" },
+  { name: "Ventilator", note: windows.Ventilator, fact: "Free measuring", more: `at your site in ${districtList}` },
+  { name: "Door with stained glass", note: "Made in our workshop and fitted by our team." },
+];
 ---
 
-<section class="wall hero lg:flex lg:items-end">
-  <div class="px-page pt-8 sm:pt-12 lg:w-[41%] lg:shrink-0 lg:self-center lg:pb-[calc(var(--floor)+2rem)] lg:pr-0 lg:pt-10">
-    <h1 class="text-[2.5rem] leading-[0.98] text-brand-deep sm:text-[3.5rem] lg:text-[clamp(2.75rem,4.3vw,4.25rem)]">
-      uPVC windows and doors, made in our own workshop in {main.city}
-    </h1>
-    <div data-hero-actions>
-      <p class="mt-5 max-w-[40ch] text-lg text-ink">
-        We are {business.name}, started in {business.foundedYear}. We come to you to measure and fit in <span class="font-bold">{districtList}</span> districts.
-      </p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <Button href="#visit">Visit us in {main.city}</Button>
-        <Button href={telHref(business.phone)} variant="outline">Call {business.phone}</Button>
-      </div>
+<section class="home" data-door={JSON.stringify(door)} data-stops={JSON.stringify(stops)}>
+  <div class="stage wall sunlit" data-stage-3d>
+    <div class="poster" data-poster aria-hidden="true">
+      <Photo src={doors} alt="" widths={[480, 760]} sizes="26rem" priority class="h-full w-auto max-w-none" />
     </div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="intro px-page pt-8 lg:grid lg:grid-cols-[1fr_clamp(23rem,35vw,25.5rem)] lg:items-end lg:gap-x-10 lg:pt-9" data-intro>
+      <h1 class="text-[2.75rem] leading-[0.98] tracking-[-0.045em] text-white sm:text-[3.75rem] lg:text-[clamp(2.75rem,4.7vw,4.25rem)]">
+        uPVC windows and doors, made in our own workshop in {main.city}
+      </h1>
+      <div class="ways" data-hero-actions>
+        <p class="mt-5 max-w-[36ch] text-lg leading-normal text-white/90 lg:mt-0 lg:max-w-none">
+          {business.name}, started in {business.foundedYear}. We measure and fit at your site in <span class="font-medium text-white">{districtList}</span> districts.
+        </p>
+        <div class="buttons mt-6 flex flex-wrap gap-3 *:max-sm:flex-1 lg:mt-5">
+          <Button href="#visit" variant="white">Visit us in {main.city}<ArrowRight class="size-4.5 max-sm:hidden lg:max-[70rem]:hidden" aria-hidden="true" /></Button>
+          <Button href={telHref(business.phone)} variant="on-blue"><Phone class="size-4.5" aria-hidden="true" /><span class="max-sm:sr-only">{business.phone}</span><span class="sm:hidden" aria-hidden="true">Call us</span></Button>
+        </div>
+      </div>
+      <p class="hint" aria-hidden="true">Scroll to come in<ArrowDown class="size-4.5" /></p>
+    </div>
+    <ol class="words px-page">
+      {words.map(({ name, note, fact, more }) => (
+        <li data-words>
+          <h2>{name}</h2>
+          <p>{note}</p>
+          {fact && <p class="fact"><strong>{fact}</strong> {more}</p>}
+        </li>
+      ))}
+    </ol>
+    <p class="note"><span>3D models of what we make. <a href="/our-work">See photos of our work</a></span><a href="#plan">Skip the walk</a></p>
+    <div class="plain"><Wall ids={["casement", "stained", "french", "ventilator", "floral"]} primary="french" /></div>
   </div>
-  <Wall openFirst class="hero-row lg:min-w-0 lg:flex-1" />
 </section>
 
+<script>
+  import type { Stop } from "../../scripts/showroom";
+  const root = document.documentElement;
+  const track = document.querySelector<HTMLElement>(".home");
+  if (track && root.classList.contains("walk")) {
+    // Links in front of the doors go straight to their place, not through the room.
+    track.addEventListener("click", (e) => {
+      const to = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')?.hash;
+      if (!to) return;
+      e.preventDefault();
+      history.pushState(null, "", to);
+      document.querySelector(to)?.scrollIntoView({ behavior: "instant" });
+    });
+    const plain = (why?: unknown) => {
+      if (why) console.warn("The walk could not start:", why);
+      root.classList.remove("walk");
+    };
+    import("../../scripts/showroom")
+      .then(({ open }) => open(track, track.querySelector<HTMLElement>("[data-stage-3d]")!, JSON.parse(track.dataset.door!) as Stop, JSON.parse(track.dataset.stops!) as Stop[]))
+      .then((started) => started || plain())
+      .catch(plain);
+  }
+</script>
+
 <style>
-  .hero {
-    --door: clamp(20rem, 88vw, 26rem);
+  .poster,
+  canvas,
+  .hint,
+  .note,
+  :global(html:not(.walk)) .words,
+  :global(.walk) .plain {
+    display: none;
   }
-  .hero :global(.hero-row) {
-    --start: 1.25rem;
-  }
-  @media (width >= 48rem) {
-    .hero :global(.hero-row) {
-      --start: 2.75rem;
+
+  :global(.walk) {
+    & .home {
+      height: 1100svh;
+      /* the page slides up over the daylight at the end of the walk */
+      margin-bottom: -100svh;
+    }
+    & .home + :global(*) {
+      position: relative;
+      z-index: 1;
+    }
+    & .stage {
+      --floor: 7.25rem;
+      --tall: calc(100svh - 4rem - var(--floor) - 4rem);
+      background:
+        linear-gradient(to top, #aab4c4 calc(var(--floor) - 0.2rem), #061f66 0, transparent calc(var(--floor) + 1.5rem)),
+        radial-gradient(ellipse 62svh 58svh at 50% 48%, #0b41c0, #0a35a6 60%, #08298a 130%);
+      position: sticky;
+      top: 4rem;
+      height: calc(100svh - 4rem);
+      overflow: clip;
+    }
+    & canvas,
+    & .poster {
+      display: block;
+      position: absolute;
+    }
+    & canvas {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.7s ease-out;
+    }
+    & .stage[data-ready] canvas {
+      opacity: 1;
+    }
+    /* the first picture of the walk: showroom.ts reads its place from here */
+    & .poster {
+      bottom: var(--floor);
+      left: 50%;
+      height: var(--tall);
+      translate: -50%;
+      box-shadow: 0 0 5rem 1rem rgb(3 20 90 / 0.35);
+    }
+
+    & .intro {
+      position: absolute;
+      inset: 0;
+      display: block;
+    }
+    & h1 {
+      margin-top: clamp(1rem, 12svh, 7rem);
+      max-width: calc(50% - var(--tall) * 0.295 - 3rem);
+      font-size: clamp(2.25rem, 3.55vw, 3.5rem);
+      line-height: 1.02;
+    }
+    & .ways {
+      position: absolute;
+      right: max(var(--edge), (100% - 80rem) / 2);
+      bottom: calc(var(--floor) + 4svh);
+      width: calc(min(50% - var(--edge), 40rem) - var(--tall) * 0.295 - 3rem);
+    }
+    & .hint {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 3.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    & .words li {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: min(25rem, 30vw);
+      translate: 0 -50%;
+      visibility: hidden;
+      opacity: 0;
+      color: white;
+      text-wrap: pretty;
+      & h2 {
+        font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: inherit;
+      }
+      & p {
+        margin-top: 1.25rem;
+        font-size: 1.1875rem;
+        line-height: 1.45;
+        color: rgb(255 255 255 / 0.86);
+      }
+      & .fact {
+        margin-top: 1.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgb(255 255 255 / 0.28);
+        & strong {
+          display: block;
+          font-size: 1.875rem;
+          font-weight: 500;
+          line-height: 1.15;
+          letter-spacing: -0.03em;
+          color: white;
+        }
+      }
+    }
+    & .note {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 4rem max(1.25rem, (100% - 80rem) / 2) 0.75rem;
+      background: linear-gradient(transparent, rgb(20 18 15 / 0.62));
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      color: white;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.3s,
+        visibility 0.3s;
+      & a {
+        flex: none;
+        padding: 0.75rem 0;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+      }
+    }
+    & .stage[data-walking="true"] .note {
+      opacity: 1;
+      visibility: visible;
     }
   }
-  @media (width >= 64rem) {
-    .hero {
-      min-height: min(calc(100svh - 6.25rem), 56rem);
-      --door: clamp(26rem, min(calc(100svh - 15.5rem), 39vw), 44rem);
+
+  /* narrow: words above the doors, buttons on the floor in front of them */
+  @media (width < 64rem) {
+    :global(.walk) {
+      & .stage {
+        --floor: 8.75rem;
+        --tall: max(12rem, 100svh - 4rem - var(--floor) - 20.5rem);
+      }
+      & h1 {
+        margin-top: 0;
+        max-width: 17ch;
+        font-size: clamp(2rem, 9.4vw, 3.5rem);
+      }
+      & .ways {
+        position: static;
+        width: auto;
+        & p {
+          margin-top: 0.875rem;
+          font-size: 1.0625rem;
+          line-height: 1.4;
+        }
+      }
+      & .buttons {
+        position: absolute;
+        inset-inline: var(--edge);
+        bottom: 3.5rem;
+        margin: 0;
+        & :global(a:last-child) {
+          border-color: var(--color-ink);
+          color: var(--color-ink);
+        }
+      }
+      & .hint {
+        bottom: 1rem;
+        font-size: 0.9375rem;
+      }
+      & .words li {
+        top: auto;
+        bottom: 4.75rem;
+        left: var(--edge);
+        right: var(--edge);
+        width: auto;
+        translate: none;
+        & h2 {
+          font-size: clamp(1.75rem, 8vw, 2.75rem);
+        }
+        & p {
+          margin-top: 0.625rem;
+          font-size: 1.0625rem;
+          line-height: 1.4;
+        }
+        & .fact {
+          margin-top: 0.875rem;
+          padding-top: 0.875rem;
+          font-size: 1rem;
+          & strong {
+            font-size: 1.375rem;
+          }
+        }
+      }
+      & .note {
+        font-size: 0.8125rem;
+      }
     }
-    .hero :global(.hero-row) {
-      --start: clamp(2.5rem, 5vw, 6rem);
+  }
+
+  /* a small phone has room for the title and the doors */
+  @media (width < 64rem) and (height < 43rem) {
+    :global(.walk) {
+      & .stage {
+        --tall: max(12rem, 100svh - 4rem - var(--floor) - 14.5rem);
+      }
+      & .ways p {
+        display: none;
+      }
     }
   }
 </style>

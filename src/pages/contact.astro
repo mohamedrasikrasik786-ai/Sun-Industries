@@ -19,7 +19,7 @@ const { districtList } = await getServiceArea();
   <PageHeader title="Visit us, call, or send your sizes" pieces={["french"]} />
 
   <section class="px-page py-section">
-    <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="grid gap-12 *:min-w-0 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-5">
         <h2 class="text-[1.625rem]">{main.city}</h2>
         <address class="mt-2 text-lg not-italic leading-snug">{main.address}, {main.locality},<br />Tamil Nadu {main.postalCode}</address>

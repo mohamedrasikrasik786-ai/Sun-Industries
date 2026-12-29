@@ -45,7 +45,7 @@ const jump = [...products.map((p) => ({ href: `#${p.id}`, label: p.name })), { h
   >
     <nav aria-label="On this page" class="mt-6">
       <ul class="flex flex-wrap gap-x-6">
-        {jump.map((l) => <li><a href={l.href} class="link inline-flex min-h-11 items-center">{l.label}</a></li>)}
+        {jump.map((l) => <li><a href={l.href} class="inline-flex min-h-11 items-center font-bold text-white underline decoration-white/50 hover:decoration-white">{l.label}</a></li>)}
       </ul>
     </nav>
   </PageHeader>

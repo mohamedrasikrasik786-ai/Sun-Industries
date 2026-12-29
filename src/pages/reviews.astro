@@ -25,8 +25,8 @@ const rating = business.googleRating.toFixed(1);
   >
     {main.mapUrl && (
       <>
-        <Button href={main.mapUrl} external class="mt-7 w-full min-[420px]:w-fit">Read our {business.googleReviewCount} reviews on Google</Button>
-        <p class="mt-4 text-muted">Have we worked for you? <a href={main.mapUrl} target="_blank" rel="noopener noreferrer" class="link">Add your review</a></p>
+        <Button href={main.mapUrl} external variant="white" class="mt-7 w-full min-[420px]:w-fit">Read our {business.googleReviewCount} reviews on Google</Button>
+        <p class="mt-4 text-white/85">Have we worked for you? <a href={main.mapUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-white underline decoration-white/50 hover:decoration-white">Add your review</a></p>
       </>
     )}
   </PageHeader>
