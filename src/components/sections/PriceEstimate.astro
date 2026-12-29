@@ -5,7 +5,7 @@
  * JavaScript and for search. The sizes travel on to WhatsApp or the form.
  */
 import { Plus, X } from "@lucide/astro";
-import { getBusiness, getUpvcSpec } from "../../lib/content";
+import { getBusiness, getUpvcSpec, joinList } from "../../lib/content";
 import { UNITS, areaSqFt, formatArea, formatRupees, roughPrice } from "../../lib/estimate";
 import { internationalDigits } from "../../lib/phone";
 
@@ -14,8 +14,8 @@ interface Props {
 }
 
 const { id } = Astro.props as Props;
-const { phone } = await getBusiness();
-const { ratePerSqFt: rate } = await getUpvcSpec();
+const { whatsapp } = await getBusiness();
+const { ratePerSqFt: rate, rateIncludes, rateExtra } = await getUpvcSpec();
 const example = areaSqFt([{ width: 4, height: 4, count: 1 }], "ft");
 
 const input =
@@ -25,16 +25,16 @@ const input =
 <section id={id} class="scroll-mt-20 bg-mist px-page py-section">
   <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
     <div class="lg:col-span-5">
-      <h2 class="text-[1.875rem] sm:text-[2.375rem]">Work out a rough price</h2>
+      <h2 class="text-[2rem] sm:text-[2.75rem]">Work out a rough price</h2>
       <p class="mt-3 max-w-[48ch] text-lg text-muted">
-        Our uPVC rate is ₹{rate} per sq ft. A window 4 ft wide and 4 ft high is {formatArea(example)}, so about {formatRupees(roughPrice(example, rate))}.
+        Our uPVC rate starts at ₹{rate} per sq ft, with {joinList(rateIncludes)}. A window 4 ft wide and 4 ft high is {formatArea(example)}, so from about {formatRupees(roughPrice(example, rate))}.
       </p>
       <p class="mt-3 max-w-[48ch] text-lg text-muted">
         Rough sizes are fine here. We measure every opening for free and then give you the final price.
       </p>
     </div>
 
-    <form class="rounded-surface bg-surface p-5 sm:p-8 lg:col-span-7" data-estimate data-rate={rate} data-wa={internationalDigits(phone)} novalidate>
+    <form class="rounded-surface bg-surface p-5 sm:p-8 lg:col-span-7" data-estimate data-rate={rate} data-wa={internationalDigits(whatsapp)} novalidate>
       <fieldset class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <legend class="float-left text-sm font-bold">Measured in</legend>
         <div class="flex gap-2">
@@ -74,13 +74,13 @@ const input =
 
       <div class="mt-5 border-t border-rule pt-5" aria-live="polite" aria-atomic="true">
         <p class="text-muted" data-area>{formatArea(example)} at ₹{rate} per sq ft</p>
-        <p class="mt-1 text-[1.875rem] font-bold leading-tight tabular sm:text-[2.375rem]" data-price>About {formatRupees(roughPrice(example, rate))}</p>
+        <p class="mt-1 text-[1.875rem] font-bold leading-tight tabular sm:text-[2.375rem]" data-price>From about {formatRupees(roughPrice(example, rate))}</p>
       </div>
-      <p class="mt-2 max-w-[52ch] text-muted">This is only width x height x ₹{rate}. Ask us what the rate covers: glass, fitting and tax.</p>
+      <p class="mt-2 max-w-[52ch] text-muted">Includes {joinList(rateIncludes)}. Some types cost more, and {joinList(rateExtra)} are extra.</p>
 
       <div class="mt-6 flex flex-col gap-3 sm:flex-row">
         <a href="/contact#enquiry" class="inline-flex min-h-12 items-center justify-center rounded-control bg-brand px-5 text-center text-[0.9375rem] font-bold text-white transition-colors hover:bg-brand-deep" data-book>Book a free site measurement</a>
-        <a href={`https://wa.me/${internationalDigits(phone)}`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-control bg-whatsapp px-5 text-center text-[0.9375rem] font-bold text-ink transition-colors hover:bg-whatsapp/85" data-send>Send sizes on WhatsApp</a>
+        <a href={`https://wa.me/${internationalDigits(whatsapp)}`} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center rounded-control bg-whatsapp px-5 text-center text-[0.9375rem] font-bold text-ink transition-colors hover:bg-whatsapp/85" data-send>Send sizes on WhatsApp</a>
       </div>
     </form>
     <noscript><style is:inline>[data-estimate] { display: none; }</style></noscript>
@@ -132,7 +132,7 @@ const input =
 
       const area = large ? 0 : areaSqFt(openings, unit);
       get("area").textContent = area ? `${formatArea(area)} at ₹${rate} per sq ft` : large ? "Check the sizes above" : "Fill in a width, a height and how many";
-      get("price").textContent = area ? `About ${formatRupees(roughPrice(area, rate))}` : "No price yet";
+      get("price").textContent = area ? `From about ${formatRupees(roughPrice(area, rate))}` : "No price yet";
 
       const sizes = large ? "" : describe(openings, unit);
       const message = sizes ? `Sizes (width x height): ${sizes}` : "";

@@ -2,6 +2,8 @@
   {
     "id": "upvc",
     "ratePerSqFt": 330,
+    "rateIncludes": ["glass", "fitting"],
+    "rateExtra": ["transport", "GST"],
     "reinforcementThicknessMm": 1.2,
     "gasketMaterial": "EPDM",
     "profileBrand": null,

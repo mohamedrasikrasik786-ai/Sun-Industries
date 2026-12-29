@@ -8,7 +8,7 @@ import { Phone } from "@lucide/astro";
 import { getBusiness } from "../../lib/content";
 import { telHref, whatsappHref } from "../../lib/phone";
 
-const { phone } = await getBusiness();
+const { phone, whatsapp } = await getBusiness();
 ---
 
 <nav
@@ -24,7 +24,7 @@ const { phone } = await getBusiness();
     <Phone class="size-5" aria-hidden="true" />
   </a>
   <a
-    href={whatsappHref(phone, "Hi, I'd like a quote for uPVC windows or doors.")}
+    href={whatsappHref(whatsapp, "Hi, I'd like a quote for uPVC windows or doors.")}
     target="_blank"
     rel="noopener noreferrer"
     class="flex min-h-12 min-w-12 items-center justify-center rounded-control bg-whatsapp text-ink"

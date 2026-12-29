@@ -8,8 +8,11 @@ const business = defineCollection({
     name: z.string(),
     foundedYear: z.number(),
     founder: z.string(),
+    /** The main number to call. */
     phone: z.string(),
-    /** More numbers the client gave, not tied to an office. Call links only (WhatsApp stays on the main number). */
+    /** Every WhatsApp link and the enquiry form go to this number. */
+    whatsapp: z.string(),
+    /** More numbers to call. */
     otherPhones: z.array(z.string()).default([]),
     googleRating: z.number(),
     googleReviewCount: z.number(),
@@ -21,7 +24,10 @@ const specsUpvc = defineCollection({
   loader: file("src/content/specs/upvc.json"),
   schema: z.object({
     id: z.string(),
+    /** Starting price: some types cost more. */
     ratePerSqFt: z.number(),
+    rateIncludes: z.array(z.string()),
+    rateExtra: z.array(z.string()),
     reinforcementThicknessMm: z.number(),
     gasketMaterial: z.string(),
     profileBrand: z.string().nullable(),
@@ -36,7 +42,8 @@ const serviceArea = defineCollection({
   loader: file("src/content/service-area.json"),
   schema: z.object({
     id: z.string(),
-    confirmedTowns: z.array(z.string()),
+    /** Districts where they measure and fit, main one first. */
+    districts: z.array(z.string()),
     note: z.string(),
   }),
 });
@@ -71,7 +78,7 @@ const offices = defineCollection({
     hours: z.string().nullable(),
     /** The same hours for Google, in schema.org form, e.g. "Mo-Sa 08:30-18:00". */
     openingHours: z.string().nullable(),
-    /** A second address near this office. Listed as an extra address, never as the place to see windows. */
+    /** A second place near this office that customers can also visit. */
     second: z
       .object({
         locality: z.string(),

@@ -9,11 +9,11 @@ function required<T>(entry: T | undefined, name: string): T {
 
 const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
 
-/** All three offices are in Tamil Nadu (geography, not a business claim). */
+/** Every office is in Tamil Nadu (geography, not a business claim). */
 export const REGION = "Tamil Nadu";
 
 /**
- * Offices in display order (Nagercoil first). `addressLine` is the address as
+ * Offices in display order (the workshop first). `addressLine` is the address as
  * one line ("Kottakarai, Ramanathichenputhur, Tamil Nadu 629402"), or null
  * while the client has not sent it.
  */
@@ -52,12 +52,14 @@ export async function getFaqs() {
 }
 
 async function faqTokens(): Promise<Record<string, string>> {
-  const [business, upvc, offices, products] = await Promise.all([getBusiness(), getUpvcSpec(), getOffices(), getProducts()]);
+  const [business, upvc, offices, products, area] = await Promise.all([getBusiness(), getUpvcSpec(), getOffices(), getProducts(), getServiceArea()]);
   // Lower-case for mid-sentence use, but keep proper nouns ("French door").
   const midSentence = (t: string) => (/^French\b/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
   const typesOf = (id: string) => joinList((products.find((p) => p.id === id)?.types ?? []).map(midSentence));
   return {
     rate: `₹${upvc.ratePerSqFt} per sq ft`,
+    rateIncludes: joinList(upvc.rateIncludes),
+    rateExtra: joinList(upvc.rateExtra),
     /** The 4 ft x 4 ft window used as the example wherever the rate is explained. */
     examplePrice: formatRupees(roughPrice(16, upvc.ratePerSqFt)),
     reinforcement: `${upvc.reinforcementThicknessMm}mm`,
@@ -70,7 +72,8 @@ async function faqTokens(): Promise<Record<string, string>> {
     glassOptions: joinList(upvc.glassOptions.map((g, i) => (i === 0 ? g : g.toLowerCase()))),
     windowTypes: typesOf("windows"),
     doorTypes: typesOf("doors"),
-    offices: joinList(offices.map((o) => o.city)),
+    districts: area.districtList,
+    places: joinList(offices.flatMap((o) => [o.city, ...(o.second ? [o.second.locality] : [])])),
     foundedYear: String(business.foundedYear),
     founder: business.founder,
   };
@@ -92,6 +95,12 @@ export async function getUpvcSpec() {
   return { ...data, turnaroundWeeks: Math.round(data.turnaroundDays / 7) };
 }
 
+/** Districts where they measure and fit, as a list and as "A, B and C" for sentences. */
+export async function getServiceArea() {
+  const { districts } = required(await getEntry("serviceArea", "service-area"), "serviceArea/service-area").data;
+  return { districts, districtList: joinList(districts) };
+}
+
 export async function getWhyChooseUs() {
   return required(await getEntry("whyChooseUs", "why-choose-us"), "whyChooseUs/why-choose-us").data;
 }
@@ -101,9 +110,6 @@ export function joinList(items: string[]) {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
-
-/** "Nagercoil, Salem and Hosur" */
-export const joinCities = joinList;
 
 /** "1 week", "2 weeks" */
 export function pluralWeeks(weeks: number) {

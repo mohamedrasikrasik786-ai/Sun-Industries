@@ -15,7 +15,7 @@ interface Props {
 
 const { filenames, columns = 3 } = Astro.props as Props;
 
-const { phone } = await getBusiness();
+const { whatsapp } = await getBusiness();
 const files = filenames.map(getGalleryPhoto);
 
 // Full-size version for the lightbox, generated at build time.
@@ -24,7 +24,7 @@ const fullSizes = await Promise.all(
 );
 ---
 
-    <div data-gallery data-wa={internationalDigits(phone)}>
+    <div data-gallery data-wa={internationalDigits(whatsapp)}>
       <ul class:list={["grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6", columns === 4 ? "lg:grid-cols-4" : "md:grid-cols-3"]}>
         {files.map((entry, i) => (
           <li>

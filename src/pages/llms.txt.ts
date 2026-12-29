@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getBusiness, getFaqs, getOffices, getProducts, getUpvcSpec, joinList } from "../lib/content";
+import { getBusiness, getFaqs, getOffices, getProducts, getServiceArea, getUpvcSpec, joinList } from "../lib/content";
 import { absoluteUrl } from "../lib/seo";
 
 // Plain-text summary for AI assistants (llmstxt.org format). Built from the
@@ -12,22 +12,25 @@ export const GET: APIRoute = async ({ site }) => {
     getProducts(),
     getFaqs(),
   ]);
+  const { districtList } = await getServiceArea();
   const url = (path: string) => absoluteUrl(path, site);
 
   const text = `# ${business.name}
 
-> ${business.name} makes and fits uPVC windows, uPVC doors and mosquito mesh in Tamil Nadu, India, with offices in ${joinList(offices.map((o) => o.city))}. Founded in ${business.foundedYear} by ${business.founder}.
+> ${business.name} makes and fits uPVC windows, uPVC doors and mosquito mesh in Tamil Nadu, India, with its workshop in ${offices[0].city}. Founded in ${business.foundedYear} by ${business.founder}.
 
 ## Key facts
 
-- Rate: ₹${upvc.ratePerSqFt} per sq ft (uPVC)
+- Rate: from ₹${upvc.ratePerSqFt} per sq ft (uPVC), including ${joinList(upvc.rateIncludes)}. Some types cost more, and ${joinList(upvc.rateExtra)} are extra
 - Steel reinforcement: ${upvc.reinforcementThicknessMm}mm inside every uPVC frame
 - Gasket: ${upvc.gasketMaterial}
 - Warranty: ${upvc.frameWarrantyYears} years on the frame, ${upvc.hardwareWarrantyYears} year on the hardware
 - Order to fitting: about ${upvc.turnaroundDays} days
 - Glass options: ${joinList(upvc.glassOptions)}
-- Phone and WhatsApp: ${business.phone}
-${business.otherPhones.length ? `- Other phone numbers: ${business.otherPhones.join(", ")}\n` : ""}${business.email ? `- Email: ${business.email}\n` : ""}- Offices: ${offices.map((o) => [`${o.city} (${o.district})`, o.addressLine, o.hours, o.second && `second address: ${o.second.address}, ${o.second.locality} ${o.second.postalCode}`].filter(Boolean).join(", ")).join("; ")}
+- Phone: ${business.phone}
+- WhatsApp: ${business.whatsapp}
+${business.otherPhones.length ? `- Other phone numbers: ${business.otherPhones.join(", ")}\n` : ""}${business.email ? `- Email: ${business.email}\n` : ""}- Service area: ${districtList} districts, Tamil Nadu
+- Where to visit: ${offices.map((o) => [`${o.city} (${o.district})`, o.addressLine, o.hours, o.second && `also: ${o.second.address}, ${o.second.locality} ${o.second.postalCode}`].filter(Boolean).join(", ")).join("; ")}
 - Google rating: ${business.googleRating.toFixed(1)} from ${business.googleReviewCount} reviews
 
 ## Products

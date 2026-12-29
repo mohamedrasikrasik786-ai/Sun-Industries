@@ -2,12 +2,13 @@
 /** Closes every page with the facts people look for: who we are, where, and how to reach us. */
 import { Image } from "astro:assets";
 import logo from "../../assets/Logos/logo-light.svg";
-import { getBusiness, getOffices, getProducts, joinCities } from "../../lib/content";
+import { getBusiness, getOffices, getProducts, getServiceArea } from "../../lib/content";
 import { telHref, whatsappHref } from "../../lib/phone";
 
 const business = await getBusiness();
-const [main, ...others] = await getOffices();
+const [main] = await getOffices();
 const products = await getProducts();
+const { districtList } = await getServiceArea();
 
 const pages = [
   ...products.map((p) => ({ label: p.name, href: `/products#${p.id}` })),
@@ -24,10 +25,11 @@ const link = "inline-block py-1 text-white/85 hover:text-white hover:underline";
     <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
       <div class="lg:col-span-4">
         <a href="/" class="flex items-center gap-2.5 text-xl font-bold tracking-tight">
-          <Image src={logo} alt="" class="h-14 w-auto" />
+          <Image src={logo} alt="" class="h-10 w-auto" />
           {business.name}
         </a>
         <p class="mt-3 max-w-[34ch] text-white/75">Makers of uPVC windows, uPVC doors and mosquito mesh. Started in {business.foundedYear}.</p>
+        <p class="mt-3 max-w-[34ch] text-white/75">We work in {districtList} districts.</p>
       </div>
 
       <div class="lg:col-span-3">
@@ -37,19 +39,18 @@ const link = "inline-block py-1 text-white/85 hover:text-white hover:underline";
         {main.mapUrl && <a href={main.mapUrl} target="_blank" rel="noopener noreferrer" class="mt-1 inline-block py-1 font-bold underline decoration-white/40 hover:decoration-white">Get directions</a>}
         {main.second && (
           <address class="mt-3 not-italic text-white/85">
-            <span class="block">Second address (to see windows, use the one above):</span>
-            {main.second.address}, {main.second.locality} {main.second.postalCode}
+            <span class="block">Also in {main.second.locality}:</span>
+            {main.second.address}, {main.second.postalCode}
             <a href={main.second.mapUrl} target="_blank" rel="noopener noreferrer" class="block w-fit py-1 font-bold underline decoration-white/40 hover:decoration-white" aria-label={`Get directions to ${main.second.locality}`}>Get directions</a>
           </address>
         )}
-        <p class="mt-3 text-white/75">Also in {joinCities(others.map((o) => o.city))}</p>
       </div>
 
       <div class="lg:col-span-3">
         <h2 class="text-base text-white">Call or write</h2>
         <ul class="mt-1">
           {[business.phone, ...business.otherPhones].map((n) => <li><a href={telHref(n)} class:list={[link, "tabular"]}>{n}</a></li>)}
-          <li><a href={whatsappHref(business.phone, "Hi, I'd like a quote for uPVC windows or doors.")} target="_blank" rel="noopener noreferrer" class={link}>WhatsApp</a></li>
+          <li><a href={whatsappHref(business.whatsapp, "Hi, I'd like a quote for uPVC windows or doors.")} target="_blank" rel="noopener noreferrer" class={link}>WhatsApp</a></li>
           {business.email && <li><a href={`mailto:${business.email}`} class={link}>{business.email}</a></li>}
         </ul>
       </div>

@@ -4,39 +4,37 @@ import PageHeader from "../components/ui/PageHeader.astro";
 import Photo from "../components/ui/Photo.astro";
 import RevealImage from "../components/ui/RevealImage.astro";
 import VisitBlock from "../components/sections/VisitBlock.astro";
-import { getBusiness, getOffices, getUpvcSpec, joinCities, pluralWeeks } from "../lib/content";
+import { getBusiness, getOffices, getServiceArea, getUpvcSpec, pluralWeeks } from "../lib/content";
 import { getGalleryPhoto } from "../lib/gallery";
 
 const business = await getBusiness();
-const offices = await getOffices();
+const [main] = await getOffices();
+const { districtList } = await getServiceArea();
 const upvc = await getUpvcSpec();
-const cities = joinCities(offices.map((o) => o.city));
 const workshop = getGalleryPhoto("workshop-frame-welding.jpg");
 const fitted = getGalleryPhoto("upvc-window-top-ventilator.jpg");
 ---
 
 <BaseLayout
   title={`About Us: uPVC Window & Door Maker, Started ${business.foundedYear}`}
-  description={`Sun Industries makes and fits uPVC windows and doors. ${business.founder} started the company in ${business.foundedYear}. Workshop in Nagercoil, offices in ${cities}.`}
+  description={`Sun Industries makes and fits uPVC windows and doors. ${business.founder} started the company in ${business.foundedYear}. Our workshop is in ${main.city}, Tamil Nadu.`}
   breadcrumb="About Us"
 >
   <PageHeader title="We make uPVC windows and doors in Nagercoil" />
-  <div data-panes>
   <Photo
     src={workshop.image}
     alt={workshop.alt}
     widths={[480, 800, 1200, 1600, 2200]}
     sizes="100vw"
     priority
-    class="aspect-[4/3] w-full object-cover object-[16%_50%] sm:aspect-[5/2] sm:object-[50%_47%] lg:max-h-[34rem]"
+    class="aspect-[4/3] w-full object-cover object-[16%_50%] sm:aspect-[5/2] sm:object-[50%_47%] lg:max-h-[36rem]"
   />
-  </div>
 
   <section class="px-page py-section">
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-7">
         <p class="text-[1.375rem] leading-snug text-ink sm:text-[1.625rem]">
-          {business.founder} started {business.name} in {business.foundedYear}. Today we make uPVC windows, uPVC doors and mosquito mesh, and we have offices in {cities}.
+          {business.founder} started {business.name} in {business.foundedYear}. Today we make uPVC windows, uPVC doors and mosquito mesh in our own workshop in {main.city}, and fit them in {districtList} districts.
         </p>
 
         <h2 class="mt-12 text-[1.625rem]">We make what we sell</h2>

@@ -3,7 +3,7 @@
     "id": "price",
     "order": 1,
     "question": "How much do uPVC windows cost?",
-    "answer": "Our uPVC rate is {rate}. A window 4 ft wide and 4 ft high is 16 sq ft, so about {examplePrice}. Ask us what the rate covers: glass, fitting and tax. Book a free site measurement and we will give you the final price for your openings."
+    "answer": "Our uPVC windows start at {rate}, with {rateIncludes} included. A window 4 ft wide and 4 ft high is 16 sq ft, so from about {examplePrice}. Some types cost more, and {rateExtra} are extra. Book a free site measurement and we will give you the final price for your openings."
   },
   {
     "id": "types",
@@ -63,7 +63,7 @@
     "id": "area",
     "order": 11,
     "question": "Do you cover my area?",
-    "answer": "We have offices in {offices}. Tell us your town on WhatsApp or by phone and we will say if we can come."
+    "answer": "We measure and fit in {districts} districts. If you live outside them, send us your town on WhatsApp or call, and we will tell you if we can come."
   },
   {
     "id": "since",

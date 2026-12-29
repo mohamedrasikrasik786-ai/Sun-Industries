@@ -3,7 +3,7 @@
  * also visible on the page, as Google requires. Fields the client has not
  * sent yet (street address, hours, email, map links) are left out, not guessed.
  */
-import { REGION, getBusiness, getOffices, getProducts, getUpvcSpec, joinCities } from "./content";
+import { REGION, getBusiness, getOffices, getProducts, getServiceArea, getUpvcSpec } from "./content";
 import { internationalDigits } from "./phone";
 import { absoluteUrl, type Crumb } from "./seo";
 
@@ -31,6 +31,11 @@ function officeAddress(office: Pick<Office, "address" | "locality" | "postalCode
   });
 }
 
+async function areaServed() {
+  const { districts } = await getServiceArea();
+  return districts.map((d) => ({ "@type": "AdministrativeArea", name: `${d} district, ${REGION}` }));
+}
+
 export async function siteSchema(site: URL, imageUrl: string) {
   const business = await getBusiness();
   const offices = await getOffices();
@@ -55,7 +60,7 @@ export async function siteSchema(site: URL, imageUrl: string) {
         "@id": businessId,
         name: business.name,
         url: site.href,
-        description: `${business.name} makes and fits uPVC windows, uPVC doors and mosquito mesh, with offices in ${joinCities(offices.map((o) => o.city))}.`,
+        description: `${business.name} makes and fits uPVC windows, uPVC doors and mosquito mesh, made in its own workshop in ${main.city}.`,
         telephone: e164(business.phone),
         email: business.email,
         image: imageUrl,
@@ -65,8 +70,8 @@ export async function siteSchema(site: URL, imageUrl: string) {
         address: main ? officeAddress(main) : null,
         hasMap: main?.mapUrl,
         openingHours: main?.openingHours,
-        priceRange: `₹${upvc.ratePerSqFt} per sq ft`,
-        areaServed: offices.map((o) => ({ "@type": "City", name: o.city })),
+        priceRange: `From ₹${upvc.ratePerSqFt} per sq ft`,
+        areaServed: await areaServed(),
         department: [
           ...offices.flatMap((o) => (o.second ? [{ ...o.second, city: o.second.locality, phone: o.phone }] : [])),
           ...branches,
@@ -96,20 +101,19 @@ export async function siteSchema(site: URL, imageUrl: string) {
 /** Products page: the uPVC service with its published unit price. */
 export async function upvcServiceSchema(site: URL) {
   const upvc = await getUpvcSpec();
-  const offices = await getOffices();
   return {
     "@context": "https://schema.org",
     "@type": "Service",
     name: "uPVC windows and doors, made to measure",
     serviceType: "uPVC window and door fabrication and fitting",
     provider: { "@id": `${site.href}#business` },
-    areaServed: offices.map((o) => ({ "@type": "City", name: o.city })),
+    areaServed: await areaServed(),
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
       priceSpecification: {
         "@type": "UnitPriceSpecification",
-        price: upvc.ratePerSqFt,
+        minPrice: upvc.ratePerSqFt,
         priceCurrency: "INR",
         unitText: "sq ft",
       },

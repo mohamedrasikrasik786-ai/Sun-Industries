@@ -9,11 +9,11 @@ import { ChevronDown, Menu, Phone, X } from "@lucide/astro";
 import Button from "../ui/Button.astro";
 import TypeDrawing from "../ui/TypeDrawing.astro";
 import logo from "../../assets/Logos/logo.svg";
-import { getBusiness, getOffices, getProducts, getUpvcSpec, joinCities, joinList, splitGlass } from "../../lib/content";
+import { getBusiness, getOffices, getProducts, getUpvcSpec, joinList, splitGlass } from "../../lib/content";
 import { telHref, whatsappHref } from "../../lib/phone";
 
-const { phone, name } = await getBusiness();
-const [main, ...others] = await getOffices();
+const { phone, whatsapp: whatsappNumber, name } = await getBusiness();
+const [main] = await getOffices();
 const upvc = await getUpvcSpec();
 const glassTypes = joinList(splitGlass(upvc.glassOptions).types).toLowerCase().replace(/ and ([^,]+)$/, " or $1");
 
@@ -29,7 +29,7 @@ const navLinks = [
 ];
 
 const ctaHref = "/contact#enquiry";
-const whatsapp = whatsappHref(phone, "Hi, I'd like a quote for uPVC windows or doors.");
+const whatsapp = whatsappHref(whatsappNumber, "Hi, I'd like a quote for uPVC windows or doors.");
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const currentPage = (href: string) => (current.startsWith(href) ? "page" : undefined);
 // The bar under a tab sits on the header's bottom edge: grey on hover, green on the current page.
@@ -41,8 +41,8 @@ const barLink = "font-bold text-white hover:underline";
 <div class="hidden bg-ink text-sm text-white/80 lg:block">
   <div class="flex h-9 items-center justify-between gap-6 px-page">
     <p>
-      Workshop in <a href="/#visit" class={barLink}>{main.city}</a>, offices in{" "}
-      <a href="/contact" class={barLink}>{joinCities(others.map((o) => o.city))}</a>
+      Workshop in <a href="/#visit" class={barLink}>{main.city}</a>
+      {main.second && <>, also in <a href="/contact" class={barLink}>{main.second.locality}</a></>}
     </p>
     <div class="flex items-center gap-6">
       {main.hours && <p>{main.hours}</p>}
@@ -57,7 +57,7 @@ const barLink = "font-bold text-white hover:underline";
 <header class="sticky top-0 z-40 border-b border-haze bg-surface">
   <div class="flex h-16 items-center justify-between gap-6 px-page">
     <a href="/" class="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[1.3125rem] font-bold tracking-tight text-ink">
-      <Image src={logo} alt="" loading="eager" class="h-12 w-auto" />
+      <Image src={logo} alt="" loading="eager" class="h-10 w-auto" />
       {name}
     </a>
 
@@ -94,7 +94,7 @@ const barLink = "font-bold text-white hover:underline";
           </div>
           <div class="bg-mist">
             <div class="flex items-center justify-between gap-8 px-page py-3.5">
-              <p><span class="font-bold">₹{upvc.ratePerSqFt} per sq ft.</span> <span class="text-muted">Choose {glassTypes} glass.</span></p>
+              <p><span class="font-bold">From ₹{upvc.ratePerSqFt} per sq ft.</span> <span class="text-muted">Choose {glassTypes} glass.</span></p>
               <p class="flex gap-7">
                 <a href="/products#glass" class="link">Glass options</a>
                 <a href="/products#specs" class="link">Inside the frame</a>
@@ -147,7 +147,7 @@ const barLink = "font-bold text-white hover:underline";
         {navLinks.map((item) => <a href={item.href} class="border-b border-haze py-3.5 text-lg font-bold text-ink" aria-current={currentPage(item.href)}>{item.label}</a>)}
       </div>
       <p class="mt-5 text-muted">
-        Workshop in {main.city}, offices in {joinCities(others.map((o) => o.city))}.
+        Workshop in {main.city}{main.second && `, also in ${main.second.locality}`}.
         {main.hours && <><br />{main.hours}</>}
       </p>
       <a href={telHref(phone)} class="mt-2 inline-flex min-h-11 items-center gap-2 text-xl font-bold text-ink tabular">

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/ui/PageHeader.astro";
+import Wall from "../components/ui/Wall.astro";
 import GalleryGrid from "../components/sections/GalleryGrid.astro";
 import VisitBlock from "../components/sections/VisitBlock.astro";
 import { galleryGroups } from "../lib/gallery";
@@ -17,15 +17,18 @@ const sections = [
   description="Photos of uPVC windows and doors made by Sun Industries: casement and fixed windows, French doors, stained and frosted glass doors."
   breadcrumb="Our Work"
 >
-  <PageHeader
-    title="uPVC windows and doors we have made"
-    lead="All our own work. Tap a photo to see it full size, and ask us for one like it."
-  />
-  <div class="space-y-14 px-page pb-section lg:space-y-20">
+  <section class="wall work-wall -mt-px">
+    <div class="px-page pt-6 lg:pt-10">
+      <h1 class="max-w-[19ch] text-[2.375rem] leading-none text-brand-deep sm:text-[3.25rem] lg:text-[4rem]">uPVC windows and doors we have made</h1>
+      <p class="mt-5 max-w-[52ch] text-lg text-ink">Tap a door or window to open it. They are ours; the rooms behind them are drawn. The full photos are below.</p>
+    </div>
+    <Wall openFirst ids={["stained", "casement", "french", "ventilator", "floral"]} class="work-row" />
+  </section>
+  <div class="space-y-14 px-page py-section lg:space-y-20">
     {
       sections.map((s) => (
         <section id={s.id} class="scroll-mt-20">
-          <h2 class="mb-6 text-[1.875rem] sm:text-[2.375rem]">{s.title}</h2>
+          <h2 class="mb-6 text-[2rem] sm:text-[2.75rem]">{s.title}</h2>
           <GalleryGrid columns={4} filenames={s.photos.map((p) => p.filename)} />
         </section>
       ))
@@ -33,3 +36,13 @@ const sections = [
   </div>
   <VisitBlock />
 </BaseLayout>
+
+<style>
+  .work-wall {
+    --door: clamp(20rem, 31vw, 30rem);
+  }
+  .work-wall :global(.work-row) {
+    --start: max(1.25rem, (100% - 80rem) / 2);
+    justify-content: safe center;
+  }
+</style>

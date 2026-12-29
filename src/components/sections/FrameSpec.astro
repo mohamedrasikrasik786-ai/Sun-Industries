@@ -31,7 +31,8 @@ const parts = [
 const terms = [
   { label: "Frame warranty", value: `${upvc.frameWarrantyYears} years` },
   { label: "Hardware warranty", value: `${upvc.hardwareWarrantyYears} year${upvc.hardwareWarrantyYears === 1 ? "" : "s"}` },
-  { label: "Rate", value: `₹${upvc.ratePerSqFt} per sq ft` },
+  { label: "Rate", value: `From ₹${upvc.ratePerSqFt} per sq ft` },
+  { label: "Included", value: joinList(upvc.rateIncludes).replace(/^./, (c) => c.toUpperCase()) },
   { label: "Order to fitting", value: `About ${pluralWeeks(upvc.turnaroundWeeks)}` },
 ];
 ---
@@ -44,7 +45,7 @@ const terms = [
     </figure>
 
     <div class="lg:col-span-6">
-      <h2 class="text-[1.875rem] sm:text-[2.375rem]">What is inside the frame</h2>
+      <h2 class="text-[2rem] sm:text-[2.75rem]">What is inside the frame</h2>
       <p class="mb-8 mt-3 max-w-[56ch] text-lg text-muted">
         You cannot see these parts once a window is fitted, so ask every maker about them, including us.
       </p>

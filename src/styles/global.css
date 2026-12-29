@@ -1,9 +1,15 @@
 @import "tailwindcss";
-@import "./motion.css";
 
-/* The open workshop: real photographs of the place, the work and the frames
-   lead every page; type is plain and calm around them. White ground, one blue
-   block (the visit). Blue and green come from the client's logo. */
+/* The wall: pages open on a house wall painted the sky blue of the client's own
+   photos, with their real doors and windows fitted in it. White ground below,
+   one blue signboard (the visit). Blue and green come from the client's logo. */
+
+@font-face {
+  font-family: "Anek";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/anek-latin-heading.woff2") format("woff2");
+}
 
 @font-face {
   font-family: "Sofia Sans";
@@ -61,6 +67,25 @@
   line-gap-override: 0%;
 }
 
+@font-face {
+  font-family: "Anek Stand-in Roboto";
+  font-weight: 700;
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 112.6%;
+  ascent-override: 79.9%;
+  descent-override: 17.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anek Stand-in Arial";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 101.1%;
+  ascent-override: 89%;
+  descent-override: 19.8%;
+  line-gap-override: 0%;
+}
+
 @theme {
   /* Text, footer and top bar: a near-black navy that sits with the logo's blue */
   --color-ink: #0d1730;
@@ -68,6 +93,10 @@
   --color-page: #ffffff;
   --color-surface: #ffffff;
   --color-mist: #f2f5fb;
+  /* The painted wall, its skirting and the floor under it */
+  --color-wall: #b4d8dd;
+  --color-skirting: #6fa5b0;
+  --color-floor: #d5dbe0;
   /* 1px rules and borders */
   --color-haze: #dbe1ec;
   --color-rule: #c1cad9;
@@ -87,6 +116,7 @@
   --color-whatsapp-deep: #1c9e51;
 
   --font-sans: "Sofia Sans", "Sofia Stand-in Roboto", "Sofia Stand-in Arial", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek", "Anek Stand-in Roboto", "Anek Stand-in Arial", "Sofia Sans", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Sofia Sans", "Sofia Stand-in Roboto", "Sofia Stand-in Arial", ui-sans-serif, system-ui, sans-serif;
 
   /* Vertical rhythm of a normal section: py-section, pb-section */
@@ -139,9 +169,10 @@
   h2,
   h3 {
     text-wrap: balance;
+    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.12;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
   }
 
   p,
@@ -183,6 +214,14 @@
   background-color: var(--color-rule);
   border: 3px solid var(--color-page);
   border-radius: 10px;
+}
+
+/* The painted wall with its floor. --door is how tall a door stands in it. */
+.wall {
+  --floor: 3.75rem;
+  --skirting: 0.75rem;
+  position: relative;
+  background: linear-gradient(to top, var(--color-floor) calc(var(--floor) - var(--skirting)), var(--color-skirting) 0, var(--color-skirting) var(--floor), var(--color-wall) 0);
 }
 
 /* Page side padding, shared by every full-width section and the header. */

@@ -9,12 +9,11 @@
  * optional and nothing stops the button from opening it.
  * Without JavaScript the form still posts to Web3Forms when a key exists.
  *
- * What they need and the nearest office are tap choices with the towns and
- * products all in view, then name and phone.
+ * What they need is a tap choice with every product in view, then name and phone.
  * variant "full" adds a message box (Contact page); "quick" does not (home page).
  */
 import TypeDrawing from "../ui/TypeDrawing.astro";
-import { getBusiness, getOffices, getProducts } from "../../lib/content";
+import { getBusiness, getProducts } from "../../lib/content";
 import { internationalDigits } from "../../lib/phone";
 
 interface Props {
@@ -29,10 +28,9 @@ const { variant = "full", id = "enquiry-form", class: className = "" } = Astro.p
 const business = await getBusiness();
 // "uPVC Windows" reads better as "Windows" on a small choice.
 const products = (await getProducts()).map((p) => ({ ...p, formLabel: p.shortName.replace("uPVC ", "") }));
-const offices = await getOffices();
 
 const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
-const waDigits = internationalDigits(business.phone);
+const waDigits = internationalDigits(business.whatsapp);
 const quick = variant === "quick";
 // The button says what will really happen: without a key it opens WhatsApp.
 const submitText = accessKey ? (quick ? "Book a free site measurement" : "Send enquiry") : "Send request on WhatsApp";
@@ -71,20 +69,6 @@ const f = (name: string) => `${id}-${name}`;
             <input type="checkbox" name="product" value={p.shortName} class="sr-only" data-product={p.id} />
             <TypeDrawing type={p.id} class="size-10 sm:size-11" />
             {p.formLabel}
-          </label>
-        ))
-      }
-    </div>
-  </fieldset>
-
-  <fieldset>
-    <legend class={legend}>Nearest office</legend>
-    <div class="grid grid-cols-3 gap-2 sm:gap-3">
-      {
-        offices.map((o) => (
-          <label class:list={[choice, "min-h-12 justify-center px-2 text-[0.9375rem] sm:text-base"]}>
-            <input type="radio" name="office" value={o.city} class="sr-only" />
-            {o.city}
           </label>
         ))
       }
@@ -183,7 +167,6 @@ const f = (name: string) => `${id}-${name}`;
         data.get("name") && `Name: ${data.get("name")}`,
         data.get("phone") && `Phone: ${data.get("phone")}`,
         data.get("product") && `I need: ${data.get("product")}`,
-        data.get("office") && `Nearest office: ${data.get("office")}`,
         data.get("message") && `Message: ${data.get("message")}`,
       ].filter(Boolean);
       return `https://wa.me/${wa}?text=${encodeURIComponent(lines.join("\n"))}`;

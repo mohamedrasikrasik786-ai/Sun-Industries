@@ -1,6 +1,22 @@
 # Sun Industries, Project Status
 
-Last updated: 2026-12-23 (redesign "The open workshop", branch `plan1-structure`)
+Last updated: 2026-12-29 (rooms behind the doors, branch `plan1-structure`)
+
+## Rooms behind the doors (2026-12-29)
+
+Rasik liked the wall but not the workshop photo seen through the open doors, and turned down a garden. Each door and window now opens onto its own room, lit like the wall outside: French doors, the hall; stained glass door, the entrance; floral door, the kitchen; casement window, a bedroom; tall window, the dining room. Each has one fact painted on the wall (warranty, time, price, free measuring, made here). The planner opens onto the same hall. The rooms are 3D pictures (`scripts/rooms/`), and Our Work says so. The doors and windows are still the client's photos.
+
+## Redesign: "The wall" (2026-12-28)
+
+Rasik: the site looked good but generic, the photo reveal too. New direction in DESIGN.md: every page opens on a sky-blue house wall, the colour in the client's own photos, with five of their real doors and windows cut out, straightened and fitted in it. They swing open (onto the workshop photo at first, rooms since 2026-12-29). New on home: a planner to size a window, open it, see a rough price and send it on WhatsApp (replaces the list of types). The visit is now a signboard in front of the workshop. Headings in Anek Latin. Removed: the sash reveal, rising words, section title unveil, home gallery, `Range`.
+
+## Service area: three districts (2026-12-28)
+
+The client covers Kanyakumari, Tirunelveli and Thoothukudi districts. Shown on Home (hero and facts), Contact, About, the FAQ, footer, Google data, llms.txt and the share picture, all from `service-area.json`.
+
+## Client's form answers applied (2026-12-23)
+
+Salem and Hosur are off the whole site (pages, form, schema, llms.txt, share picture) at the client's request, and `check-site.mjs` fails if they return. `OfficeMap` is deleted: one town needs no state map. ₹330 now reads "from", with glass and fitting included and transport and GST extra. WhatsApp goes to 073051 15270, calls to 094439 09071. Nalloor is a place to visit. Still open: profile brand spelling, new showroom location, domain and hosting, adding the Google reviews. All answers: `CLIENT-FORM.md`.
 
 ## Review link and WhatsApp button fix (2026-12-23)
 

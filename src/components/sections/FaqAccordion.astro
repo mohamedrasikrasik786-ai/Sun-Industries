@@ -23,7 +23,7 @@ const {
   class: className = "",
 } = Astro.props as Props;
 
-const { phone } = await getBusiness();
+const { phone, whatsapp } = await getBusiness();
 const all = await getFaqs();
 const faqs = ids
   ? ids.map((id) => {
@@ -50,7 +50,7 @@ const schema = {
       <h2 class="max-w-[14ch] text-[1.875rem] text-ink sm:text-[2.375rem]">{title}</h2>
       <p class="mt-4 max-w-[34ch] text-muted">
         Not answered here? Call <a href={telHref(phone)} class="whitespace-nowrap font-bold text-ink tabular hover:text-brand-deep">{phone}</a>{" "}
-        or <a href={whatsappHref(phone, "Hi, I have a question about uPVC windows or doors.")} target="_blank" rel="noopener noreferrer" class="link">ask on WhatsApp</a>.
+        or <a href={whatsappHref(whatsapp, "Hi, I have a question about uPVC windows or doors.")} target="_blank" rel="noopener noreferrer" class="link">ask on WhatsApp</a>.
       </p>
     </div>
     <div class="divide-y divide-haze border-y border-rule lg:col-span-8">

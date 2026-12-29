@@ -9,7 +9,7 @@ web
 ## Users
 
 Two audiences with equal weight (confirmed 2026-12-12):
-- Homeowners building or renovating a house in and around Nagercoil, Salem and Hosur (Tamil Nadu), mostly on phones, comparing local uPVC fabricators on rate and quality before calling.
+- Homeowners building or renovating a house in Kanyakumari, Tirunelveli and Thoothukudi districts (Tamil Nadu), mostly on phones, comparing local uPVC fabricators on rate and quality before calling.
 - Builders, contractors and architects placing larger or repeat orders for projects.
 
 Both want to know, fast: what Sun Industries makes, what is inside the frame, what it costs, and how to reach the nearest office.
@@ -26,7 +26,7 @@ Sun Industries states the exact spec before you pay (1.2mm steel reinforcement i
 
 - Visitors arrive from Google search, Google Maps and WhatsApp links; most read on a phone.
 - The buying route: call or WhatsApp, free site measurement at the home or site, made to measure in the workshop, fitted by the team. About 1 week from order to fitting.
-- Three offices: Nagercoil (Kanyakumari District), Salem (Salem District), Hosur (Krishnagiri District). Nagercoil has its address, map link and hours (Monday to Saturday, 8:30 AM to 6 PM, read from the Google listing 2026-12-22). Salem and Hosur details are not yet provided.
+- Two places to visit: the workshop in Kottakarai, Nagercoil (Monday to Saturday, 8:30 AM to 6 PM) and Nalloor (9 AM to 6 PM). Salem and Hosur are not shown, at the client's request (2026-12-23). A new showroom location is coming.
 
 ## Capabilities and Constraints
 
@@ -34,7 +34,8 @@ Sun Industries states the exact spec before you pay (1.2mm steel reinforcement i
 - Products: uPVC windows (sliding 2-track, sliding 3-track, casement, fixed, ventilator), uPVC doors (sliding, French, casement), mosquito mesh. Never add steel windows/doors, laser cutting, clamps or printing.
 - Glass options: 4, 5, 6, 8mm; toughened, frosted, tinted, double glazed.
 - Enquiry form sends by Web3Forms when a key is set, otherwise opens WhatsApp.
-- Undecided / pending from the client: profile brand, whether ₹330 is a starting or flat rate and what it includes, warranty terms, office addresses, email, real reviews, more photos, logo files and brand colours.
+- Rate: from ₹330 per sq ft with glass and fitting; transport and GST extra; some types cost more.
+- Pending from the client: exact profile brand name, new showroom location, domain and hosting, more photos.
 
 ## Brand Commitments
 

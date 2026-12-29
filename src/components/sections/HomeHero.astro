@@ -1,43 +1,56 @@
 ---
 /**
- * Home first viewport: what we make and where, the two ways to reach us, and
- * one wide photograph of our own workshop.
+ * Home first viewport: a house wall with our own doors and windows in it, what
+ * we make and where painted on it, and the two ways to reach us. The French
+ * doors swing open onto a hall as the page opens.
  */
-import Photo from "../ui/Photo.astro";
 import Button from "../ui/Button.astro";
-import RisingWords from "../ui/RisingWords.astro";
-import { getBusiness, getOffices } from "../../lib/content";
-import { getGalleryPhoto } from "../../lib/gallery";
+import Wall from "../ui/Wall.astro";
+import { getBusiness, getOffices, getServiceArea } from "../../lib/content";
 import { telHref } from "../../lib/phone";
 
 const business = await getBusiness();
 const [main] = await getOffices();
-const photo = getGalleryPhoto("workshop-frame-welding.jpg");
+const { districtList } = await getServiceArea();
 ---
 
-<section class="flex flex-col lg:h-[calc(100svh-6.25rem)] lg:max-h-[56rem] lg:min-h-[38rem]">
-  <div class="grid gap-6 px-page pb-9 pt-9 sm:pt-12 lg:grid-cols-12 lg:items-end lg:gap-12 lg:pb-12 lg:pt-14">
-    <h1 class="text-[2.375rem] leading-[1.06] text-ink sm:text-[3.25rem] lg:col-span-7 lg:text-[3.75rem]">
-      <RisingWords text={`uPVC windows and doors, made in our own workshop in ${main.city}`} />
+<section class="wall hero lg:flex lg:items-end">
+  <div class="px-page pt-8 sm:pt-12 lg:w-[41%] lg:shrink-0 lg:self-center lg:pb-[calc(var(--floor)+2rem)] lg:pr-0 lg:pt-10">
+    <h1 class="text-[2.5rem] leading-[0.98] text-brand-deep sm:text-[3.5rem] lg:text-[clamp(2.75rem,4.3vw,4.25rem)]">
+      uPVC windows and doors, made in our own workshop in {main.city}
     </h1>
-    <div class="lg:col-span-5" data-hero-actions>
-      <p class="max-w-[44ch] text-lg text-muted">
-        We are {business.name}, started in {business.foundedYear}. We measure your openings, make the frames and fit them.
+    <div data-hero-actions>
+      <p class="mt-5 max-w-[40ch] text-lg text-ink">
+        We are {business.name}, started in {business.foundedYear}. We come to you to measure and fit in <span class="font-bold">{districtList}</span> districts.
       </p>
-      <div class="mt-6 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
+      <div class="mt-6 flex flex-wrap gap-3">
         <Button href="#visit">Visit us in {main.city}</Button>
         <Button href={telHref(business.phone)} variant="outline">Call {business.phone}</Button>
       </div>
     </div>
   </div>
-  <div class="min-h-0 flex-1 bg-mist" data-panes>
-    <Photo
-      src={photo.image}
-      alt={photo.alt}
-      widths={[480, 800, 1200, 1600, 2200]}
-      sizes="100vw"
-      priority
-      class="aspect-square w-full object-cover object-[16%_50%] sm:aspect-[2/1] lg:aspect-auto lg:h-full lg:object-[50%_47%]"
-    />
-  </div>
+  <Wall openFirst class="hero-row lg:min-w-0 lg:flex-1" />
 </section>
+
+<style>
+  .hero {
+    --door: clamp(20rem, 88vw, 26rem);
+  }
+  .hero :global(.hero-row) {
+    --start: 1.25rem;
+  }
+  @media (width >= 48rem) {
+    .hero :global(.hero-row) {
+      --start: 2.75rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .hero {
+      min-height: min(calc(100svh - 6.25rem), 56rem);
+      --door: clamp(26rem, min(calc(100svh - 15.5rem), 39vw), 44rem);
+    }
+    .hero :global(.hero-row) {
+      --start: clamp(2.5rem, 5vw, 6rem);
+    }
+  }
+</style>

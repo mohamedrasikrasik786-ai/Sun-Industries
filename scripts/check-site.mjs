@@ -12,6 +12,7 @@ if (!fs.existsSync(dist)) throw new Error("No dist/ folder. Run `npm run build` 
 const NEVER = [
   [/—/, "em dash"],
   [/laser cut|pipe clamp|uv print|steel (door|window)s?\b/i, "a product Sun Industries does not sell here"],
+  [/\b(salem|hosur)\b/i, "an office the client asked us to leave out"],
   [/lorem ipsum|to be provided|\bTODO\b|undefined|\bNaN\b/i, "leftover placeholder text"],
 ];
 

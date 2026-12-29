@@ -3,23 +3,22 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/ui/PageHeader.astro";
 import Button from "../components/ui/Button.astro";
 import EnquiryForm from "../components/sections/EnquiryForm.astro";
-import { getBusiness, getOffices, joinCities } from "../lib/content";
+import { getBusiness, getOffices, getServiceArea } from "../lib/content";
 import { telHref, whatsappHref } from "../lib/phone";
 
 const business = await getBusiness();
-const offices = await getOffices();
-const [main, ...others] = offices;
-const cities = joinCities(offices.map((o) => o.city));
+const [main] = await getOffices();
+const { districtList } = await getServiceArea();
 ---
 
 <BaseLayout
   title="Contact Us & Book a Free Site Measurement"
-  description={`Visit, call, WhatsApp or send an enquiry for uPVC windows, doors or mosquito mesh, and book a free site measurement. Offices in ${cities}.`}
+  description={`Book a free site measurement for uPVC windows, doors or mosquito mesh in ${districtList}. Visit, call or WhatsApp us.`}
   breadcrumb="Contact"
 >
-  <PageHeader title="Visit us, call, or send your sizes" />
+  <PageHeader title="Visit us, call, or send your sizes" pieces={["french"]} />
 
-  <section class="px-page pb-section">
+  <section class="px-page py-section">
     <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
       <div class="lg:col-span-5">
         <h2 class="text-[1.625rem]">{main.city}</h2>
@@ -28,10 +27,9 @@ const cities = joinCities(offices.map((o) => o.city));
         {main.mapUrl && <Button href={main.mapUrl} variant="outline" external class="mt-5">Get directions</Button>}
         {main.second && (
           <div class="mt-7">
-            <h3 class="text-xl">Also nearby in {main.second.locality}</h3>
+            <h3 class="text-xl">Also in {main.second.locality}</h3>
             <address class="mt-1.5 not-italic">{main.second.address}, Tamil Nadu {main.second.postalCode}</address>
             {main.second.hours && <p class="mt-1 text-muted">Open {main.second.hours}</p>}
-            <p class="mt-1 text-muted">To see windows and doors, come to the workshop above.</p>
             <a href={main.second.mapUrl} target="_blank" rel="noopener noreferrer" class="link inline-block py-2" aria-label={`Get directions to ${main.second.locality}`}>Get directions</a>
           </div>
         )}
@@ -42,20 +40,13 @@ const cities = joinCities(offices.map((o) => o.city));
           Or call{" "}
           {business.otherPhones.map((n, i) => <>{i > 0 && " or "}<a href={telHref(n)} class="whitespace-nowrap font-bold text-ink tabular hover:text-brand-deep">{n}</a></>)}
         </p>
-        <Button href={whatsappHref(business.phone, "Hi, I'd like to get in touch with Sun Industries.")} variant="whatsapp" external class="mt-5">Chat on WhatsApp</Button>
+        <Button href={whatsappHref(business.whatsapp, "Hi, I'd like to get in touch with Sun Industries.")} variant="whatsapp" external class="mt-5">WhatsApp {business.whatsapp}</Button>
         {business.email && <p class="mt-5"><a href={`mailto:${business.email}`} class="link break-words">{business.email}</a></p>}
-
-        <h2 class="mt-10 border-t border-rule pt-8 text-[1.625rem]">{joinCities(others.map((o) => o.city))}</h2>
-        {others.some((o) => o.addressLine) ? (
-          others.map((o) => <p class="mt-2 text-lg"><span class="font-bold">{o.city}:</span> {o.addressLine ?? "call us for the address"}</p>)
-        ) : (
-          <p class="mt-2 max-w-[44ch] text-lg text-muted">We have an office in both. Call the number above and we will tell you where to come.</p>
-        )}
       </div>
 
       <div id="enquiry" class="scroll-mt-24 self-start rounded-surface bg-mist p-5 sm:p-10 lg:col-span-7">
         <h2 class="text-[1.625rem]">Book a free site measurement</h2>
-        <p class="mb-7 mt-2 text-muted">Or ask for a price. Rough sizes are fine, we measure everything ourselves before making it.</p>
+        <p class="mb-7 mt-2 text-muted">We come to homes and sites in {districtList} districts. You can also ask for a price: rough sizes are fine.</p>
         <EnquiryForm />
       </div>
     </div>

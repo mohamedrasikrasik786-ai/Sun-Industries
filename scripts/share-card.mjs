@@ -13,18 +13,19 @@ const chrome = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Pro
 if (!chrome) throw new Error("Chrome or Edge not found");
 
 const { foundedYear } = JSON.parse(fs.readFileSync("src/content/business/business.json", "utf8"))[0];
-const cities = JSON.parse(fs.readFileSync("src/content/offices.json", "utf8")).map((o) => o.city);
+const { districts } = JSON.parse(fs.readFileSync("src/content/service-area.json", "utf8"))[0];
 const data = (file, type) => `data:${type};base64,${fs.readFileSync(file, "base64")}`;
 
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:S;src:url(${data("public/fonts/sofia-sans-latin.woff2", "font/woff2")});font-weight:100 1000}
-*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;display:flex;font-family:S;color:#0d1730;background:#fff}
-main{width:640px;padding:56px 48px 56px 64px;display:flex;flex-direction:column}
+@font-face{font-family:A;src:url(${data("public/fonts/anek-latin-heading.woff2", "font/woff2")});font-weight:700}
+*{margin:0;box-sizing:border-box}body{position:relative;width:1200px;height:630px;display:flex;font-family:S;color:#0d1730;background:linear-gradient(to top,#d5dbe0 34px,#6fa5b0 0,#6fa5b0 46px,#b4d8dd 0)}
+main{width:660px;padding:48px 0 86px 60px;display:flex;flex-direction:column}
 .logo{display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700;letter-spacing:-.02em}.logo img{height:92px}
-h1{margin-top:auto;font-size:68px;line-height:1.04;letter-spacing:-.025em}p{margin-top:22px;font-size:32px;line-height:1.3;color:#4a5469}
-.photo{flex:1;background:url(${data("src/assets/gallery/upvc-windows-white-house.jpg", "image/jpeg")}) 50% 62%/cover}
+h1{margin-top:auto;font:700 74px/.98 A;letter-spacing:-.015em;color:#0032ad}p{margin-top:22px;font-size:32px;line-height:1.3;color:#0d1730}
+.door{position:absolute;box-shadow:0 0 0 1px #0d173033,10px 14px 22px -8px #08304273}.a{height:500px;bottom:46px;left:690px}.b{height:290px;top:84px;left:955px}
 </style><main><div class="logo"><img src="${data("src/assets/Logos/logo.svg", "image/svg+xml")}">Sun Industries</div>
-<h1>uPVC windows, doors and mosquito mesh</h1><p>Made to measure. Started in ${foundedYear}.<br>${cities.slice(0, -1).join(", ")} and ${cities.at(-1)}</p></main><div class="photo"></div>`;
+<h1>uPVC windows, doors and mosquito mesh</h1><p>Made to measure. Started in ${foundedYear}.<br>${districts.join(", ")}</p></main>${["stained", "casement"].map((id, i) => `<img class="door ${"ab"[i]}" src="${data(`src/assets/wall/${id}.jpg`, "image/jpeg")}">`).join("")}`;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "share-"));
 fs.writeFileSync(path.join(tmp, "card.html"), html);

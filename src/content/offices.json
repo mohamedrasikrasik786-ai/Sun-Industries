@@ -20,35 +20,5 @@
       "hours": "Monday to Saturday, 9 AM to 6 PM",
       "openingHours": "Mo-Sa 09:00-18:00"
     }
-  },
-  {
-    "id": "salem",
-    "city": "Salem",
-    "district": "Salem District",
-    "order": 2,
-    "role": null,
-    "address": null,
-    "locality": null,
-    "postalCode": null,
-    "mapUrl": null,
-    "phone": null,
-    "hours": null,
-    "openingHours": null,
-    "second": null
-  },
-  {
-    "id": "hosur",
-    "city": "Hosur",
-    "district": "Krishnagiri District",
-    "order": 3,
-    "role": null,
-    "address": null,
-    "locality": null,
-    "postalCode": null,
-    "mapUrl": null,
-    "phone": null,
-    "hours": null,
-    "openingHours": null,
-    "second": null
   }
 ]

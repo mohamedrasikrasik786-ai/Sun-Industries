@@ -135,17 +135,19 @@ Done in minutes once the answers arrive, because every slot is already wired to 
 - The 5 photos taken from her own Google listing may be used, including the worker seen from behind. The workshop photos show the Nagercoil workshop.
 - Hours from the listing: Monday to Saturday, 8:30 AM to 6 PM.
 - The frames in the workshop photos (Sep 2022) have "VENUS" printed on the film. Is Venus the profile brand? Not published; put it in `specs/upvc.json` `profileBrand` once confirmed.
-- **Is ₹330 the rate to quote from, for windows and doors alike, and does it include glass and fitting?** More urgent now: the price calculator on Products uses it. It says "rough price" and "we give you the final price after measuring".
+- ~~Is ₹330 the rate to quote from?~~ **Answered 2026-12-23:** a starting price, with glass and fitting. Transport and GST are extra.
 - **At launch:** switch on the https redirect in `public/.htaccess` once the SSL certificate works.
 - **Logo original.** She sent a JPG; we traced it. Ask for the original file (AI, CDR, PDF or SVG) if she has it, and show her the white-letter version used in the footer.
-- **Nalloor address** (her second Maps link, 4.29/5 Gnanam Nager) is on the site since 2026-12-22 as a second address near Nagercoil: Home, Contact, footer, Google schema. Its Google photo shows pipe clamps, so the site sends window customers to the Kottakarai workshop. Ask her: is it still in use, and can customers visit it?
-- **Mosquito mesh is not in her list of work** (WhatsApp) but is on the site. In the Google Form as question 1.
+- **Nalloor:** confirmed 2026-12-23 as a place customers can visit.
+- **Mosquito mesh:** confirmed 2026-12-23, still made and fitted.
 - Her list also has pipe clamp powder coating, interior, hardware, glass UV printing and laser cutting. Left off on purpose: Rasik decided uPVC only.
-- Salem and Hosur are on the home page map and list, but only as "Call for the address". Their addresses are still missing.
+- **Salem and Hosur:** removed 2026-12-23, the client does not want them shown. A new showroom location is coming from her.
 - "VENUS" is also clearly printed on the fitted frosted-glass door (Our Work page).
 - Still wanted: a photo of the shop front, Mr. Iyappan or the team, and fitted mosquito mesh.
 
 **2026-12-16:** the open items below are cut down to one final Google Form in `CLIENT-FORM.md` (13 questions). Items we can decide ourselves are decided there and not asked.
+
+**2026-12-23:** the form is answered, see the table in `CLIENT-FORM.md`. Rows 1, 9, 13 and 14 below are closed; row 6 has permission to use the Google reviews; rows 3 (domain) and 8 (brand spelling) are still open.
 
 | # | What we need | Where it goes |
 |---|---|---|

@@ -1,26 +1,25 @@
 ---
 /**
  * Who the visitor is buying from: the founder and the promise with facts they
- * can check on the left, and all three places to reach us on a map beside it.
+ * can check on the left, beside a house we fitted.
  */
-import OfficeMap from "../ui/OfficeMap.astro";
-import { getBusiness, getOffices, getUpvcSpec, joinCities, pluralWeeks } from "../../lib/content";
-import { telHref } from "../../lib/phone";
+import Photo from "../ui/Photo.astro";
+import { getBusiness, getOffices, getServiceArea, getUpvcSpec, joinList, pluralWeeks } from "../../lib/content";
+import { getGalleryPhoto } from "../../lib/gallery";
 
 const business = await getBusiness();
-const offices = await getOffices();
+const [main] = await getOffices();
+const { districtList } = await getServiceArea();
 const upvc = await getUpvcSpec();
-// Offices whose address the client has not sent: one line for all of them.
-const toCall = offices.filter((o) => !o.addressLine).map((o) => o.city);
-const [main, ...others] = offices;
+const photo = getGalleryPhoto("upvc-windows-white-house.jpg");
 const years = (n: number) => `${n} year${n === 1 ? "" : "s"}`;
 ---
 
-<section class="px-page pb-section">
+<section class="px-page py-section">
   <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
     <div class="flex flex-col">
-      <h2 class="text-[1.875rem] sm:text-[2.375rem]">Who you are buying from</h2>
-      <p class="mt-5 text-[1.375rem] leading-snug text-ink sm:text-[1.75rem] lg:text-[2rem] lg:leading-[1.25]">
+      <h2 class="text-[2.125rem] sm:text-[3rem]">Who you are buying from</h2>
+      <p class="mt-5 text-[1.375rem] leading-snug text-ink sm:text-[1.625rem]">
         {business.founder} started {business.name} in {business.foundedYear}. We are the maker, not a reseller.
       </p>
       <p class="mt-4 max-w-[56ch] text-lg text-muted">You deal with one company from the first call to the finished window.</p>
@@ -28,7 +27,11 @@ const years = (n: number) => `${n} year${n === 1 ? "" : "s"}`;
       <dl class="mt-10 border-t-2 border-ink lg:grid lg:flex-1 lg:auto-rows-fr lg:[&>div]:content-center [&>div]:grid [&>div]:grid-cols-[8.5rem_1fr] [&>div]:items-baseline [&>div]:gap-4 [&>div]:border-b [&>div]:border-haze [&>div]:py-3.5 [&_dd]:text-xl [&_dd]:font-bold [&_dd]:leading-snug [&_dt]:text-muted">
         <div>
           <dt>Our rate</dt>
-          <dd>₹{upvc.ratePerSqFt} per sq ft</dd>
+          <dd>From ₹{upvc.ratePerSqFt} per sq ft, with {joinList(upvc.rateIncludes)}</dd>
+        </div>
+        <div>
+          <dt>We work in</dt>
+          <dd>{districtList}</dd>
         </div>
         <div>
           <dt>Warranty</dt>
@@ -41,7 +44,7 @@ const years = (n: number) => `${n} year${n === 1 ? "" : "s"}`;
         <div>
           <dt>On Google</dt>
           <dd>
-            <a href={offices[0].mapUrl} target="_blank" rel="noopener noreferrer" class="underline decoration-rule hover:text-brand-deep hover:decoration-brand-deep">
+            <a href={main.mapUrl} target="_blank" rel="noopener noreferrer" class="underline decoration-rule hover:text-brand-deep hover:decoration-brand-deep">
               {business.googleRating.toFixed(1)} out of 5, {business.googleReviewCount} reviews
             </a>
           </dd>
@@ -50,37 +53,14 @@ const years = (n: number) => `${n} year${n === 1 ? "" : "s"}`;
       <p class="mt-5"><a href="/about" class="link">More about {business.name}</a></p>
     </div>
 
-    <div class="grid gap-8 rounded-surface bg-mist p-5 sm:grid-cols-[10fr_12fr] sm:p-8">
-      <OfficeMap class="self-center max-sm:hidden [--map-halo:var(--color-mist)]" />
-      <div class="flex flex-col justify-center">
-        <h3 class="text-[1.5rem]">Where to find us</h3>
-        <div class="mt-5 border-t border-rule py-4">
-          <h4 class="text-xl font-bold leading-tight">{main.city}, workshop and office</h4>
-          <p class="mt-1.5 text-muted">{[main.address, main.locality, main.postalCode].filter(Boolean).join(", ")}{main.hours && <><br />{main.hours}</>}</p>
-          {main.mapUrl && <a href={main.mapUrl} target="_blank" rel="noopener noreferrer" class="link inline-block py-1.5">Get directions</a>}
-        </div>
-        {main.second && (
-          <div class="border-t border-rule py-4">
-            <h4 class="text-xl font-bold leading-tight">{main.second.locality}, second address</h4>
-            <p class="mt-1.5 text-muted">To see windows and doors, go to the workshop above.<br />{main.second.address}, {main.second.postalCode}</p>
-            <a href={main.second.mapUrl} target="_blank" rel="noopener noreferrer" class="link inline-block py-1.5" aria-label={`Get directions to ${main.second.locality}`}>Get directions</a>
-          </div>
-        )}
-        {others.filter((o) => o.addressLine).map((o) => (
-          <div class="border-t border-rule py-4">
-            <h4 class="text-xl font-bold leading-tight">{o.city}, office</h4>
-            <p class="mt-1.5 text-muted">{o.addressLine}{o.hours && <><br />{o.hours}</>}</p>
-            {o.mapUrl && <a href={o.mapUrl} target="_blank" rel="noopener noreferrer" class="link inline-block py-1.5" aria-label={`Get directions to ${o.city}`}>Get directions</a>}
-          </div>
-        ))}
-        {toCall.length > 0 && (
-          <div class="border-t border-rule pt-4">
-            <h4 class="text-xl font-bold leading-tight">{joinCities(toCall)}</h4>
-            <p class="mt-1.5 text-muted">Call before you travel and we will tell you where to come.</p>
-            <a href={telHref(business.phone)} class="link inline-block py-1.5 tabular">Call {business.phone}</a>
-          </div>
-        )}
-      </div>
-    </div>
+    <figure class="max-lg:order-first">
+      <Photo
+        src={photo.image}
+        alt={photo.alt}
+        widths={[480, 720, 960, 1200]}
+        sizes="(min-width: 1024px) 620px, 100vw"
+        class="aspect-[4/3] h-full w-full rounded-surface object-cover object-[50%_62%] lg:aspect-auto"
+      />
+    </figure>
   </div>
 </section>

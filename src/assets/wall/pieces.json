@@ -1,0 +1,83 @@
+{
+  "french": {
+    "photo": "upvc-french-doors-white.jpg",
+    "leaves": [
+      {
+        "hinge": "left",
+        "x": 0.0468,
+        "y": 0.0314,
+        "w": 0.4197,
+        "h": 0.9531
+      },
+      {
+        "hinge": "right",
+        "x": 0.4665,
+        "y": 0.0316,
+        "w": 0.4918,
+        "h": 0.9622
+      }
+    ]
+  },
+  "stained": {
+    "photo": "upvc-door-stained-glass-fitted.jpg",
+    "leaves": [
+      {
+        "hinge": "right",
+        "x": 0.0703,
+        "y": 0.0343,
+        "w": 0.86,
+        "h": 0.9561
+      }
+    ]
+  },
+  "ventilator": {
+    "photo": "upvc-window-top-ventilator.jpg",
+    "leaves": [
+      {
+        "hinge": "left",
+        "x": 0.0428,
+        "y": 0.2595,
+        "w": 0.4583,
+        "h": 0.7324
+      },
+      {
+        "hinge": "right",
+        "x": 0.5011,
+        "y": 0.2598,
+        "w": 0.4562,
+        "h": 0.7321
+      }
+    ]
+  },
+  "floral": {
+    "photo": "upvc-door-floral-glass.jpg",
+    "leaves": [
+      {
+        "hinge": "right",
+        "x": 0.0624,
+        "y": 0.0288,
+        "w": 0.8669,
+        "h": 0.9394
+      }
+    ]
+  },
+  "casement": {
+    "photo": "upvc-casement-window-blue-wall.jpg",
+    "leaves": [
+      {
+        "hinge": "left",
+        "x": 0.0228,
+        "y": 0.0157,
+        "w": 0.4785,
+        "h": 0.9638
+      },
+      {
+        "hinge": "right",
+        "x": 0.5013,
+        "y": 0.0194,
+        "w": 0.4635,
+        "h": 0.9627
+      }
+    ]
+  }
+}
