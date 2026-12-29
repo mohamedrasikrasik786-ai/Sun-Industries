@@ -2,8 +2,8 @@
  * The home page as a walk. You stand in front of the French doors; scrolling
  * opens them and takes you through into a round showroom. There the camera goes
  * up close to one window at a time, the room steps back into the dark, and the
- * window opens the way that kind of window opens. The last door lets you out
- * onto the rest of the page.
+ * window opens the way that kind of window opens. Through the last door you see
+ * the next section of the page, and walking through it is how you get there.
  *
  * Raw WebGL2, no library; the doors and windows are built in joinery.ts. Units
  * are metres, the room is centred on 0,0 and the way in is at +z. The camera is
@@ -47,10 +47,19 @@ const FACADE = RADIUS + 0.24;
 const STAND = 3.6; // from the door, before the first step
 const EYE = 1.52;
 const SHADOW = 1536;
-/** The parts of the walk, as shares of the whole. For each stop: you arrive, it is open, you leave. */
-const DOOR = 0.12;
-const TIMES = [[0.33, 0.405, 0.435], [0.505, 0.575, 0.61], [0.675, 0.74, 0.77], [0.835, 0.885, 0.91], [0.957, 0.985, 1]];
-const CLOSE = 0.255; // the first window is met close up, at its corner
+/**
+ * The length of the walk and its moments, in screens of scrolling. The track in
+ * HomeHero.astro is this long plus TAIL: the screen you start on and a breath
+ * at the end. For each stop: you arrive, it is open, you leave.
+ */
+const LENGTH = 16;
+const TAIL = 1.1;
+const share = (screens: number) => screens / LENGTH;
+const DOOR = share(1.2);
+const TIMES = [[3.7, 4.6, 5], [6.5, 7.3, 7.7], [9.2, 10, 10.4], [11.8, 12.6, 12.9], [14, 14.9, 16]].map((stop) => stop.map(share));
+const CLOSE = share(2.7); // the first window is met close up, at its corner
+/** The fastest the camera goes, in screens a second, however hard someone scrolls. It hurries only when far behind. */
+const PACE = 1.1;
 
 const rad = Math.PI / 180;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -123,10 +132,12 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
   const canvas = stage.querySelector("canvas")!;
   const poster = stage.querySelector<HTMLElement>("[data-poster]")!;
   const intro = stage.querySelector<HTMLElement>("[data-intro]")!;
+  const beyond = stage.querySelector<HTMLElement>("[data-beyond]")!;
+  const page = track.parentElement!.querySelector<HTMLElement>("[data-page]")!;
   const words = [...stage.querySelectorAll<HTMLElement>("[data-words]")];
   const touch = matchMedia("(hover: none)").matches;
   const force = location.search.includes("walk=force");
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !force })!;
+  const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !force })!;
   if (!gl) return false;
 
   /* ---- programs: the room, and the room seen from the lamp ---- */
@@ -306,7 +317,7 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
       { t: 0, deg: -180, r: FACADE + STAND, y: 1.3, yaw: 0, focal: start.focal, cx: 0.5, cy: start.line },
       { t: DOOR * 0.55, deg: -180, r: FACADE + STAND * 0.36, y: 1.36, yaw: 0, focal: mix(start.focal, focal, 0.25), cx: 0.5, cy: mix(start.line, 0.46, 0.4) },
       { t: DOOR, deg: -180, r: RADIUS - 0.7, y: 1.46, yaw: 0, focal: mix(start.focal, focal, 0.8), cx: 0.5, cy: 0.46 },
-      { t: 0.162, deg: -166, r: 4.6, y: EYE, yaw: -14, focal, cx: 0.5, cy: 0.46 },
+      { t: share(1.75), deg: -166, r: 4.6, y: EYE, yaw: -14, focal, cx: 0.5, cy: 0.46 },
     ];
     /** Standing `far` in front of a point on a piece, `round` degrees to its side, with that point at `cx, cy` on the screen. */
     const face = (t: number, item: Item, round: number, far: number, cx: number, cy: number, [s, h]: Vec2 = [0, item.piece.size[1] / 2]) => {
@@ -325,13 +336,13 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
       const [cx, cy] = portrait ? [0.5, 0.36] : [0.34, 0.48];
       if (i === 0) {
         const corner: Vec2 = [w / 2 - 0.13, portrait ? 0.2 : h - 0.2]; // on a phone the words stand under it
-        face(0.212, item, 34, 3.1, 0.5, 0.46); // see the whole window before going up to it
-        face(CLOSE - 0.012, item, 28, 0.74, portrait ? 0.6 : 0.36, portrait ? 0.42 : 0.45, corner);
-        face(CLOSE + 0.022, item, 12, 0.6, portrait ? 0.6 : 0.36, portrait ? 0.42 : 0.45, corner);
+        face(share(2.2), item, 34, 3.1, 0.5, 0.46); // see the whole window before going up to it
+        face(CLOSE - share(0.1), item, 28, 0.74, portrait ? 0.6 : 0.36, portrait ? 0.42 : 0.45, corner);
+        face(CLOSE + share(0.25), item, 12, 0.6, portrait ? 0.6 : 0.36, portrait ? 0.42 : 0.45, corner);
       }
       if (item.exit) {
-        face(arrive - 0.018, item, -13, far * 1.06, cx, cy);
-        face(arrive + 0.012, item, -4, far * 0.94, 0.5, cy);
+        face(arrive - share(0.15), item, -13, far * 1.06, cx, cy);
+        face(arrive + share(0.15), item, -4, far * 0.94, 0.5, cy);
         face(1, item, 0, 0.35, 0.5, 0.46, [0, EYE - 0.12]);
         return;
       }
@@ -341,7 +352,7 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
       // step back a little on the way to the next one
       const next = items[i + 1];
       const half = (item.at + next.at) / 2;
-      poses.push({ t: mix(leave, TIMES[i + 1][0], 0.5), deg: half - 3, r: portrait ? 2.2 : 3.2, y: EYE, yaw: half + 4, focal, cx: 0.48, cy: 0.46 });
+      poses.push({ t: mix(leave, TIMES[i + 1][0], 0.5), deg: half - 3, r: portrait ? 0.9 : 3.8, y: EYE, yaw: half + 4, focal, cx: 0.48, cy: 0.46 });
     });
     path = CHANNELS.map((name) => through(poses.map((q) => q.t), poses.map((q) => q[name])));
   }
@@ -354,16 +365,74 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
     return { eye: [x, y, z] as Vec3, to: [Math.sin(turn), -Math.cos(turn)] as Vec2, focal, cx, cy: cy + look.y * 0.012 * smooth(0, DOOR, p) };
   }
 
+  /* ---- through the last door: the page itself ---- */
+  /** Where a piece's opening is on the screen, seen straight on. */
+  function opening(item: Item, cam: ReturnType<typeof camera>) {
+    const [l, , r, t] = item.piece.opening;
+    const [dx, dz] = [item.place[12] - cam.eye[0], item.place[14] - cam.eye[2]];
+    const zoom = cam.focal / (cam.to[0] * dx + cam.to[1] * dz);
+    return { middle: cam.cx * W + zoom * (-cam.to[1] * dx + cam.to[0] * dz), width: (r - l) * zoom, top: cam.cy * H - (item.base + t - cam.eye[1]) * zoom };
+  }
+  /** How the page stands behind the door at first: its scale, and the spot on it that is in front of your eyes. */
+  let first = { width: 1, zoom: 1, scale: 1, x: 0, y: 0 };
+  const exit = items.find((item) => item.exit)!;
+  const REVEAL = [TIMES.at(-1)![0] - share(0.05), TIMES.at(-1)![0] + share(0.3)] as const;
+
+  /** A picture of the page's first sections: nothing in it can be reached, the real ones follow in the same place. */
+  function copyPage() {
+    beyond.replaceChildren(
+      ...[...page.children].slice(0, 2).map((section) => {
+        const copy = section.cloneNode(true) as HTMLElement;
+        for (const el of [copy, ...copy.querySelectorAll<HTMLElement>("*")]) {
+          el.removeAttribute("id");
+          el.removeAttribute("data-planner");
+          if (el instanceof HTMLInputElement && el.name) el.name = `beyond-${el.name}`;
+        }
+        return copy;
+      }),
+    );
+  }
+  function planBeyond() {
+    const cam = camera(REVEAL[0]);
+    const door = opening(exit, cam);
+    // On a phone the whole width of the page fits the doorway; on a wide screen the drawn window and its sizes do.
+    const drawing = beyond.querySelector<HTMLElement>("[data-stage]");
+    const box = drawing && { left: drawing.getBoundingClientRect().left - beyond.getBoundingClientRect().left, width: drawing.offsetWidth };
+    const wide = !portrait && box;
+    const scale = door.width / (wide ? Math.min(W, box.width, 640) : W);
+    first = { width: door.width, zoom: opening(exit, camera(1)).width / door.width, scale, x: wide ? box.left + box.width / 2 : W / 2, y: (cam.cy * H - door.top) / scale };
+  }
+  function showBeyond(p: number, cam: ReturnType<typeof camera>) {
+    // The real page takes over only once it has arrived in exactly the same place.
+    const inside = p < 1 || page.getBoundingClientRect().top > stage.getBoundingClientRect().top + 0.5;
+    if (inside && track.dataset.inside === undefined) {
+      copyPage();
+      beyond.style.transform = "";
+      planBeyond();
+    }
+    track.toggleAttribute("data-inside", inside);
+    const near = p > REVEAL[0];
+    beyond.parentElement!.style.visibility = near ? "visible" : "hidden";
+    if (!near) return;
+    // It comes closer as the doorway does, and is life size when you are through.
+    const door = opening(exit, cam);
+    const k = 1 - (1 - clamp(Math.log(door.width / first.width) / Math.log(first.zoom))) ** 2;
+    const scale = first.scale ** (1 - k);
+    const [x, y] = [mix(door.middle, W / 2, k), cam.cy * H];
+    beyond.style.transform = k === 1 ? "" : `translate(${x - mix(first.x, W / 2, k) * scale}px, ${y - mix(first.y, y, k) * scale}px) scale(${scale})`;
+  }
+
   const clear = () => gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   function draw(p: number) {
     const cam = camera(p);
-    door.open = smooth(0.006, DOOR * 0.72, p);
+    showBeyond(p, cam);
+    door.open = smooth(share(0.05), DOOR * 0.76, p);
     // Which piece you stand at, and how much the room has stepped back for it.
     let [here, focus] = [door, 0];
     items.forEach((item, i) => {
       const [arrive, open, leave] = TIMES[i];
-      item.open = smooth(arrive - (item.exit ? 0.012 : 0.004), open, p);
-      const near = smooth((i ? arrive : CLOSE) - 0.045, (i ? arrive : CLOSE) - 0.012, p) * (1 - smooth(leave + 0.004, leave + 0.036, p));
+      item.open = smooth(arrive - share(item.exit ? 0.1 : 0.04), open, p);
+      const near = smooth((i ? arrive : CLOSE) - share(i ? 0.8 : 0.5), (i ? arrive : CLOSE) - share(0.1), p) * (1 - smooth(leave + share(0.05), leave + share(0.65), p));
       if (near > 0) [here, focus] = [item, near];
     });
     const placed = new Map([door, ...items].map((item) => [item, matrices(item)]));
@@ -374,6 +443,7 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
         gl.drawArrays(gl.TRIANGLES, m[which].start, m[which].count);
       });
     gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0, 0, 0, 1);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -401,7 +471,6 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
       gl.uniform1f(u("uFacade"), FACADE);
       gl.uniform1f(u("uCeiling"), CEILING);
       gl.uniform1f(u("uOpen"), door.open);
-      gl.uniform1f(u("uFade"), smooth(0.972, 0.998, p));
       gl.uniform1f(u("uFocus"), focus);
       gl.uniform2f(u("uFocusAt"), here.at * rad * RADIUS, here.piece.size[0] / 2);
       gl.uniform4fv(u("uItem"), [...items, door].flatMap((it) => [it.at * rad * RADIUS, it.base + it.piece.size[1] / 2, it.piece.size[0] / 2, it.piece.size[1] / 2]));
@@ -434,7 +503,12 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
         gl.uniform3fv(u("uAcross"), item.across);
         gl.uniform3fv(u("uOut"), item.out);
         gl.uniform3fv(u("uLamp"), item.lamp);
-        if (item.behind) whole(item.behind, item.place);
+        if (item.behind) {
+          gl.uniform1f(u("uThrough"), item.exit && !reflecting ? smooth(...REVEAL, p) : 0);
+          if (item.exit) gl.disable(gl.BLEND); // it clears what is behind it, down to the page
+          whole(item.behind, item.place);
+          gl.enable(gl.BLEND);
+        }
         parts(item, "solid", u);
         gl.depthMask(false);
         parts(item, "glass", u);
@@ -453,15 +527,15 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
     gl.viewport(0, 0, canvas.width, canvas.height);
     pass(false);
 
-    const away = smooth(0.008, 0.05, p);
+    const away = smooth(share(0.07), share(0.45), p);
     intro.style.opacity = String(1 - away);
     intro.style.transform = `translateY(${-away * 2.5}rem)`;
     intro.style.visibility = away === 1 ? "hidden" : "";
-    stage.dataset.walking = String(p > 0.07 && p < 0.96);
+    stage.dataset.walking = String(p > share(0.65) && p < share(14.1));
     // The words beside each piece, held to the wall: first the close-up, then one for each stop.
-    [[CLOSE + 0.004, CLOSE + 0.02, items[0]] as const, ...items.map((item, i) => [TIMES[i][0], TIMES[i][2], item] as const)].forEach(([from, to, item], i) => {
+    [[CLOSE + share(0.04), CLOSE + share(0.25), items[0]] as const, ...items.map((item, i) => [TIMES[i][0], TIMES[i][2], item] as const)].forEach(([from, to, item], i) => {
       const last = item.exit;
-      const show = smooth(from - 0.016, from - 0.002, p) * (1 - (last ? smooth(from + 0.004, from + 0.014, p) : smooth(to + 0.002, to + 0.016, p)));
+      const show = smooth(from - share(0.2), from - share(0.02), p) * (1 - (last ? smooth(from + share(0.06), from + share(0.2), p) : smooth(to + share(0.02), to + share(0.18), p)));
       const el = words[i];
       el.style.opacity = String(show);
       el.style.visibility = show ? "visible" : "hidden";
@@ -475,8 +549,8 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
   }
 
   /* ---- moving ---- */
-  // The last screen of the track is where the page slides up over the white.
-  const wanted = () => clamp(-track.getBoundingClientRect().top / (track.offsetHeight - 1.9 * innerHeight));
+  const wanted = () => clamp((-track.getBoundingClientRect().top / track.offsetHeight) * ((LENGTH + TAIL) / LENGTH));
+  let before = wanted();
   let [lead, at, frame, last, slow, visible, ready] = [wanted(), wanted(), 0, 0, 0, true, false];
   function tick(now: number) {
     frame = 0;
@@ -497,10 +571,15 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
       return value + (to - value) * (1 - Math.exp(-dt / ms));
     };
     // A jump, by a link or the scrollbar, is not walked.
-    if (Math.abs(wanted() - at) > 0.4) lead = at = wanted();
+    const goal = wanted();
+    if (Math.abs(goal - before) > share(3)) lead = at = goal;
+    before = goal;
     // Two followers in a row: the camera sets off softly as well as stopping softly.
-    lead = follow(lead, wanted(), 130, 0.00004);
-    at = follow(at, lead, 110, 0.00004);
+    // A hard flick does not throw you past a window: the camera keeps to a walking pace.
+    const behind = Math.abs(goal - lead);
+    const most = share(PACE + Math.max(0, behind * LENGTH - 3) * 1.6) * (dt / 1000);
+    lead += clamp(follow(lead, goal, 170, 0.00003) - lead, -most, most);
+    at = follow(at, lead, 190, 0.00003);
     look.x = follow(look.x, look.toX, 300, 0.002);
     look.y = follow(look.y, look.toY, 300, 0.002);
     draw(at);
@@ -534,6 +613,10 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
     const perMetre = photo.height / door.piece.size[1];
     start = { focal: perMetre * (STAND - 0.079), line: (photo.bottom - box.top - 1.3 * perMetre) / H };
     plan();
+    if (beyond.firstChild) {
+      beyond.style.transform = "";
+      planBeyond();
+    }
     if (ready) draw(at);
   }
 
@@ -542,8 +625,11 @@ export async function open(track: HTMLElement, stage: HTMLElement, way: Stop, st
   new ResizeObserver(size).observe(stage);
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
+    // Out of sight, the walk is over at once; and it does not replay when you come back up.
+    lead = at = before = wanted();
     last = 0;
     if (visible) request();
+    else draw(at);
   }).observe(stage);
   addEventListener("scroll", request, { passive: true });
   if (!touch)

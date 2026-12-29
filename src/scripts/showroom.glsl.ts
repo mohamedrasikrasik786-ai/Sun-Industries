@@ -21,7 +21,7 @@ in vec3 vPos; in vec3 vLocal; in vec2 vUv; in vec3 vNormal; in float vShade; fla
 uniform sampler2D uPhoto, uMirror, uNoise; uniform sampler2DShadow uShadow;
 uniform mat4 uLampView;
 uniform vec3 uEye; uniform vec2 uSize;
-uniform float uRadius, uFacade, uCeiling, uOpen, uFade, uFlip;
+uniform float uRadius, uFacade, uCeiling, uOpen, uFlip;
 uniform float uFocus;      // 0 walking through the room, 1 standing at a piece
 uniform vec2 uFocusAt;     // that piece on the wall: along it, half its width
 uniform float uShadowed;   // is the piece being drawn the one the lamp is on
@@ -29,6 +29,7 @@ uniform vec4 uItem[6];     // along the wall, height of its middle, half width, 
 uniform vec3 uAcross, uOut, uLamp; // the piece being drawn: its right, its front, its lamp
 uniform vec2 uHole;        // size of the opening being drawn
 uniform float uAspect;     // shape of the picture behind it
+uniform float uThrough;    // the last door: 0 daylight, 1 a hole with the page standing behind it
 uniform float uGlow;       // how far the piece being drawn is open
 out vec4 outColour;
 
@@ -235,6 +236,7 @@ void main() {
   } else if (vKind == 9) {                               // daylight past the last door
     vec2 e = min(vUv, 1.0 - vUv);
     c = vec3(1.0) * mix(0.86, 1.25, smoothstep(0.0, 0.12, min(e.x, e.y)));
+    alpha = 1.0 - uThrough;
   }
 
   if (solid || vKind == 5 || vKind == 10) {
@@ -246,8 +248,8 @@ void main() {
   vec3 over = max(c - 0.75, 0.0);
   c = min(c, 0.75) + 0.25 * (1.0 - exp(-over * 4.0));
   c = pow(c, vec3(1.0 / 2.2));
-  c += (hash(gl_FragCoord.xy * 0.017) - 0.5) * (2.2 / 255.0) * (1.0 - uFade);
-  outColour = vec4(mix(c, vec3(1.0), uFade), mix(alpha, 1.0, uFade));
+  c += (hash(gl_FragCoord.xy * 0.017) - 0.5) * (2.2 / 255.0);
+  outColour = vec4(vKind == 9 ? c * alpha : c, alpha);
 }`;
 export const ROOM = both("ROOM");
 export const JOINERY = both("JOINERY");

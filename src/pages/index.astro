@@ -19,10 +19,12 @@ const upvc = await getUpvcSpec();
   description={`uPVC windows, doors and mosquito mesh made in Nagercoil and fitted in ${districtList}. From ₹${upvc.ratePerSqFt}/sq ft with glass and fitting.`}
 >
   <HomeHero />
-  <Planner />
-  <WhoWeAre />
-  <VisitBlock />
-
-  <FrameSpec />
-  <HowToOrder />
+  {/* One solid layer: you walk onto it through the last door (HomeHero), and it must cover the walk. */}
+  <div class="relative z-1 bg-surface" data-page>
+    <Planner />
+    <WhoWeAre />
+    <VisitBlock />
+    <FrameSpec />
+    <HowToOrder />
+  </div>
 </BaseLayout>

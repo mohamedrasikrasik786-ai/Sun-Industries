@@ -2,7 +2,8 @@
 /**
  * Home opens in front of the French doors. Scrolling opens them and walks you
  * through a round showroom, up close to one window at a time, each opening the
- * way that kind of window opens, and out onto the page (scripts/showroom.ts).
+ * way that kind of window opens. The next section of the page stands behind the
+ * last door, and you walk through onto it (scripts/showroom.ts).
  * The doors and windows are 3D models built from the client's own work
  * (scripts/joinery.ts). While the walk loads, a still of its first picture
  * stands exactly where the walk begins (scripts/walk-poster.mjs).
@@ -57,6 +58,7 @@ const words = [
     <div class="poster" data-poster aria-hidden="true">
       <Photo src={doors} alt="" widths={[480, 760]} sizes="26rem" priority class="h-full w-auto max-w-none" />
     </div>
+    <div class="beyond" aria-hidden="true" inert><div data-beyond></div></div>
     <canvas aria-hidden="true"></canvas>
     <div class="intro px-page pt-8 lg:grid lg:grid-cols-[1fr_clamp(23rem,35vw,25.5rem)] lg:items-end lg:gap-x-10 lg:pt-9" data-intro>
       <h1 class="text-[2.75rem] leading-[0.98] tracking-[-0.045em] text-white sm:text-[3.75rem] lg:text-[clamp(2.75rem,4.7vw,4.25rem)]">
@@ -113,6 +115,7 @@ const words = [
 
 <style>
   .poster,
+  .beyond,
   canvas,
   .hint,
   .note,
@@ -123,13 +126,27 @@ const words = [
 
   :global(.walk) {
     & .home {
-      height: 1100svh;
-      /* the page slides up over the daylight at the end of the walk */
-      margin-bottom: -100svh;
+      height: 1710svh; /* LENGTH and TAIL in showroom.ts */
+      /* the page starts exactly where the walk's screen stops, so walking through the last door lands on it */
+      margin-bottom: calc(4rem - 100svh);
     }
-    & .home + :global(*) {
-      position: relative;
-      z-index: 1;
+    /* until you are through the door, the walk's screen stands in front of it */
+    & .home[data-inside] ~ :global([data-page]) {
+      clip-path: inset(calc(100svh - 4rem) 0 0);
+    }
+    /* what stands behind the last door: a picture of the page's first sections */
+    & .beyond {
+      --sun: initial;
+      display: block;
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      visibility: hidden;
+      background: var(--color-surface);
+      color: var(--color-ink);
+      & > div {
+        transform-origin: 0 0;
+      }
     }
     & .stage {
       --floor: 7.25rem;
