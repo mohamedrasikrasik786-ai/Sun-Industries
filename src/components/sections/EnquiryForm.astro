@@ -12,7 +12,8 @@
  * What they need is a tap choice with every product in view, then name and phone.
  * variant "full" adds a message box (Contact page); "quick" does not (home page).
  */
-import TypeDrawing from "../ui/TypeDrawing.astro";
+import TypePicture from "../ui/TypePicture.astro";
+import { Check } from "@lucide/astro";
 import { getBusiness, getProducts } from "../../lib/content";
 import { internationalDigits } from "../../lib/phone";
 
@@ -40,7 +41,7 @@ const field =
 const label = "mb-1 block text-sm font-bold text-ink sm:mb-1.5";
 const legend = "mb-1.5 text-sm font-bold text-ink";
 const choice =
-  "relative flex cursor-pointer items-center rounded-control border border-steel bg-surface font-bold text-ink transition-colors hover:border-ink has-[:checked]:border-brand-deep has-[:checked]:bg-brand-tint has-[:checked]:text-brand-deep has-[:checked]:ring-1 has-[:checked]:ring-brand-deep has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-deep";
+  "group relative block cursor-pointer overflow-hidden rounded-control border border-rule bg-surface text-center font-bold text-ink transition-colors hover:border-ink has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white has-[:checked]:ring-2 has-[:checked]:ring-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-deep";
 const error = "mt-1.5 hidden text-sm font-medium text-red-700";
 const f = (name: string) => `${id}-${name}`;
 ---
@@ -61,14 +62,17 @@ const f = (name: string) => `${id}-${name}`;
   <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
   <fieldset>
-    <legend class={legend}>What do you need?</legend>
-    <div class="grid grid-cols-3 gap-2 sm:gap-3">
+    <legend class={legend}>What do you need? <span class="font-normal text-muted">Tap all that you want</span></legend>
+    <div class="grid max-w-[38rem] grid-cols-3 gap-2 sm:gap-3">
       {
         products.map((p) => (
-          <label class:list={[choice, "flex-col justify-center gap-1.5 px-1 py-3 text-center text-[0.9375rem] leading-tight sm:flex-row sm:gap-3 sm:px-3 sm:text-base"]}>
+          <label class={choice}>
             <input type="checkbox" name="product" value={p.shortName} class="sr-only" data-product={p.id} />
-            <TypeDrawing type={p.id} class="size-10 sm:size-11" />
-            {p.formLabel}
+            <TypePicture type={p.id} width={quick ? 200 : 190} class="w-full rounded-none" />
+            <span class="flex items-center justify-center gap-2 px-1 py-2.5 text-[0.9375rem] leading-tight sm:text-base">
+              <Check class="hidden size-4.5 shrink-0 group-has-[:checked]:block max-sm:group-has-[:checked]:hidden" stroke-width={3} aria-hidden="true" />
+              {p.formLabel}
+            </span>
           </label>
         ))
       }

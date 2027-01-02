@@ -1,5 +1,5 @@
 ---
-/** Visible trail for inner pages; BaseLayout emits the matching BreadcrumbList schema. */
+/** Visible trail for inner pages, written on the wall their page starts with (which leaves 3.5rem for it); BaseLayout emits the matching BreadcrumbList schema. */
 import { ChevronRight } from "@lucide/astro";
 import type { Crumb } from "../../lib/seo";
 
@@ -9,7 +9,7 @@ interface Props {
 const { crumbs } = Astro.props as Props;
 ---
 
-<nav aria-label="Breadcrumb" class="bg-wall px-page pt-5">
+<nav aria-label="Breadcrumb" class="absolute inset-x-0 z-2 px-page pt-5">
   <ol class="flex flex-wrap items-center gap-1 text-sm text-white/80">
     {
       crumbs.map((c, i) => {

@@ -1,3 +1,5 @@
+> **Start with [HANDOVER.md](HANDOVER.md)**: what is done, what is next, what is missing.
+
 # Astro Starter Kit: Minimal
 
 ```sh

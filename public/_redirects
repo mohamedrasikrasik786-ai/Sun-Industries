@@ -1,0 +1,49 @@
+# Cloudflare reads this file. Old addresses go to the closest page we have.
+
+# The pitch site
+/upvc-windows /products/ 301
+/upvc-windows/ /products/ 301
+/steel-doors /products/ 301
+/steel-doors/ /products/ 301
+/laser-cutting /products/ 301
+/laser-cutting/ /products/ 301
+/clamps /products/ 301
+/clamps/ /products/ 301
+/get-a-quote /contact/#enquiry 301
+/get-a-quote/ /contact/#enquiry 301
+
+# The WordPress shop that was on sunindustriess.in until 2027
+/about-us /about/ 301
+/about-us/ /about/ 301
+/about-us-2 /about/ 301
+/about-us-2/ /about/ 301
+/contact-us /contact/ 301
+/contact-us/ /contact/ 301
+/contact-us-2 /contact/ 301
+/contact-us-2/ /contact/ 301
+/faq /reviews/#faq 301
+/faq/ /reviews/#faq 301
+/frequently-asked-questions /reviews/#faq 301
+/frequently-asked-questions/ /reviews/#faq 301
+/home / 301
+/home/ / 301
+/home-1 / 301
+/home-1/ / 301
+/sample-page / 301
+/sample-page/ / 301
+/cart / 301
+/cart/ / 301
+/checkout / 301
+/checkout/ / 301
+/my-account / 301
+/my-account/ / 301
+/wishlist / 301
+/wishlist/ / 301
+/shop /products/ 301
+/shop/ /products/ 301
+/shop-2 /products/ 301
+/shop-2/ /products/ 301
+/service /products/ 301
+/service/ /products/ 301
+/product/* /products/ 301
+/product-category/* /products/ 301

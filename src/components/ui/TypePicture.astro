@@ -1,0 +1,22 @@
+---
+/**
+ * A 3D picture of one product type on the blue wall, filmed from the same
+ * models as the walk on Home (scripts/pictures.mjs). It is a model, not a photo
+ * of our work, and always stands next to its name, so it is decorative here.
+ */
+import { Image } from "astro:assets";
+import { typePicture } from "../../lib/pictures";
+
+interface Props {
+  /** A type from products.json, or a product id ("windows", "doors", "mesh"). */
+  type: string;
+  /** How wide it is on the page, in CSS pixels. */
+  width: number;
+  class?: string;
+  loading?: "lazy" | "eager";
+}
+
+const { type, width, class: className = "", loading = "lazy" } = Astro.props as Props;
+---
+
+<Image src={typePicture(type)} alt="" width={width} height={width} densities={[1.5, 2]} loading={loading} class:list={["aspect-square rounded-surface bg-wall object-cover", className]} />

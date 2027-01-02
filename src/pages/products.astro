@@ -5,7 +5,7 @@ import Button from "../components/ui/Button.astro";
 import RevealImage from "../components/ui/RevealImage.astro";
 import FrameSpec from "../components/sections/FrameSpec.astro";
 import PriceEstimate from "../components/sections/PriceEstimate.astro";
-import TypeDrawing from "../components/ui/TypeDrawing.astro";
+import TypePicture from "../components/ui/TypePicture.astro";
 import FaqAccordion from "../components/sections/FaqAccordion.astro";
 import { upvcServiceSchema } from "../lib/schema";
 import { joinList, getProducts, getUpvcSpec, splitGlass } from "../lib/content";
@@ -15,11 +15,8 @@ const products = await getProducts();
 const upvc = await getUpvcSpec();
 const glass = splitGlass(upvc.glassOptions);
 
-// Only real photos of that product. Mosquito mesh has none yet, so it is text only.
-const photos: Record<string, string[]> = {
-  windows: ["upvc-windows-white-house.jpg", "upvc-casement-window-blue-wall.jpg"],
-  doors: ["upvc-door-stained-glass-fitted.jpg", "upvc-french-doors-white.jpg"],
-};
+// One real photo of that product. There is none of mosquito mesh yet.
+const photos: Record<string, string> = { windows: "upvc-windows-white-house.jpg", doors: "upvc-door-stained-glass-fitted.jpg" };
 const glassPhoto = getGalleryPhoto("upvc-door-floral-glass.jpg");
 
 /** Every type explains itself: a new one without a note fails the build. */
@@ -40,7 +37,7 @@ const jump = [...products.map((p) => ({ href: `#${p.id}`, label: p.name })), { h
 >
   <PageHeader
     title="uPVC windows, doors and mosquito mesh, made to measure"
-    pieces={["casement", "ventilator"]}
+    picture="casement"
     lead={`From ₹${upvc.ratePerSqFt} per sq ft, with ${joinList(upvc.rateIncludes)}. We measure for free, make each piece in our workshop and fit it.`}
   >
     <nav aria-label="On this page" class="mt-6">
@@ -52,40 +49,38 @@ const jump = [...products.map((p) => ({ href: `#${p.id}`, label: p.name })), { h
 
   {
     products.map((p, i) => {
-      const shots = (photos[p.id] ?? []).map(getGalleryPhoto);
+      const photo = photos[p.id] && getGalleryPhoto(photos[p.id]);
       return (
         <section id={p.id} class="scroll-mt-20 px-page">
-          <div class:list={["grid gap-8 border-rule py-12 lg:grid-cols-12 lg:gap-12 lg:py-16", i > 0 && "border-t"]}>
-            <div class="lg:col-span-5">
-              <h2 class="text-[2rem] sm:text-[2.75rem]">{p.name}</h2>
-              {shots.length > 0 && (
-                <ul class="mt-6 space-y-5">
+          <div class:list={["border-rule py-12 lg:py-20", i > 0 && "border-t"]}>
+            <h2 class="text-[2rem] sm:text-[2.75rem]">{p.name}</h2>
+            {photo ? (
+              <div class="mt-7 grid gap-x-8 gap-y-10 lg:mt-9 lg:grid-cols-12">
+                <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:col-span-8">
                   {p.types.map((type) => (
-                    <li class="flex items-start gap-4">
-                      <TypeDrawing type={type} class="size-14 text-ink" />
-                      <div>
-                        <h3 class="text-lg">{type}</h3>
-                        <p class="mt-0.5 text-muted">{note(p, type)}</p>
-                      </div>
+                    <li>
+                      <TypePicture type={type} width={280} class="w-full" />
+                      <h3 class="mt-4 text-xl font-bold tracking-tight">{type}</h3>
+                      <p class="mt-1.5 text-muted">{note(p, type)}</p>
                     </li>
                   ))}
+                  <li class:list={["flex flex-col items-start justify-center gap-4 rounded-surface bg-mist p-5", p.types.length % 3 === 0 ? "col-span-2 sm:col-span-3 sm:flex-row sm:items-center sm:justify-between sm:p-7" : "aspect-square"]}>
+                    <p class="font-bold leading-snug sm:text-lg">Not sure which one? Ask us when we come to measure.</p>
+                    <Button href={enquire(p.id)} size="sm">Book it free</Button>
+                  </li>
                 </ul>
-              )}
-              {shots.length > 0 && <Button href={enquire(p.id)} class="mt-7">{p.enquiryLabel}</Button>}
-            </div>
-            {shots.length > 0 ? (
-              <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-7">
-                {shots.map((s) => (
-                  <figure>
-                    <RevealImage src={s.image} alt={s.alt} class="aspect-[3/4] w-full" sizes="(min-width: 1024px) 350px, 50vw" />
-                    <figcaption class="mt-3 text-sm leading-snug text-muted" aria-hidden="true">{s.alt}</figcaption>
-                  </figure>
-                ))}
+                <figure class="lg:col-span-4">
+                  <RevealImage src={photo.image} alt={photo.alt} class="aspect-[4/5] w-full" widths={[480, 720, 960]} sizes="(min-width: 1024px) 405px, 100vw" />
+                  <figcaption class="mt-3 text-muted"><span aria-hidden="true">{photo.alt}. </span><a href={`/our-work#${p.id}`} class="link">See more photos</a></figcaption>
+                </figure>
               </div>
             ) : (
-              <div class="lg:col-span-7">
-                <p class="max-w-[52ch] text-lg text-muted">{p.summary} Tell us which windows and doors need it, and we measure for it on the same visit.</p>
-                <Button href={enquire(p.id)} variant="outline" class="mt-6">{p.enquiryLabel}</Button>
+              <div class="mt-7 grid items-center gap-8 sm:grid-cols-[17.5rem_1fr] lg:gap-12">
+                <TypePicture type={p.types[0]} width={280} class="w-full max-sm:max-w-[17.5rem]" />
+                <div>
+                  <p class="max-w-[52ch] text-lg text-muted">{p.summary} Tell us which windows and doors need it, and we measure for it on the same visit.</p>
+                  <Button href={enquire(p.id)} variant="outline" class="mt-6">{p.enquiryLabel}</Button>
+                </div>
               </div>
             )}
           </div>
@@ -93,6 +88,7 @@ const jump = [...products.map((p) => ({ href: `#${p.id}`, label: p.name })), { h
       );
     })
   }
+  <p class="px-page pb-12 text-sm text-muted lg:pb-16">The pictures on a blue wall are 3D models of each type. The others are photos of our own work.</p>
 
   <PriceEstimate id="price" />
 

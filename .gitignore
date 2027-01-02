@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# zip made for uploading to Cloudflare
+cloudflare-upload.zip
+
+# account names and domain owner: this repo is public
+HANDOVER-PRIVATE.md

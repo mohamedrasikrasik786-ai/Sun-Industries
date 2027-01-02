@@ -1,6 +1,24 @@
 # Sun Industries, Project Status
 
-Last updated: 2026-12-29 (rooms behind the doors, branch `plan1-structure`)
+Last updated: 2027-01-02. **Current state and next steps: `HANDOVER.md`.** This file is only the history by date.
+
+## 2027-01-02: ready for the real domain
+
+The domain is https://sunindustriess.in, which still opens an old WordPress shop. The new site will go on Cloudflare Pages (free), so the client pays only for the domain. The build now uses that address; `public/_headers` and `public/_redirects` are new; `cloudflare-upload.zip` is ready and tested on a local Cloudflare server. Waiting for the Cloudflare account's email to be verified.
+
+## 2026-12-29: a smoother last door
+
+Rasik said the last door and the section behind it looked wrong and not smooth. The door showed a shrunken page, cut by its frame. It now opens onto the planner's window in a blue room, and that room settles into the planner. Pauses of 0.15 to 0.3s in the move are gone. Also fixed: on a phone held sideways the title stood on top of the doors.
+
+## 2026-12-29: the whole site matches the walk
+
+Rasik marked the planner and the form chooser as generic beside the 3D walk and asked for the entire site to follow the first screen, simple and smooth. The state before this is saved as the git tag `Full-website-change`.
+
+- All nine types are now 3D models at any size. The line icons (`TypeDrawing`) are gone; pictures of the models replace them in the menu, the form, the planner and Products.
+- The planner shows a live 3D window that follows the sliders and opens. You walk through the last door of the walk straight onto it.
+- Inner pages open on the same lit blue wall with one 3D door or window. Our Work keeps the client's real doors.
+- Fixed on the way: the `#visit` link landed 250px off on a first visit (a photo with no height until it loaded).
+- To confirm with the client: do the 3D sliding window, ventilator and mesh look like hers?
 
 ## Rooms behind the doors (2026-12-29)
 

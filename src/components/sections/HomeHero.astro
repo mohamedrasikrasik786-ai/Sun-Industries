@@ -126,26 +126,48 @@ const words = [
 
   :global(.walk) {
     & .home {
-      height: 1710svh; /* LENGTH and TAIL in showroom.ts */
+      height: 1870svh; /* LENGTH and TAIL in showroom.ts */
       /* the page starts exactly where the walk's screen stops, so walking through the last door lands on it */
       margin-bottom: calc(4rem - 100svh);
     }
     /* until you are through the door, the walk's screen stands in front of it */
-    & .home[data-inside] ~ :global([data-page]) {
-      clip-path: inset(calc(100svh - 4rem) 0 0);
+    & .home ~ :global([data-page]) {
+      will-change: transform; /* painted beforehand, so nothing stops when it takes over */
     }
-    /* what stands behind the last door: a picture of the page's first sections */
+    & .home[data-inside] {
+      position: relative;
+      z-index: 2;
+    }
+    /* what stands behind the last door: the planner's window in its room, then the page around it */
     & .beyond {
       --sun: initial;
       display: block;
       position: absolute;
       inset: 0;
+      isolation: isolate; /* all of it stays behind the 3D picture */
       overflow: clip;
       visibility: hidden;
       background: var(--color-surface);
       color: var(--color-ink);
-      & > div {
+      & :global([data-stage]) {
+        position: relative;
+        top: auto;
+        overflow: visible;
+        box-shadow: none;
+        background: none;
         transform-origin: 0 0;
+        will-change: transform;
+      }
+      & :global([data-room-beyond]) {
+        position: absolute;
+        max-width: none;
+        background: #06237e;
+      }
+      /* the page comes up around the room as it settles into its place */
+      & :global(section > :not(.plan-block)),
+      & :global(.plan-block > :not([data-stage])),
+      & :global(.plan-dim) {
+        opacity: var(--page, 0);
       }
     }
     & .stage {
@@ -343,8 +365,39 @@ const words = [
     }
   }
 
+  /* a phone held sideways: title and buttons left of the doors, as on a computer */
+  @media (width < 64rem) and (height < 32rem) and (orientation: landscape) {
+    :global(.walk) {
+      & .stage {
+        --floor: 3.5rem;
+        --tall: calc(100svh - 4rem - var(--floor) - 1rem);
+      }
+      & .poster {
+        left: 72%;
+      }
+      & h1 {
+        max-width: 56%;
+        font-size: clamp(1.75rem, 4.6vw, 2.75rem);
+      }
+      & .ways p {
+        display: none;
+      }
+      & .buttons {
+        position: static;
+        margin-top: 1.25rem;
+        & :global(a) {
+          flex: none;
+        }
+        & :global(a:last-child) {
+          border-color: white;
+          color: white;
+        }
+      }
+    }
+  }
+
   /* a small phone has room for the title and the doors */
-  @media (width < 64rem) and (height < 43rem) {
+  @media (width < 64rem) and (height < 43rem) and (orientation: portrait) {
     :global(.walk) {
       & .stage {
         --tall: max(12rem, 100svh - 4rem - var(--floor) - 14.5rem);

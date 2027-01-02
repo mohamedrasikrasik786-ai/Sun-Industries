@@ -53,13 +53,13 @@ const years = (n: number) => `${n} year${n === 1 ? "" : "s"}`;
       <p class="mt-5"><a href="/about" class="link">More about {business.name}</a></p>
     </div>
 
-    <figure class="max-lg:order-first">
+    <figure class="max-lg:order-first lg:relative lg:min-h-[46rem]">
       <Photo
         src={photo.image}
         alt={photo.alt}
         widths={[480, 720, 960, 1200]}
         sizes="(min-width: 1024px) 620px, 100vw"
-        class="aspect-[4/3] h-full w-full rounded-surface object-cover object-[50%_62%] lg:aspect-auto"
+        class="aspect-[4/3] h-full w-full rounded-surface object-cover object-[50%_62%] lg:absolute lg:inset-0 lg:aspect-auto"
       />
     </figure>
   </div>

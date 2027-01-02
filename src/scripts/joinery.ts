@@ -1,5 +1,6 @@
 /**
- * Our doors and windows as real joinery, for the walk (scripts/showroom.ts).
+ * Our doors and windows as real joinery, for the walk (showroom.ts) and for
+ * single pieces on the wall, in any type and size (studio.ts).
  *
  * Everything is built the way the workshop builds it: a uPVC profile about 60mm
  * deep, cut at 45 degrees and welded at the corners, sashes that overlap the
@@ -16,7 +17,7 @@ type Rect = [number, number, number, number]; // left, bottom, right, top
 type Point = [number, number, number]; // inset from the edge, height off the wall, radius of the corner there
 interface Step { d: [number, number]; z: [number, number]; n: [number[], number[]] }
 
-export const KIND = { wall: 0, floor: 1, ceiling: 2, pvc: 3, rubber: 4, clear: 5, room: 6, frost: 7, facade: 8, daylight: 9, stained: 10, lintel: 11, jamb: 12, foil: 13, panel: 14, metal: 15, blade: 16 };
+export const KIND = { wall: 0, floor: 1, ceiling: 2, pvc: 3, rubber: 4, clear: 5, room: 6, frost: 7, facade: 8, daylight: 9, stained: 10, lintel: 11, jamb: 12, foil: 13, panel: 14, metal: 15, blade: 16, mesh: 17 };
 export const FLOATS = 10; // place 3, uv 2, normal 3, kind, shade
 
 export interface Part {
@@ -155,7 +156,7 @@ function block(out: number[], [x0, y0, x1, y1]: Rect, z0: number, z1: number, ki
 }
 
 /* ---- the parts a window is made of ---- */
-type Fill = "clear" | "frost" | "stained" | "panel";
+type Fill = "clear" | "frost" | "stained" | "panel" | "white" | "mesh";
 /** `grid` is one pane with slim bars laid over it, so many across and so many down. */
 type Tree = Fill | { grid: [number, number] } | { rows: [number, Tree][]; bar?: number } | { cols: [number, Tree][]; bar?: number };
 const FRAME = 0.06; // how far the frame stands off the wall
@@ -180,8 +181,12 @@ function pane(part: Part, rect: Rect, fill: Fill, [back, front]: [number, number
     ring(part.solid, inset(rect, 0.015), lay([[0, flat * s + 0.0045, 0], [0.0045, flat * s + 0.004, 0.0015], [0.005, flat * s, 0]]), KIND.rubber);
     const [x0, y0, x1, y1] = inset(rect, 0.016);
     const v = (x: number, y: number, a: number, b: number): Vertex => [[x, y, flat], [a, b], [0, 0, s]];
-    const kind = { clear: KIND.clear, frost: KIND.frost, stained: KIND.stained, panel: KIND.panel }[fill];
-    if (s > 0 || fill !== "stained") quad(fill === "clear" || fill === "frost" ? part.glass : part.solid, kind, v(x0, y1, 0, 0), v(x1, y1, 1, 0), v(x1, y0, 1, 1), v(x0, y0, 0, 1));
+    const kind = { clear: KIND.clear, frost: KIND.frost, stained: KIND.stained, panel: KIND.panel, white: KIND.pvc, mesh: KIND.mesh }[fill];
+    if (s > 0 || fill !== "stained") {
+      const at = fill === "white" ? () => [9, 9] : (a: number, b: number) => [a, b]; // no weld line on a plain panel
+      const c = (x: number, y: number, a: number, b: number): Vertex => [v(x, y, a, b)[0], at(a, b), [0, 0, s]];
+      quad(fill === "clear" || fill === "frost" || fill === "mesh" ? part.glass : part.solid, kind, c(x0, y1, 0, 0), c(x1, y1, 1, 0), c(x1, y0, 1, 1), c(x0, y0, 0, 1));
+    }
   }
 }
 
@@ -289,6 +294,65 @@ function hinged(size: [number, number], face: number, leaves: { hinge: 1 | -1; t
   return { size, opening, parts };
 }
 
+/** Panels, each on its own track, so they run behind one another. */
+function sliding([w, h]: [number, number], tracks: number): Piece {
+  const face = 0.048;
+  const track = (i: number) => 0.03 + 0.038 * (tracks - 1 - i); // the first panel runs in front
+  const body = blank();
+  frame(body, [-w / 2, 0, w / 2, h], face, { depth: track(0) + 0.026 });
+  for (let i = 0; i < tracks; i++) {
+    const z = track(i);
+    block(body.solid, [-w / 2 + face, face - 0.004, w / 2 - face, face + 0.012], z - 0.0025, z + 0.0025, KIND.metal);
+    block(body.solid, [-w / 2 + face, h - face - 0.004, w / 2 - face, h - face + 0.002], z - 0.0025, z + 0.0025, KIND.metal);
+  }
+  const [x0, y0, x1, y1]: Rect = [-w / 2 + face - 0.004, face + 0.006, w / 2 - face + 0.004, h - face + 0.004];
+  const lap = 0.06;
+  const wide = (x1 - x0 + lap * (tracks - 1)) / tracks;
+  const parts = [body];
+  for (let i = tracks - 1; i >= 0; i--) {
+    const z = track(i);
+    const [b, f] = [z - 0.018, z + 0.018];
+    const left = x0 + i * (wide - lap);
+    const rect: Rect = [left, y0, left + wide, y1];
+    const along = tracks - 1 - i;
+    const panel = blank(along ? { move: (open) => shift(along * (wide - lap - 0.012) * smooth(0.06, 0.94, open)) } : {});
+    ring(panel.solid, rect, outline([[0, b, 0], [0, f, 0.004], [0.058, f, 0.0015], [0.058, b, 0.0015], [0, b, 0]]), KIND.pvc);
+    pane(panel, inset(rect, 0.058), "clear", [b, f]);
+    if (i === 0) {
+      // the pull, set into the stile
+      pill(panel.solid, x0 + 0.03, h * 0.48, 0.026, 0.16, 0.0125, f - 0.001, f + 0.0065, 0.003);
+      pill(panel.solid, x0 + 0.03, h * 0.48, 0.013, 0.13, 0.0062, f + 0.0062, f + 0.0068, 0.0002, KIND.rubber);
+    }
+    parts.push(panel);
+  }
+  return { size: [w, h], opening: [-w / 2 + face, face, w / 2 - face, h - face], parts };
+}
+
+/** Glass blades from y0 to y1 between the sides of a frame, turning one after the other. */
+function blades(parts: Part[], [x0, y0, x1, y1]: Rect, N: number) {
+  const body = parts[0];
+  for (const [a, b] of [[x0, x0 + 0.026], [x1 - 0.026, x1]]) block(body.solid, [a, y0, b, y1], 0.016, 0.052, KIND.pvc);
+  const [low, high] = [y0 + 0.012, y1 - 0.012];
+  const step = (high - low) / N;
+  for (let i = 0; i < N; i++) {
+    const mid = low + step * (i + 0.5);
+    const late = (i / N) * 0.32;
+    const blade = blank({ move: (open) => turn(0, [0, mid, 0.036], 0.24 + 0.98 * smooth(0.02 + late, 0.62 + late, open)) });
+    const half = step * 0.56;
+    block(blade.glass, [x0 + 0.028, mid - half, x1 - 0.028, mid + half], 0.033, 0.039, KIND.blade, KIND.frost);
+    for (const x of [x0 + 0.033, x1 - 0.033]) block(blade.solid, [x - 0.007, mid - half * 0.8, x + 0.007, mid + half * 0.8], 0.0305, 0.0415, KIND.metal);
+    parts.push(blade);
+  }
+}
+
+/** A frame with nothing in it that moves. */
+function fixed([w, h]: [number, number], fill: Fill): Piece {
+  const [face, body] = [0.056, blank()];
+  frame(body, [-w / 2, 0, w / 2, h], face);
+  const opening: Rect = [-w / 2 + face, face, w / 2 - face, h - face];
+  pane(body, opening, fill, [0.004, FRAME]);
+  return { size: [w, h], opening, parts: [body] };
+}
 
 const MODELS: Record<Model, () => Piece> = {
   french() {
@@ -313,31 +377,9 @@ const MODELS: Record<Model, () => Piece> = {
       [1.0, 2.15],
       0.058,
       [{ hinge: 1, grip: 0.46, tree: { rows: [[0.055, "frost"], [1.1, { cols: [[0.2, "frost"], [1, "stained"], [0.2, "frost"]] }], [0.62, "panel"]] } }],
-      { sash: 0.092, bar: 0.066, swing: 1.72, floor: true, kind: KIND.foil, door: true },
+      { sash: 0.092, bar: 0.066, swing: 2.02, floor: true, kind: KIND.foil, door: true },
     ),
-  /** Two panels, each on its own track, so one runs behind the other. */
-  sliding() {
-    const [w, h, face, depth] = [1.62, 1.26, 0.048, 0.094];
-    const body = blank();
-    frame(body, [-w / 2, 0, w / 2, h], face, { depth });
-    for (const z of [0.03, 0.068]) for (const y of [face, h - face]) block(body.solid, [-w / 2 + face, y - 0.004, w / 2 - face, y + (y < 1 ? 0.012 : 0.002)], z - 0.0025, z + 0.0025, KIND.metal);
-    const [x0, y0, x1, y1]: Rect = [-w / 2 + face - 0.004, face + 0.006, w / 2 - face + 0.004, h - face + 0.004];
-    const panel = (rect: Rect, z: number, more: Partial<Part> = {}) => {
-      const part = blank(more);
-      const [b, f] = [z - 0.018, z + 0.018];
-      ring(part.solid, rect, outline([[0, b, 0], [0, f, 0.004], [0.058, f, 0.0015], [0.058, b, 0.0015], [0, b, 0]]), KIND.pvc);
-      pane(part, inset(rect, 0.058), "clear", [b, f]);
-      return part;
-    };
-    const meet = 0.03;
-    const travel = (x1 - x0) / 2 - meet - 0.012;
-    const back = panel([-meet, y0, x1, y1], 0.03);
-    const front = panel([x0, y0, meet, y1], 0.069, { move: (open) => shift(travel * smooth(0.06, 0.94, open)) });
-    // the pull, set into the stile
-    pill(front.solid, x0 + 0.03, h * 0.48, 0.026, 0.16, 0.0125, 0.086, 0.0935, 0.003);
-    pill(front.solid, x0 + 0.03, h * 0.48, 0.013, 0.13, 0.0062, 0.0932, 0.0938, 0.0002, KIND.rubber);
-    return { size: [w, h], opening: [-w / 2 + face, face, w / 2 - face, h - face], parts: [body, back, front] };
-  },
+  sliding: () => sliding([1.62, 1.26], 2),
   /** A small top-hung sash over glass louvres, as in the photo of the door and louvre window. */
   louvre() {
     const [w, h, face] = [0.86, 1.3, 0.05];
@@ -350,18 +392,28 @@ const MODELS: Record<Model, () => Piece> = {
     const parts = [body, blank({ move: (open) => turn(0, [0, rect[3], SASH[1] - 0.004], -0.5 * smooth(0.12, 0.8, open)) })];
     sash(parts[1], rect, 0.062, "frost");
     handle(parts, 1, 0, rect[1] + 0.031, 1, false);
-    const [low, high, N] = [face + 0.012, y - 0.072, 7];
-    const step = (high - low) / N;
-    for (const s of [-1, 1]) block(body.solid, [s > 0 ? w / 2 - face - 0.026 : -w / 2 + face, face, s > 0 ? w / 2 - face : -w / 2 + face + 0.026, y - 0.06], 0.016, 0.052, KIND.pvc);
-    for (let i = 0; i < N; i++) {
-      const mid = low + step * (i + 0.5);
-      const blade = blank({ move: (open) => turn(0, [0, mid, 0.036], 0.24 + 0.98 * smooth(0.02 + i * 0.045, 0.62 + i * 0.045, open)) });
-      const half = step * 0.56;
-      block(blade.glass, [-w / 2 + face + 0.028, mid - half, w / 2 - face - 0.028, mid + half], 0.033, 0.039, KIND.blade, KIND.frost);
-      for (const s of [-1, 1]) block(blade.solid, [s * (w / 2 - face - 0.033) - 0.007, mid - half * 0.8, s * (w / 2 - face - 0.033) + 0.007, mid + half * 0.8], 0.0305, 0.0415, KIND.metal);
-      parts.push(blade);
-    }
+    blades(parts, [-w / 2 + face, face, w / 2 - face, y - 0.06], 7);
     return { size: [w, h], opening: [-w / 2 + face, face, w / 2 - face, h - face], parts };
   },
 };
 export const make = (model: Model) => MODELS[model]();
+
+/** Every type in products.json, made to size (metres). */
+const TYPES: Record<string, (size: [number, number]) => Piece> = {
+  "Sliding window (2 track)": (size) => sliding(size, 2),
+  "Sliding window (3 track)": (size) => sliding(size, 3),
+  "Casement window": (size) => hinged(size, 0.05, [{ hinge: -1, tree: "clear", grip: 0.44 }, { hinge: 1, tree: "clear" }], { swing: 0.92 }),
+  "Fixed window": (size) => fixed(size, "clear"),
+  Ventilator([w, h]) {
+    const [face, parts] = [0.045, [blank()]];
+    frame(parts[0], [-w / 2, 0, w / 2, h], face);
+    const opening: Rect = [-w / 2 + face, face, w / 2 - face, h - face];
+    blades(parts, opening, Math.max(2, Math.round((h - 2 * face) / 0.105)));
+    return { size: [w, h], opening, parts };
+  },
+  "Sliding door": (size) => sliding(size, 2),
+  "French door": (size) => hinged(size, 0.058, [{ hinge: -1, tree: { grid: [2, 4] } }, { hinge: 1, tree: { grid: [2, 4] }, grip: 0.47 }], { sash: 0.088, swing: 0.96, floor: true, door: true, early: 1 }),
+  "Casement door": (size) => hinged(size, 0.058, [{ hinge: 1, grip: 0.46, tree: { rows: [[1.7, "clear"], [1, "white"]] } }], { sash: 0.092, bar: 0.08, swing: 1.2, floor: true, door: true }),
+  "Mosquito mesh": (size) => fixed(size, "mesh"),
+};
+export const order = (type: string, width: number, height: number) => TYPES[type]([width, height]);

@@ -1,17 +1,19 @@
 ---
 /**
- * What you can order, as a window you can size and open: pick a type, drag the
- * width and height, see it drawn to scale with its rough price. Replaces a list
- * of type names nobody outside the trade knows. The numbers go to WhatsApp or
+ * What you can order, as a 3D window you can size and open: the same models,
+ * wall and light as the walk above it. Pick a picture, drag the width and
+ * height, see it to scale with its rough price. The numbers go to WhatsApp or
  * the form. Several openings at once: the calculator on Products.
+ * The still picture of the type stands in until (or unless) 3D can start.
  */
 import { getImage } from "astro:assets";
 import hall from "../../assets/rooms/planner.jpg";
-import TypeDrawing from "../ui/TypeDrawing.astro";
+import TypePicture from "../ui/TypePicture.astro";
 import { getBusiness, getProducts, getUpvcSpec, joinList, splitGlass } from "../../lib/content";
 import { formatArea, formatRupees, roughPrice } from "../../lib/estimate";
 import { internationalDigits } from "../../lib/phone";
-import { PLAN_TYPES, drawPlan, planMessage } from "../../lib/planner";
+import { typePicture } from "../../lib/pictures";
+import { PLAN_TYPES, planMessage } from "../../lib/planner";
 
 const { whatsapp } = await getBusiness();
 const upvc = await getUpvcSpec();
@@ -22,8 +24,9 @@ const notes = Object.fromEntries(groups.flatMap((p) => p.types.map((t) => [t, p.
 const missing = Object.keys(notes).find((t) => !PLAN_TYPES[t]);
 if (missing) throw new Error(`Add "${missing}" to PLAN_TYPES in src/lib/planner.ts`);
 
-// The room behind the wall. It stays put while the opening in front changes size.
-const room = await getImage({ src: hall, width: 900, format: "avif", quality: 50 });
+// The room behind the opening, and the still of each type.
+const room = await getImage({ src: hall, width: 900, format: "webp", quality: 60 });
+const stills = Object.fromEntries(await Promise.all(Object.keys(notes).map(async (t) => [t, (await getImage({ src: typePicture(t), width: 560, format: "webp" })).src])));
 const first = groups[0].types[0];
 const { width: [minW, maxW, w], height: [minH, maxH, h] } = PLAN_TYPES[first];
 const wa = internationalDigits(whatsapp);
@@ -34,50 +37,60 @@ const sliders = [
 ];
 ---
 
-<section id="plan" class="scroll-mt-16 px-page py-section" data-planner data-rate={rate} data-wa={wa} data-notes={JSON.stringify(notes)}>
-  <h2 class="max-w-[18ch] text-[2.125rem] sm:text-[3rem]">Try your window before we make it</h2>
-  <p class="mt-3 max-w-[56ch] text-lg text-muted">Choose a type, set your size, and tap the window to open or close it.</p>
+<section id="plan" class="scroll-mt-16 px-page pb-section pt-12 lg:pt-14" data-planner data-rate={rate} data-wa={wa} data-room={room.src} data-notes={JSON.stringify(notes)} data-stills={JSON.stringify(stills)}>
+  <h2 class="text-[2.125rem] sm:text-[3rem]">Try your window before we make it</h2>
+  <p class="mt-3 max-w-[56ch] text-lg text-muted">Pick a type and set your size. Tap the window to open or close it.</p>
 
-  <div class="mt-8 grid overflow-hidden rounded-surface border border-rule lg:mt-10 xl:grid-cols-[1fr_25rem]">
-    <div class="plan-stage"><div class="wall plan-wall" style={`--room:url(${room.src})`} data-stage>
+  <div class="plan-block mt-7">
+    <div class="plan-stage" data-stage>
+      <img src={stills[first]} alt="" width="560" height="560" loading="lazy" class="plan-still" data-still />
+      <canvas class="plan-canvas" data-canvas aria-hidden="true"></canvas>
       <span class="plan-dim plan-dim-w" data-dim="width">{w} ft</span>
       <span class="plan-dim plan-dim-h" data-dim="height">{h} ft</span>
-      <button type="button" class="plan" aria-pressed="true" aria-label="Close the window" data-plan>
-        <span class="plan-opening" data-opening set:html={drawPlan(first)} />
-      </button>
-    </div></div>
+      <button type="button" class="plan" aria-pressed="false" aria-label="Open the window" data-plan></button>
+    </div>
 
-    <div class="flex flex-col bg-surface p-5 sm:p-7">
+    <div class="plan-types">
       {
         groups.map((p, g) => (
-          <fieldset class={g ? "mt-4" : ""}>
+          <fieldset>
             <legend class="mb-2 font-bold">{g ? "Doors" : "Windows"}</legend>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(var(--n),1fr)]" style={`--n:${p.types.length}`}>
               {p.types.map((t) => (
-                <label class="flex cursor-pointer flex-col items-center gap-1 rounded-control border border-rule px-1 py-2 text-center text-sm font-bold leading-tight transition-colors hover:border-ink has-[:checked]:border-brand-deep has-[:checked]:bg-brand-tint has-[:checked]:text-brand-deep has-[:checked]:ring-1 has-[:checked]:ring-brand-deep has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-deep">
+                <label class="group cursor-pointer text-center text-[0.9375rem] font-medium leading-tight text-ink has-[:checked]:font-bold has-[:checked]:text-brand-deep">
                   <input type="radio" name="plan-type" value={t} checked={t === first} class="sr-only" />
-                  <TypeDrawing type={t} class="size-9" />
-                  {short(t)}
+                  <span class="block overflow-hidden rounded-control outline-brand transition-[outline-color] group-has-[:checked]:outline-3 group-has-[:checked]:outline-offset-2 group-has-[:focus-visible]:outline-3 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-ink">
+                    <TypePicture type={t} width={112} class="w-full rounded-none transition-transform duration-300 ease-out group-hover:scale-106 motion-reduce:transition-none" />
+                  </span>
+                  <span class="mt-2 block">{short(t)}</span>
                 </label>
               ))}
             </div>
           </fieldset>
         ))
       }
-      <p class="mt-3 min-h-[3.2em] text-muted" data-note>{notes[first]}</p>
+    </div>
 
-      {
-        sliders.map((s) => (
-          <label class="mt-3 grid grid-cols-[4rem_1fr_4rem] items-center gap-3 font-bold">
-            {s.label}
-            <input type="range" min={s.min} max={s.max} step="0.5" value={s.value} class="plan-range" data-size={s.key} />
-            <output class="text-right text-xl tabular" data-out={s.key}>{s.value} ft</output>
-          </label>
-        ))
-      }
+    <div class="plan-panel">
+      <h3 class="text-[1.625rem]" data-name>{first}</h3>
+      <p class="mt-2 text-muted sm:min-h-[3.2em]" data-note>{notes[first]}</p>
 
-      <div class="mt-5 border-t border-rule pt-4" aria-live="polite" aria-atomic="true">
-        <p class="text-[2rem] font-bold leading-tight tabular" data-price>From about {formatRupees(roughPrice(w * h, rate))}</p>
+      <div class="mt-5 grid gap-4">
+        {
+          sliders.map((s) => (
+            <label class="block">
+              <span class="flex items-baseline justify-between font-bold">
+                {s.label}
+                <output class="text-[1.5rem] leading-none tabular" data-out={s.key}>{s.value} ft</output>
+              </span>
+              <input type="range" min={s.min} max={s.max} step="0.5" value={s.value} class="plan-range" data-size={s.key} />
+            </label>
+          ))
+        }
+      </div>
+
+      <div class="mt-auto border-t border-rule pt-5 max-xl:mt-6" aria-live="polite" aria-atomic="true">
+        <p class="text-[2.125rem] font-bold leading-tight tabular" data-price>From about {formatRupees(roughPrice(w * h, rate))}</p>
         <p class="mt-1 text-muted"><span data-area>{formatArea(w * h)}</span> at ₹{rate}, with {joinList(upvc.rateIncludes)}. Some types cost more. {joinList(upvc.rateExtra).replace(/^./, (c) => c.toUpperCase())} are extra.</p>
       </div>
       <div class="mt-5 grid gap-3">
@@ -87,160 +100,134 @@ const sliders = [
     </div>
   </div>
 
-  <div class="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-8">
+  <p class="mt-6 text-sm text-muted">The windows here are 3D models, not photos. <a href="/our-work" class="link">See photos of our work</a></p>
+  <div class="mt-6 grid gap-6 border-t border-haze pt-6 sm:grid-cols-2 sm:gap-8">
     <p class="text-lg text-muted"><a href="/products#mesh" class="font-bold text-ink hover:text-brand-deep hover:underline">Mosquito mesh</a> is made to measure too. Ask about it when we measure your windows.</p>
     <p class="text-lg text-muted"><a href="/products#glass" class="font-bold text-ink hover:text-brand-deep hover:underline">Choose your glass:</a> {joinList(glass.types).toLowerCase()}, from {glass.thicknesses[0]} to {glass.thicknesses.at(-1)}.</p>
   </div>
 </section>
 
 <style is:global>
-  .plan-stage {
+  .plan-block {
     display: grid;
-    container-type: inline-size;
+    gap: 1.5rem;
   }
-  .plan-wall {
-    /* a lighter wall, so the sizes read beside the window */
-    --color-wall: #cfe1f3;
-    --color-skirting: #8fb1d6;
-    /* the widest thing you can draw is 8 ft; leave room for the height beside it */
-    --ft: min((100cqw - 5.5rem) / 8.4, 5rem);
-    --plan-w: 5;
-    --plan-h: 4;
-    --floor: 2.5rem;
-    min-height: calc(var(--ft) * 8.4 + 6.5rem);
-    overflow: hidden;
-  }
-  .plan {
-    --rail: clamp(6px, calc(var(--ft) * 0.17), 12px);
-    position: absolute;
-    left: 50%;
-    /* windows hang from one lintel line, seven feet up; doors stand on the floor */
-    bottom: calc(var(--floor) + var(--ft) * (7 - var(--plan-h)));
-    width: calc(var(--ft) * var(--plan-w));
-    height: calc(var(--ft) * var(--plan-h));
-    margin-left: calc(var(--ft) * var(--plan-w) / -2);
-    cursor: pointer;
-    border: var(--rail) solid;
-    /* mitred corners, lit from the top left */
-    border-color: #fff #dfe5ec #d0d8e2 #f3f6f9;
-    box-shadow: 0 0 0 1px rgb(13 23 48 / 0.28), 0.7rem 0.9rem 1.4rem -0.5rem rgb(8 48 66 / 0.45);
-  }
-  .plan[data-door] {
-    bottom: var(--floor);
-  }
-  .plan-opening {
-    position: absolute;
-    inset: 0;
-    perspective: 90rem;
-    --above-floor: calc(var(--ft) * (7 - var(--plan-h)));
-    /* 8.4 ft of the room, its floor level with the floor outside */
-    background: #e9dfcc var(--room) 50% calc(100% + var(--above-floor)) / calc(var(--ft) * 8.4) auto no-repeat;
-    box-shadow: inset 0.4rem 0.5rem 0.8rem rgb(13 23 48 / 0.5);
-  }
-  .plan[data-door] .plan-opening {
-    --above-floor: 0px;
-  }
-  .plan-pane {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    border: var(--rail) solid;
-    border-color: #fbfcfd #dbe2ea #cbd4de #eff3f7;
-    outline: 1px solid rgb(13 23 48 / 0.3);
-    outline-offset: -1px;
-    transition: transform 0.95s cubic-bezier(0.45, 0, 0.15, 1);
-  }
-  /* glass: the sky in it, over a hint of the room behind */
-  .plan-pane i {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(118deg, rgb(255 255 255 / 0.5) 0 16%, transparent 16% 24%, rgb(255 255 255 / 0.3) 24% 31%, transparent 31%), linear-gradient(#7fb4d6e0, #b9d8e6e0);
-    box-shadow: inset 0 0 0 1px rgb(13 23 48 / 0.35);
-  }
-  /* handle */
-  .plan-pane b {
-    position: absolute;
+  .plan-stage {
+    position: relative;
     z-index: 1;
-    top: calc(50% - 0.7rem);
-    left: -6px;
-    width: 4px;
-    height: 1.4rem;
-    border-radius: 2px;
-    background: #0d1730;
+    height: 21rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    /* the lit wall, close to what the 3D draws */
+    background: radial-gradient(60% 75% at 50% 48%, #0b3cc0, #0830a4 55%, #06237e);
   }
-  /* glazing bars, and a door's lower panel */
-  .plan-pane u {
-    position: absolute;
-    inset-inline: 0;
-    top: 25%;
-    height: 4px;
-    background: #f3f6f9;
-    box-shadow: 0 1px 1px rgb(13 23 48 / 0.35);
+  .plan-types {
+    display: grid;
+    gap: 1.25rem;
   }
-  .plan-pane u:nth-of-type(2) {
-    top: 50%;
+  .plan-panel {
+    display: flex;
+    flex-direction: column;
   }
-  .plan-pane u:nth-of-type(3) {
-    top: 75%;
+  @media (width < 48rem) {
+    /* The window stays in view while you change it. */
+    .plan-stage {
+      position: sticky;
+      top: 4.5rem;
+      height: min(21rem, 42svh);
+      box-shadow: 0 0 0 0.5rem #fff;
+    }
   }
-  .plan-pane s {
-    position: absolute;
-    inset: 62% 0 0;
-    border-top: var(--rail) solid #f3f6f9;
-    background: #e6ebf1;
-    box-shadow: inset 0 0 0 1px rgb(13 23 48 / 0.2);
+  @media (width >= 48rem) {
+    .plan-stage {
+      height: 29rem;
+    }
+    .plan-types {
+      grid-template-columns: 5fr 3fr;
+      gap: 1.75rem;
+    }
+    .plan-panel {
+      border-radius: 0.5rem;
+      background: var(--color-mist);
+      padding: 2rem;
+    }
   }
-  .plan[aria-pressed="true"] .slides {
-    transform: translateX(var(--to));
-  }
-  .plan[aria-pressed="true"] .swings {
-    transform: rotateY(var(--to));
-  }
-  .plan[aria-pressed="true"] .tilts {
-    transform: rotateX(58deg);
+  @media (width >= 80rem) {
+    .plan-block {
+      grid-template: "stage panel" 1fr "types panel" auto / 1fr 24rem;
+      column-gap: 2rem;
+    }
+    .plan-stage {
+      grid-area: stage;
+    }
+    .plan-types {
+      grid-area: types;
+    }
+    .plan-panel {
+      grid-area: panel;
+    }
   }
 
-  .plan-dim {
+  .plan-canvas {
     position: absolute;
-    display: flex;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .plan-still {
+    position: absolute;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    translate: -50%;
+    /* melts into the wall around it */
+    mask-image: linear-gradient(to right, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 7% 93%, transparent);
+    mask-composite: intersect;
+  }
+  [data-live] .plan-canvas {
+    opacity: 1;
+  }
+  .plan {
+    position: absolute;
+    inset: 12% 25%;
+    cursor: pointer;
+    border-radius: 2px;
+    outline-color: #fff !important;
+  }
+  .plan-dim {
+    display: none;
+    position: absolute;
     align-items: center;
     gap: 0.6rem;
     font-weight: 700;
+    line-height: 1.25;
     white-space: nowrap;
-    color: var(--color-brand-deep);
+    color: #fff;
+    pointer-events: none;
+  }
+  [data-live] .plan-dim {
+    display: flex;
   }
   .plan-dim::before,
   .plan-dim::after {
     content: "";
     flex: 1;
-    background: currentColor;
-  }
-  .plan-dim-w {
-    left: calc(50% - var(--ft) * var(--plan-w) / 2);
-    width: calc(var(--ft) * var(--plan-w));
-    bottom: calc(var(--floor) + var(--ft) * max(7, var(--plan-h)) + 0.6rem);
+    background: rgb(255 255 255 / 0.65);
   }
   .plan-dim-w::before,
   .plan-dim-w::after {
-    height: 2px;
+    height: 1.5px;
   }
   .plan-dim-h {
     flex-direction: column;
-    gap: 0.2rem;
-    right: calc(50% + var(--ft) * var(--plan-w) / 2 + 0.6rem);
-    height: calc(var(--ft) * var(--plan-h));
-    bottom: calc(var(--floor) + var(--ft) * max(0, 7 - var(--plan-h)));
+    gap: 0.25rem;
   }
   .plan-dim-h::before,
   .plan-dim-h::after {
-    width: 2px;
-  }
-  .plan-wall:has([data-door]) .plan-dim-h {
-    bottom: var(--floor);
-  }
-  .plan-wall:has([data-door]) .plan-dim-w {
-    /* clear of a door that swings towards you */
-    bottom: calc(var(--floor) + var(--ft) * var(--plan-h) + 0.85 * var(--ft));
+    width: 1.5px;
   }
 
   .plan-range {
@@ -278,45 +265,130 @@ const sliders = [
     background: var(--color-brand);
     box-shadow: 0 0 0 1.5px var(--color-brand);
   }
-
-  @media (width >= 64rem) {
-    .plan-wall {
-      --floor: 3.75rem;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .plan-pane {
-      transition: none;
-    }
-  }
 </style>
 
 <script>
   import { formatArea, formatRupees, roughPrice } from "../../lib/estimate";
-  import { PLAN_TYPES, drawPlan, planMessage } from "../../lib/planner";
+  import { PLAN_TYPES, planBox, planMessage } from "../../lib/planner";
+  import type { Studio, Wide } from "../../scripts/studio";
 
+  const FOOT = 0.3048;
   const root = document.querySelector<HTMLElement>("[data-planner]");
   if (root) {
     const get = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
     const rate = Number(root.dataset.rate);
-    const notes: Record<string, string> = JSON.parse(root.dataset.notes!);
+    const [notes, stills] = [root.dataset.notes!, root.dataset.stills!].map((t) => JSON.parse(t) as Record<string, string>);
     const plan = get<HTMLButtonElement>("[data-plan]");
     const stage = get("[data-stage]");
+    const canvas = get<HTMLCanvasElement>("[data-canvas]");
+    const dims = [get("[data-dim=width]"), get("[data-dim=height]")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
     const sides = ["width", "height"] as const;
     const slider = (side: string) => get<HTMLInputElement>(`[data-size="${side}"]`);
     let type = get<HTMLInputElement>("[name=plan-type]:checked").value;
 
-    const setOpen = (open: boolean) => {
-      const still = PLAN_TYPES[type].opens === "fixed";
-      const thing = PLAN_TYPES[type].door ? "door" : "window";
-      plan.setAttribute("aria-pressed", String(open && !still));
-      plan.setAttribute("aria-label", still ? "This window does not open" : `${open ? "Close" : "Open"} the ${thing}`);
+    /* ---- the 3D window follows what is asked for, and draws only while something changes ---- */
+    let wall: Studio | null = null;
+    let order: typeof import("../../scripts/joinery").order;
+    let piece: ReturnType<typeof order> | undefined;
+    let made = "";
+    let size: number[] = [];
+    let open = 0;
+    let wanted = 0;
+    let running = 0;
+    let last = 0;
+
+    function draw(wide?: Wide) {
+      if (!wall) return;
+      const key = [type, ...size].join();
+      if (key !== made) [piece, made] = [order(type, size[0] * FOOT, size[1] * FOOT), key];
+      const box = planBox(type, size[0], size[1], { width: stage.clientWidth, height: stage.clientHeight });
+      wall.draw({ piece: piece!, box, open: open * open * (3 - 2 * open), stands: PLAN_TYPES[type].door, side: [0.32, 0.1], glow: [0.42, 0.68], wide });
+      if (wide) return;
+      const place = (el: HTMLElement, x: number, y: number, w?: number, h?: number) =>
+        Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: w ? `${w}px` : "", height: h ? `${h}px` : "", inset: undefined });
+      place(plan, box.x, box.y, box.width, box.height);
+      place(dims[0], box.x, box.y - box.lift - 32, box.width);
+      place(dims[1], box.x + box.width + 14, box.y, undefined, box.height);
+    }
+    function step(now: number) {
+      const passed = Math.min(50, now - last);
+      last = now;
+      const to = sides.map((s) => slider(s).valueAsNumber);
+      const near = still.matches ? 1 : 1 - Math.exp(-passed / 70);
+      size = size.map((v, i) => (Math.abs(to[i] - v) < 0.004 ? to[i] : v + (to[i] - v) * near));
+      const stride = still.matches ? 1 : passed / 1100;
+      open = Math.abs(wanted - open) <= stride ? wanted : open + Math.sign(wanted - open) * stride;
+      draw();
+      running = open !== wanted || size.some((v, i) => v !== to[i]) ? requestAnimationFrame(step) : 0;
+    }
+    const move = () => {
+      if (!wall || running) return;
+      last = performance.now();
+      running = requestAnimationFrame(step);
+    };
+
+    async function start() {
+      const [{ studio }, joinery] = await Promise.all([import("../../scripts/studio"), import("../../scripts/joinery")]);
+      const made = await studio(canvas);
+      if (!made) return;
+      order = joinery.order;
+      await made.picture(root!.dataset.room!);
+      wall = made;
+      size = sides.map((s) => slider(s).valueAsNumber);
+      stage.dataset.live = "";
+      // The walk's last door opens onto this window: it asks for a picture of it with more of the room around it.
+      canvas.addEventListener("copy-me", (e) => {
+        const { wide, take } = (e as CustomEvent<{ wide: Wide; take: (picture: HTMLCanvasElement) => void }>).detail;
+        draw(wide);
+        take(canvas);
+        made.size();
+        draw();
+      });
+      canvas.addEventListener("webglcontextlost", () => {
+        wall = null;
+        delete stage.dataset.live;
+        plan.removeAttribute("style");
+      });
+      new ResizeObserver(() => {
+        made.size();
+        draw();
+      }).observe(stage);
+      made.size();
+      draw();
+      canvas.dispatchEvent(new Event("ready", { bubbles: true }));
+      // Show how it opens, once, when it is first in view.
+      new IntersectionObserver((entries, seen) => {
+        if (!entries[0].isIntersecting) return;
+        seen.disconnect();
+        const show = () => {
+          // Not while you are still walking through the door towards it.
+          if (document.querySelector("[data-inside]")) setTimeout(show, 250);
+          else setOpen(true);
+        };
+        setTimeout(show, 500);
+      }, { threshold: 0.6 }).observe(stage);
+    }
+    let started = false;
+    const begin = () => {
+      if (!started) start().catch(() => {}); // the still stays
+      started = true;
+    };
+    new IntersectionObserver((entries) => entries[0].isIntersecting && begin(), { rootMargin: "100% 0px" }).observe(stage);
+    root.closest("[data-page]")?.addEventListener("coming", begin); // from the walk (showroom.ts)
+
+    /* ---- the controls ---- */
+    const setOpen = (yes: boolean) => {
+      const { opens, door } = PLAN_TYPES[type];
+      const stuck = opens === "fixed";
+      wanted = yes && !stuck ? 1 : 0;
+      plan.setAttribute("aria-pressed", String(wanted === 1));
+      plan.setAttribute("aria-label", stuck ? "This window does not open" : `${wanted ? "Close" : "Open"} the ${door ? "door" : "window"}`);
+      move();
     };
 
     function resize() {
       const [w, h] = sides.map((s) => slider(s).valueAsNumber);
-      stage.style.setProperty("--plan-w", String(w));
-      stage.style.setProperty("--plan-h", String(h));
       for (const [side, value] of [["width", w], ["height", h]] as const) {
         get(`[data-dim="${side}"]`).textContent = get(`[data-out="${side}"]`).textContent = `${value} ft`;
       }
@@ -324,6 +396,7 @@ const sliders = [
       get("[data-area]").textContent = formatArea(w * h);
       get<HTMLAnchorElement>("[data-send]").href =
         `https://wa.me/${root!.dataset.wa}?text=${encodeURIComponent(`Hi, I'd like a price for: ${planMessage(type, w, h)}`)}`;
+      move();
     }
 
     function choose(next: string) {
@@ -333,9 +406,11 @@ const sliders = [
         const [min, max, value] = spec[side];
         Object.assign(slider(side), { min: String(min), max: String(max), value: String(value) });
       }
-      plan.toggleAttribute("data-door", Boolean(spec.door));
-      get("[data-opening]").innerHTML = drawPlan(type);
+      get("[data-name]").textContent = type;
       get("[data-note]").textContent = notes[type];
+      get<HTMLImageElement>("[data-still]").src = stills[type];
+      size = sides.map((s) => slider(s).valueAsNumber);
+      open = 0;
       setOpen(false);
       resize();
       // Then show how this type opens.

@@ -7,7 +7,7 @@
 import { Image } from "astro:assets";
 import { ChevronDown, Menu, Phone, X } from "@lucide/astro";
 import Button from "../ui/Button.astro";
-import TypeDrawing from "../ui/TypeDrawing.astro";
+import TypePicture from "../ui/TypePicture.astro";
 import logo from "../../assets/Logos/logo.svg";
 import { getBusiness, getOffices, getProducts, getUpvcSpec, joinList, splitGlass } from "../../lib/content";
 import { telHref, whatsappHref } from "../../lib/phone";
@@ -82,7 +82,7 @@ const barLink = "font-bold text-white hover:underline";
                     {group.types.map((type) => (
                       <li>
                         <a href={group.href} class="flex w-[6.75rem] flex-col items-center gap-2 rounded-control px-1 py-3 text-center text-[0.9375rem] font-medium leading-tight text-ink hover:bg-brand-tint hover:text-brand-deep">
-                          <TypeDrawing type={type} class="size-16" />
+                          <TypePicture type={type} width={88} class="size-22" />
                           {type === group.name ? "Made to measure" : shortType(type)}
                         </a>
                       </li>
@@ -130,12 +130,12 @@ const barLink = "font-bold text-white hover:underline";
     class="absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-haze bg-surface xl:hidden"
   >
     <nav class="px-page pb-8 pt-5" aria-label="Mobile">
-      <ul class="grid grid-cols-3 gap-2">
+      <ul class="grid grid-cols-3 gap-3 sm:max-w-md">
         {
           range.map((group) => (
             <li>
-              <a href={group.href} class="flex h-full flex-col items-center gap-2 rounded-control bg-mist px-1 py-4 text-center font-bold leading-tight text-ink">
-                <TypeDrawing type={group.id} class="size-14" />
+              <a href={group.href} class="flex h-full flex-col items-center gap-2 text-center font-bold leading-tight text-ink">
+                <TypePicture type={group.id} width={120} class="w-full" />
                 {group.shortName.replace("uPVC ", "")}
               </a>
             </li>

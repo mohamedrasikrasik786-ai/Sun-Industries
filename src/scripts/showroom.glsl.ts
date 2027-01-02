@@ -14,7 +14,7 @@ export const SHADOW_FRAGMENT = `#version 300 es
 precision mediump float; void main() {}`;
 
 /** One shader in two halves, the room and the joinery, because two small ones start much sooner than one large one. */
-const both = (half: "ROOM" | "JOINERY") => `#version 300 es
+const both = (half: "ROOM" | "JOINERY" | "STUDIO") => `#version 300 es
 #define ${half}
 precision highp float; precision highp sampler2DShadow;
 in vec3 vPos; in vec3 vLocal; in vec2 vUv; in vec3 vNormal; in float vShade; flat in int vKind;
@@ -111,7 +111,7 @@ vec3 beyond(vec2 at, vec3 n, float blur) {
 
 #endif
 
-#ifdef ROOM
+#ifndef JOINERY
 /** From lamp light to blue. Red leaves first, so the change never passes through violet. */
 vec3 toBlue(vec3 c, vec3 blue, float t) { return mix(c, blue, 1.0 - pow(vec3(1.0 - t), vec3(3.6, 1.8, 1.0))); }
 #endif
@@ -122,7 +122,21 @@ void main() {
   vec3 n = normalize(vNormal);
   if (dot(n, v) < 0.0) n = -n;
 
-#ifdef ROOM
+#ifdef STUDIO
+  // One piece on the blue wall. Below the floor line the wall is its own mirror image, seen through the floor.
+  vec2 at = vec2(vPos.x, abs(vPos.y));
+  if (vKind == 1) {
+    c = lin(vec3(0.05, 0.16, 0.42)) * 0.16;
+    alpha = mix(0.90, 0.62, pow(1.0 - max(v.y, 0.0), 3.0));
+    c *= alpha;
+  } else {
+    vec2 d = at - uItem[0].xy;
+    float shadow = lit(vec3(at, vPos.z), vec3(0.0, 0.0, 1.0));
+    float shade = 1.0 - 0.30 * box(d + vec2(0.0, 0.10), uItem[0].zw + vec2(-0.01, 0.02), 0.20) - 0.34 * box(d + vec2(0.0, 0.015), uItem[0].zw, 0.035);
+    vec2 g = d / uFocusAt;
+    c = lin(vec3(0.035, 0.20, 0.66)) * plaster(at) * (0.30 + 1.15 * exp(-dot(g, g))) * mix(1.0, shadow, 0.7) * shade;
+  }
+#elif defined(ROOM)
   bool wall = vKind == 0 || vKind == 11;
   float shadow = wall && uFocus > 0.01 ? lit(vPos, normalize(vec3(-vPos.x, 0.0, -vPos.z))) : 1.0;
   if (wall) {                       // the round wall
@@ -233,9 +247,15 @@ void main() {
     vec2 e = min(vUv, 1.0 - vUv) * uHole;
     c *= 0.45 + 0.55 * smoothstep(0.0, 0.16, min(e.x, e.y));
     c *= mix(0.42, 0.92, uGlow);
+  } else if (vKind == 17) {                              // mosquito mesh
+    vec2 g = abs(fract(vLocal.xy / 0.016) - 0.5) * 0.016, w = fwidth(vLocal.xy);
+    vec2 line = smoothstep(vec2(0.0012) + w, vec2(0.0), g) * min(vec2(1.0), 0.0024 / max(w, vec2(0.0001)));
+    alpha = 0.22 + 0.6 * max(line.x, line.y);
+    c = vec3(0.012, 0.016, 0.024) * alpha;
   } else if (vKind == 9) {                               // daylight past the last door
     vec2 e = min(vUv, 1.0 - vUv);
     c = vec3(1.0) * mix(0.86, 1.25, smoothstep(0.0, 0.12, min(e.x, e.y)));
+    if (uFlip < 0.0) c = lin(vec3(0.03, 0.16, 0.55)) * 0.7;  // the floor mirrors the blue room behind it
     alpha = 1.0 - uThrough;
   }
 
@@ -253,3 +273,4 @@ void main() {
 }`;
 export const ROOM = both("ROOM");
 export const JOINERY = both("JOINERY");
+export const STUDIO = both("STUDIO");

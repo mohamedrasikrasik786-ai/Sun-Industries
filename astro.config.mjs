@@ -3,17 +3,12 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
-const PREVIEW_URL = "https://sun-industries.vercel.app";
-const SITE_URL = /** @type {any} */ (globalThis).process?.env?.SITE_URL || PREVIEW_URL;
-if (SITE_URL === PREVIEW_URL) {
-  console.warn("[sun] SITE_URL not set: canonical URLs point at the preview. Set the client domain before launch.");
-}
+// The client's own domain. SITE_URL can override it for a one-off build.
+const SITE_URL = /** @type {any} */ (globalThis).process?.env?.SITE_URL || "https://sunindustriess.in";
 
 // https://astro.build/config
 export default defineConfig({
   // Canonical URLs, sitemap, robots.txt and schema are built from this.
-  // Until the client's own domain is known it points at the live preview.
-  // Change it here (or set SITE_URL when building) once the domain arrives.
   site: SITE_URL,
   // The styles travel inside each page: no second request before anything shows.
   build: { inlineStylesheets: 'always' },
